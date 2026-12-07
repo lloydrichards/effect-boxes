@@ -60,6 +60,11 @@ export const navigation: NavSection[] = [
         description: "Choose plain, ANSI, or HTML output.",
       },
       {
+        label: "Using Storybook",
+        href: "/guides/using-storybook",
+        description: "Preview boxes and test terminal stories in the browser.",
+      },
+      {
         label: "Using Layout",
         href: "/guides/using-layout",
         description: "Build rows, columns, grids, and tables.",

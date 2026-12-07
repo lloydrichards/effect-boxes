@@ -21,6 +21,10 @@ import { checkSelectPrompt } from "./check-select-prompt";
 const docsRoot = path.resolve(import.meta.dirname, "..");
 const contentRoot = path.join(docsRoot, "app/content");
 const sourceRoot = path.resolve(docsRoot, "../../packages/effect-boxes/src");
+const storybookSourceRoot = path.resolve(
+  docsRoot,
+  "../../packages/effect-boxes-storybook/src"
+);
 const processor = createProcessor({ remarkPlugins: [remarkGfm] });
 const combinedColors =
   "\u001b[0;38;2;255;255;255;48;2;23;74;120m│ blue │\u001b[0m\n\u001b[38;5;231;48;5;24m indexed \u001b[0m";
@@ -203,6 +207,13 @@ try {
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     target: ts.ScriptTarget.ES2022,
+    jsx: ts.JsxEmit.ReactJSX,
+    // Resolve Box from the same source in snippets and the Storybook framework.
+    paths: {
+      "effect-boxes/*": [path.join(sourceRoot, "*.ts")],
+      "@effect-boxes/storybook": [path.join(storybookSourceRoot, "index.tsx")],
+      "@effect-boxes/storybook/*": [path.join(storybookSourceRoot, "*.ts")],
+    },
     allowImportingTsExtensions: true,
     types: [],
     ignoreDeprecations: "6.0",

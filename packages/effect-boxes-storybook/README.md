@@ -3,6 +3,9 @@
 Use Storybook 11 to preview static boxes, exercise terminal input, and test
 animation one frame at a time.
 
+For a complete setup with a browser test and a stepped animation, follow
+[Using Storybook](https://effect-boxes.lloydrichards.dev/guides/using-storybook).
+
 ## Set up Storybook
 
 Install the framework in a project that uses `effect` and `effect-boxes`.
