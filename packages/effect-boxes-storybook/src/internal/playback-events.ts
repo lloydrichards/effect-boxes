@@ -3,6 +3,7 @@ export const playbackCommandEvent = "effect-boxes/playback/command";
 export const advanceTimeEvent = "effect-boxes/playback/advance";
 export interface PlaybackTime {
   readonly elapsed: number;
+  readonly finished?: boolean;
   readonly canAdvance: boolean;
   readonly advancing: boolean;
 }

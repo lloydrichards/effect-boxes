@@ -88,8 +88,7 @@ Set `parameters.terminal.playback` to `"animation"` for programs that call `Effe
 `await terminal.step()` to release the next pending sleep and then assert
 the new frame. `await terminal.restart()` starts a fresh session. Use `await terminal.advanceBy(500)` to move a paused animation forward by 500 ms.
 Effect clock reads, sleeps, and schedules share a timeline starting at zero.
-Play runs that clock at normal speed, Pause freezes it, and Reset returns to zero.
-The Terminal toolbar shows the paused time and accepts the same increment in milliseconds.
+Animation previews play automatically. During a Storybook `play` test the clock starts paused for deterministic assertions. After the test, unfinished animations play at normal speed. Open **Terminal** to pause and advance manually, or choose **Run again** after the program finishes.
 
 Open **Terminal** in the canvas toolbar to see the size in cells, switch between **Fit canvas** and a fixed grid, or use playback. The grid follows Storybook’s viewport selector. Call `await terminal.resize({ columns: 32, rows: 8 })` in a play test and `await terminal.resize("canvas")` to follow the canvas again. The running Effect receives updates through `Terminal.size`.
 

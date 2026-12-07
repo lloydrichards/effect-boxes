@@ -4,10 +4,11 @@ import "../preview.css";
 import { definePreview as defineReactPreview } from "@storybook/react-vite";
 import type { InferTypes, PreviewAddonEntry } from "storybook/internal/csf";
 import type { BoxesPreview, PreviewInput, StorybookTypes } from "./csf.js";
+import { afterEach, beforeEach } from "./internal/playback-lifecycle.js";
 import { applyDecorators } from "./renderer.js";
 
 export type { TerminalOptions, TerminalProgram } from "./terminal.js";
-export { applyDecorators };
+export { afterEach, applyDecorators, beforeEach };
 
 /**
  * Configures CSF stories that return a Box, a terminal program, or JSX.
@@ -26,6 +27,6 @@ export function definePreview<Addons extends PreviewAddonEntry[]>(
 export function definePreview(input: { addons: PreviewAddonEntry[] }): unknown {
   return defineReactPreview({
     ...input,
-    addons: [{ applyDecorators }, ...input.addons],
+    addons: [{ applyDecorators, beforeEach, afterEach }, ...input.addons],
   });
 }

@@ -20,20 +20,13 @@ import {
   sizeStatusEvent,
 } from "./internal/playback-events.js";
 
-function AnimationControls({ storyId }: { storyId: string }) {
+function usePlaybackStatus(storyId: string, animation: boolean) {
   const [status, setStatus] = React.useState<{
     running: boolean;
     canStep: boolean;
     time?: PlaybackTime;
   }>();
-  const [duration, setDuration] = React.useState("500");
-  const milliseconds = Number(duration);
-  const validDuration =
-    duration !== "" &&
-    Number.isSafeInteger(milliseconds) &&
-    milliseconds > 0 &&
-    milliseconds <= Number.MAX_SAFE_INTEGER - (status?.time?.elapsed ?? 0);
-  const emit = useChannel(
+  useChannel(
     {
       [playbackStatusEvent]: (
         target: string,
@@ -48,11 +41,29 @@ function AnimationControls({ storyId }: { storyId: string }) {
     [storyId]
   );
   React.useEffect(() => {
-    addons.getChannel().emit(playbackCommandEvent, storyId, "get-status");
-  }, [storyId]);
+    if (animation)
+      addons.getChannel().emit(playbackCommandEvent, storyId, "get-status");
+  }, [storyId, animation]);
 
+  return status;
+}
+
+function AnimationControls({
+  storyId,
+  status,
+}: {
+  storyId: string;
+  status: ReturnType<typeof usePlaybackStatus>;
+}) {
+  const [duration, setDuration] = React.useState("500");
+  const milliseconds = Number(duration);
+  const validDuration =
+    duration !== "" &&
+    Number.isSafeInteger(milliseconds) &&
+    milliseconds > 0 &&
+    milliseconds <= Number.MAX_SAFE_INTEGER - (status?.time?.elapsed ?? 0);
   const send = (command: PlaybackCommand) =>
-    emit(playbackCommandEvent, storyId, command);
+    addons.getChannel().emit(playbackCommandEvent, storyId, command);
 
   return (
     <div style={{ display: "grid", gap: 8 }}>
@@ -62,59 +73,67 @@ function AnimationControls({ storyId }: { storyId: string }) {
           disabled={status === undefined || status.time?.advancing}
           onClick={() => send("toggle")}
         >
-          {status?.running ? "Pause" : "Play"}
+          {status?.time?.finished
+            ? "Run again"
+            : status?.running
+              ? "Pause"
+              : "Play"}
         </Button>
-        <Button
-          ariaLabel={false}
-          disabled={!status?.canStep}
-          onClick={() => send("step")}
-        >
-          Step
-        </Button>
-        <Button
-          ariaLabel={false}
-          disabled={status === undefined}
-          onClick={() => send("reset")}
-        >
-          Reset
-        </Button>
-      </div>
-      {status?.time && (
-        <>
-          <span>
-            {status.running
-              ? "Clock running"
-              : `Virtual time ${status.time.elapsed} ms`}
-          </span>
-          <form
-            style={{ display: "flex", alignItems: "center", gap: 4 }}
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (validDuration && status.time?.canAdvance)
-                emit(advanceTimeEvent, storyId, milliseconds);
-            }}
+        {!status?.running && !status?.time?.finished && (
+          <Button
+            ariaLabel={false}
+            disabled={!status?.canStep}
+            onClick={() => send("step")}
           >
-            <label>
-              Advance by{" "}
-              <input
-                type="number"
-                min="1"
-                step="1"
-                required
-                style={{ width: "7ch" }}
-                value={duration}
-                onChange={(event) => setDuration(event.currentTarget.value)}
-              />{" "}
-              ms
-            </label>
-            <Button
-              ariaLabel={false}
-              type="submit"
-              disabled={!status.time.canAdvance || !validDuration}
+            Step
+          </Button>
+        )}
+        {!status?.time?.finished && (
+          <Button
+            ariaLabel={false}
+            disabled={status === undefined}
+            onClick={() => send("reset")}
+          >
+            Reset
+          </Button>
+        )}
+      </div>
+      {status?.time && !status.running && (
+        <>
+          <span>{`Virtual time ${status.time.elapsed} ms`}</span>
+          {!status.time.finished && (
+            <form
+              style={{ display: "flex", alignItems: "center", gap: 4 }}
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (validDuration && status.time?.canAdvance)
+                  addons
+                    .getChannel()
+                    .emit(advanceTimeEvent, storyId, milliseconds);
+              }}
             >
-              Advance
-            </Button>
-          </form>
+              <label>
+                Advance by{" "}
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  style={{ width: "7ch" }}
+                  value={duration}
+                  onChange={(event) => setDuration(event.currentTarget.value)}
+                />{" "}
+                ms
+              </label>
+              <Button
+                ariaLabel={false}
+                type="submit"
+                disabled={!status.time.canAdvance || !validDuration}
+              >
+                Advance
+              </Button>
+            </form>
+          )}
         </>
       )}
     </div>
@@ -139,6 +158,17 @@ function TerminalControls({ storyId }: { storyId: string }) {
     addons.getChannel().emit(sizeCommandEvent, storyId, "get-size");
   }, [storyId]);
   const kind = terminal?.playback ?? legacy ?? "prompt";
+  const status = usePlaybackStatus(storyId, kind === "animation");
+  const state =
+    kind === "animation" && status
+      ? status.time?.finished
+        ? "Finished"
+        : status.time?.advancing
+          ? "Advancing"
+          : status.running
+            ? "Playing"
+            : "Paused"
+      : undefined;
   if (!size && !legacy) return null;
 
   return (
@@ -182,7 +212,7 @@ function TerminalControls({ storyId }: { storyId: string }) {
           )}
           <div style={{ display: "flex", gap: 4 }}>
             {kind === "animation" ? (
-              <AnimationControls storyId={storyId} />
+              <AnimationControls storyId={storyId} status={status} />
             ) : (
               <Button
                 ariaLabel={false}
@@ -197,11 +227,17 @@ function TerminalControls({ storyId }: { storyId: string }) {
     >
       <Button
         ariaLabel="Terminal controls"
-        ariaDescription={size && `${size.columns} columns by ${size.rows} rows`}
+        ariaDescription={[
+          size && `${size.columns} columns by ${size.rows} rows`,
+          state,
+        ]
+          .filter(Boolean)
+          .join(", ")}
         variant="ghost"
         size="small"
       >
         Terminal {size && `${size.columns}×${size.rows}`}
+        {state && ` · ${state}`} <span aria-hidden="true">▾</span>
       </Button>
     </PopoverProvider>
   );

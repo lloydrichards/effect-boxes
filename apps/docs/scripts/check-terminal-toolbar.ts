@@ -32,58 +32,25 @@ try {
           .click();
     };
 
-    await page.clock.install();
+    const toolbar = page.getByRole("button", {
+      name: "Terminal controls",
+      exact: true,
+    });
+    const state = (value: string) =>
+      toolbar.filter({ hasText: value }).waitFor();
+    const action = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    const controlsTab = page.getByRole("tab", { name: /Controls/ });
     const progress = await openStory("docs-cmd-progress--redraw-progress");
     const progressRow = (text: string) =>
       progress.locator(".xterm-rows > div").filter({ hasText: text });
-    await progressRow("Progress: 0%").waitFor();
-    const step = page.getByRole("button", { name: "Step", exact: true });
-    await openTerminal();
-    await step.click();
-    await progressRow("Progress: 100%").waitFor();
     await progressRow("Done!").waitFor();
-    await step.and(page.locator('[aria-disabled="true"]')).waitFor();
-    await page.getByRole("button", { name: "Reset", exact: true }).click();
-    await progressRow("Progress: 0%").waitFor();
-    await progressRow("Please wait").waitFor();
-    assert.equal(
-      await step.isEnabled(),
-      true,
-      "Reset makes Step available again"
-    );
-
-    // Give Play and Pause a fixed amount of browser time before the guide's sleep ends.
-    await page.clock.pauseAt(new Date(Date.now() + 1000));
-    const play = page.getByRole("button", { name: "Play", exact: true });
-    const pause = page.getByRole("button", { name: "Pause", exact: true });
-    await play.press("Enter");
-    await pause.waitFor();
-    await page.clock.runFor(100);
-    assert.equal(
-      await step.isEnabled(),
-      false,
-      "Step is disabled while playing"
-    );
-    await pause.press("Enter");
-    await play.waitFor();
-    await page.clock.runFor(600);
-    await progressRow("Progress: 0%").waitFor();
-    await play.press("Enter");
-    await pause.waitFor();
-    await page.clock.runFor(600);
-    await progressRow("Progress: 100%").waitFor();
-    await page.clock.resume();
-
-    await page.keyboard.press("Escape");
-    const controlsTab = page.getByRole("tab", { name: /Controls/ });
+    await state("Finished");
     await controlsTab.click();
     await page.getByRole("slider").press("End");
     await progressRow("Progress: 99%").waitFor();
-    await openTerminal();
-    await step.click();
     await progressRow("Done!").waitFor();
-    await page.getByRole("button", { name: "Reset", exact: true }).click();
-    await progressRow("Progress: 99%").waitFor();
+    await state("Finished");
 
     const prompt = await openStory("docs-select-prompt--select-a-framework");
     const input = prompt.getByRole("textbox", { name: "Terminal input" });
@@ -108,9 +75,6 @@ try {
       .locator(".xterm-rows > div")
       .filter({ hasText: /⏵\s+Vue/ })
       .waitFor();
-    console.log(
-      "Terminal toolbar advanced, paused, finished, reset, and restarted the docs examples."
-    );
 
     const greeting = await openStory(
       "guides-building-with-storybook-terminal--timed-greeting"
@@ -119,6 +83,7 @@ try {
       name: "Terminal input",
     });
     const greetingRows = greeting.locator(".xterm-rows > div");
+    await state("Playing");
     await greetingInput.pressSequentially("Old");
     await greetingRows.filter({ hasText: "Name: Old" }).waitFor();
     await page.getByRole("tab", { name: /Controls/ }).click();
@@ -133,6 +98,21 @@ try {
     };
     await chooseViewport("Small mobile");
     await greetingRows.filter({ hasText: "Who? Ada" }).waitFor();
+    await state("Playing");
+    await greetingInput.press("Enter");
+    await greetingRows.filter({ hasText: "Hello, Ada!" }).waitFor();
+    await greetingRows.filter({ hasText: "Goodbye!" }).waitFor();
+    await state("Finished");
+    await openTerminal();
+    await action("Run again").click();
+    await state("Playing");
+    await openTerminal();
+    await action("Pause").click();
+    await state("Paused");
+    await action("Reset").click();
+    await page.getByText("Virtual time 0 ms", { exact: true }).waitFor();
+    await page.keyboard.press("Escape");
+    await greetingInput.pressSequentially("Ada");
     await greetingInput.press("Enter");
     await openTerminal();
     const advance = page.getByRole("button", { name: "Advance", exact: true });
@@ -147,8 +127,37 @@ try {
     await page.getByRole("spinbutton", { name: /Advance by/ }).fill("1000");
     await advance.click();
     await greetingRows.filter({ hasText: "[2000 ms] Goodbye!" }).waitFor();
-    await page.getByRole("button", { name: "Reset", exact: true }).click();
-    await page.getByText("Virtual time 0 ms", { exact: true }).waitFor();
+    await state("Finished");
+    await action("Run again").click();
+    await state("Playing");
+    await openTerminal();
+    await action("Pause").click();
+    await state("Paused");
+    await page.keyboard.press("Escape");
+    await greetingInput.pressSequentially("Lin");
+    await greetingInput.press("Enter");
+    await openTerminal();
+    await action("Step").click();
+    await greetingRows.filter({ hasText: "Hello, Lin!" }).waitFor();
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now() + 1000));
+    await action("Play").press("Enter");
+    await state("Playing");
+    await page.clock.runFor(200);
+    await action("Pause").press("Enter");
+    await state("Paused");
+    await page.clock.runFor(1200);
+    assert.equal(await greetingRows.filter({ hasText: "Goodbye!" }).count(), 0);
+    await action("Play").press("Enter");
+    await state("Playing");
+    await page.clock.runFor(850);
+    await greetingRows.filter({ hasText: "Goodbye!" }).waitFor();
+    await state("Finished");
+    await page.clock.resume();
+
+    console.log(
+      "Animation stories play automatically, pause for manual time control, and replay after completion."
+    );
 
     const responsive = await openStory(
       "guides-building-with-storybook-responsive-terminal--job-status"

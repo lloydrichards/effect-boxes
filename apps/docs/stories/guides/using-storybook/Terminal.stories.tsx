@@ -13,7 +13,7 @@ const meta = preview.meta({
       label: "Greeting",
       rows: 4,
       instructions:
-        "Enter your name, then open Terminal. Advance twice by 500 ms for Hello and another 1000 ms for Goodbye.",
+        "Type your name and press Enter. The greeting appears after one second and the farewell after two. Open Terminal to pause or run again.",
     },
   },
 });

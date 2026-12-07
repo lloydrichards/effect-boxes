@@ -56,6 +56,7 @@ export function playbackClock(
   const notify = () =>
     report(running, canStep(), {
       elapsed: millis(),
+      finished,
       canAdvance: canAdvance(),
       advancing,
     });
@@ -142,6 +143,10 @@ export function playbackClock(
   };
   return {
     scheduler,
+    isRunning: () => running,
+    play() {
+      if (!running && !closed && !finished) setRunning(true);
+    },
     clock: {
       currentTimeMillisUnsafe: millis,
       currentTimeMillis: Effect.sync(millis),
