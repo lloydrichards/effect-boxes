@@ -135,8 +135,20 @@ try {
     await greetingRows.filter({ hasText: "Who? Ada" }).waitFor();
     await greetingInput.press("Enter");
     await openTerminal();
-    await step.click();
-    await greetingRows.filter({ hasText: "Hello, Ada!" }).waitFor();
+    const advance = page.getByRole("button", { name: "Advance", exact: true });
+    await advance.click();
+    await page.getByText("Virtual time 500 ms", { exact: true }).waitFor();
+    assert.equal(
+      await greetingRows.filter({ hasText: "Hello, Ada!" }).count(),
+      0
+    );
+    await advance.click();
+    await greetingRows.filter({ hasText: "[1000 ms] Hello, Ada!" }).waitFor();
+    await page.getByRole("spinbutton", { name: /Advance by/ }).fill("1000");
+    await advance.click();
+    await greetingRows.filter({ hasText: "[2000 ms] Goodbye!" }).waitFor();
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await page.getByText("Virtual time 0 ms", { exact: true }).waitFor();
 
     const responsive = await openStory(
       "guides-building-with-storybook-responsive-terminal--job-status"

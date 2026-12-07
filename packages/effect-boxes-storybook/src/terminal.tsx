@@ -8,13 +8,18 @@ import {
   FileSystem,
   Path,
   Queue,
+  Scheduler,
   type Scope,
   Semaphore,
   Terminal,
 } from "effect";
 import { type ReactElement, useEffect, useId, useRef, useState } from "react";
+import { addons } from "storybook/preview-api";
 import { playbackClock } from "./internal/playback-clock.js";
-import type { TerminalSizing } from "./internal/playback-events.js";
+import {
+  advanceTimeEvent,
+  type TerminalSizing,
+} from "./internal/playback-events.js";
 import { connectInput } from "./internal/terminal-input.js";
 import { sessions } from "./internal/terminal-session.js";
 import { connectSize } from "./internal/terminal-size.js";
@@ -115,6 +120,8 @@ export function ProgramTerminal({
     };
     scheme.addEventListener("change", updateTheme);
 
+    let writes = 0;
+    let onDrain: (() => void) | undefined;
     const terminal = Terminal.make({
       columns: Effect.sync(() => emulator.cols),
       rows: Effect.sync(() => emulator.rows),
@@ -141,7 +148,12 @@ export function ProgramTerminal({
       readLine,
       display: (text) =>
         Effect.callback<void>((resume) => {
-          emulator.write(text, () => resume(Effect.void));
+          writes++;
+          emulator.write(text, () => {
+            writes--;
+            resume(Effect.void);
+            if (writes === 0) onDrain?.();
+          });
         }),
     });
     const run = (
@@ -159,13 +171,33 @@ export function ProgramTerminal({
     const playback =
       kind === "animation"
         ? playbackClock(
-            Effect.runSync(Clock.clockWith(Effect.succeed)),
             session.playing,
-            (running, canStep) => {
-              if (active) reportPlaybackStatus(storyId, running, canStep);
-            }
+            (running, canStep, time) => {
+              if (active) reportPlaybackStatus(storyId, running, canStep, time);
+            },
+            () =>
+              active && writes > 0
+                ? new Promise<void>((resolve) => {
+                    onDrain = resolve;
+                  })
+                : undefined
           )
         : undefined;
+    const channel = addons.getChannel();
+    const advance = (target: string, milliseconds: number) => {
+      if (target === storyId && playback) {
+        // A second toolbar click may arrive before the disabled state reaches the manager.
+        if (
+          playback.canAdvance() &&
+          Number.isSafeInteger(milliseconds) &&
+          milliseconds >= 0
+        )
+          void playback.advanceBy(milliseconds).catch((cause) => {
+            if (active) setError(String(cause));
+          });
+      }
+    };
+    if (playback) channel.on(advanceTimeEvent, advance);
     const restart = () => setSession({ playing: false });
     receive.current = (command) => {
       if (command === "reset" || command === "restart") restart();
@@ -181,7 +213,12 @@ export function ProgramTerminal({
     });
     playback?.command("get-status");
     const fiber = Effect.runFork(
-      playback ? Effect.provideService(run, Clock.Clock, playback.clock) : run
+      playback
+        ? run.pipe(
+            Effect.provideService(Clock.Clock, playback.clock),
+            Effect.provideService(Scheduler.Scheduler, playback.scheduler)
+          )
+        : run
     );
     const unobserve = fiber.addObserver((exit) => {
       finished = true;
@@ -192,11 +229,13 @@ export function ProgramTerminal({
 
     return () => {
       active = false;
+      if (playback) channel.off(advanceTimeEvent, advance);
+      onDrain?.();
       sizeControl.dispose();
       sessions.delete(element);
       unobserve();
       // Finalizers can sleep while releasing resources after the story unmounts.
-      playback?.resume();
+      playback?.close();
       receive.current = () => {};
       scheme.removeEventListener("change", updateTheme);
       mount.remove();

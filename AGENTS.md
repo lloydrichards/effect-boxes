@@ -15,6 +15,7 @@
 - **Run Storybook with local MCP:** `STORYBOOK_MCP=1 bun run --cwd apps/docs storybook`
 - **Test Storybook stories:** `bun run --cwd apps/docs test-storybook`
 - **Build Storybook:** `bun run --cwd apps/docs build-storybook`
+- **Test the Storybook playback clock:** `bun run --cwd packages/effect-boxes-storybook test`
 - **Test the built terminal toolbar:** `bun run --cwd apps/docs test-storybook:playback`
 - **Run scratchpad:** `bun run --cwd apps/scratchpad dev`
 - **Test a single file:** `bun run --cwd packages/effect-boxes test tests/box.test.ts`

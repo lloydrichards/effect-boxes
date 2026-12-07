@@ -13,7 +13,7 @@ const meta = preview.meta({
       label: "Greeting",
       rows: 4,
       instructions:
-        "Type your name, change the viewport size, then use Step in the Terminal toolbar menu.",
+        "Enter your name, then open Terminal. Advance twice by 500 ms for Hello and another 1000 ms for Goodbye.",
     },
   },
 });
@@ -25,19 +25,21 @@ export const TimedGreeting = meta.story({
     await terminal.resize({ columns: 24, rows: 6 });
     await terminal.paste("界");
     await terminal.press("{Backspace}{Enter}");
-    await terminal.step();
-    await terminal.expectText("Hello, Zoë!");
+    await terminal.advanceBy(999);
+    await terminal.expectRows([`${context.args.prompt} Zoë`]);
+    await terminal.advanceBy(1);
+    await terminal.expectText("[1000 ms] Hello, Zoë!");
     const { rows, cursor } = terminal.screen();
-    await terminal.step();
+    await terminal.advanceBy(1000);
     await terminal.expectRows(
       rows.map((row, index) =>
-        index === cursor.row ? "Goodbye!".padEnd(24) : row
+        index === cursor.row ? "[2000 ms] Goodbye!".padEnd(24) : row
       ),
       { exact: true }
     );
     await expect(terminal.screen().cursor).toEqual({
       row: cursor.row,
-      column: 8,
+      column: "[2000 ms] Goodbye!".length,
     });
     await terminal.resize("canvas");
     await terminal.restart();
@@ -59,7 +61,7 @@ export const ResizeWhileEditing = meta.story({
     await terminal.expectRows(["Name: abcdefghijklmnopXY", "Z"]);
     await terminal.press("{Enter}");
     await terminal.step();
-    await terminal.expectText("Hello, abcdefghijklmnopX\nYZ!");
+    await terminal.expectText("[1000 ms] Hello, abcdefg\nhijklmnopXYZ!");
   },
 });
 
@@ -83,6 +85,6 @@ export const EditAtRightMargin = meta.story({
     await terminal.expectRows(["Name: abcdefghijklm"]);
     await terminal.press("{Enter}");
     await terminal.step();
-    await terminal.expectText("Hello, abcdefghijklm\n!");
+    await terminal.expectText("[1000 ms] Hello, abc\ndefghijklm!");
   },
 });
