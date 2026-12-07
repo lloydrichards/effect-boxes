@@ -9,6 +9,7 @@ import {
   Path,
   Queue,
   type Scope,
+  Semaphore,
   Terminal,
 } from "effect";
 import { type ReactElement, useEffect, useId, useRef, useState } from "react";
@@ -58,6 +59,7 @@ export function ProgramTerminal({
   const receive = useRef<(command: PlaybackCommand) => void>(() => {});
   const instructionsId = useId();
   const [session, setSession] = useState({ playing: false });
+  const [sessionLock] = useState(() => Semaphore.makeUnsafe(1));
   const [error, setError] = useState<string>();
   usePlaybackCommands(storyId, (command) => receive.current(command));
 
@@ -125,6 +127,7 @@ export function ProgramTerminal({
         : program
     ).pipe(
       Effect.scoped,
+      sessionLock.withPermit,
       Effect.provideService(Terminal.Terminal, terminal),
       Effect.provide([FileSystem.layerNoop({}), Path.layer])
     );
@@ -189,6 +192,7 @@ export function ProgramTerminal({
     kind,
     program,
     session,
+    sessionLock,
     storyId,
   ]);
 
