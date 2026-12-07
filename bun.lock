@@ -60,7 +60,6 @@
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@vitest/browser-playwright": "5.0.3",
-        "@xterm/xterm": "6.0.0",
         "playwright": "1.65.0",
         "prettier": "3.9.10",
         "rehype-pretty-code": "^0.14.6",
@@ -114,10 +113,11 @@
     },
     "packages/effect-boxes-storybook": {
       "name": "@effect-boxes/storybook",
-      "version": "0.0.0",
+      "version": "0.1.1",
       "dependencies": {
         "@fontsource-variable/jetbrains-mono": "^5.3.0",
         "@storybook/react-vite": "11.0.2",
+        "@xterm/xterm": "6.0.0",
         "fancy-ansi": "^0.2.3",
       },
       "devDependencies": {

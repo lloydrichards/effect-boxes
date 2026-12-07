@@ -228,7 +228,10 @@ try {
     paths: {
       "effect-boxes/*": [path.join(sourceRoot, "*.ts")],
       "@effect-boxes/storybook": [path.join(storybookSourceRoot, "index.tsx")],
-      "@effect-boxes/storybook/*": [path.join(storybookSourceRoot, "*.ts")],
+      "@effect-boxes/storybook/*": [
+        path.join(storybookSourceRoot, "*.ts"),
+        path.join(storybookSourceRoot, "*.tsx"),
+      ],
     },
     allowImportingTsExtensions: true,
     types: [],

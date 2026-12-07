@@ -30,13 +30,22 @@
     "./playback": {
       "types": "./dist/playback.d.ts",
       "default": "./dist/playback.js"
+    },
+    "./terminal": {
+      "types": "./dist/terminal.d.ts",
+      "default": "./dist/terminal.js"
+    },
+    "./test": {
+      "types": "./dist/test.d.ts",
+      "default": "./dist/test.js"
     }
   },
   "files": [
     "dist",
     "src/ansi.ts",
     "styles.css",
-    "preview.css"
+    "preview.css",
+    "terminal.css"
   ],
   "scripts": {
     "build": "tsc",
@@ -46,7 +55,8 @@
   "dependencies": {
     "fancy-ansi": "^0.2.3",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@storybook/react-vite": "11.0.2"
+    "@storybook/react-vite": "11.0.2",
+    "@xterm/xterm": "6.0.0"
   },
   "peerDependencies": {
     "effect": "^4.0.0",

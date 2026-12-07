@@ -1,7 +1,5 @@
-import {
-  playbackParameter,
-  sendPlaybackCommand,
-} from "@effect-boxes/storybook/playback";
+import { terminalStory } from "@effect-boxes/storybook/terminal";
+import { terminalFor } from "@effect-boxes/storybook/test";
 import preview from "../../../.storybook/preview";
 import after from "../../../app/content/guides/using-reactive.mdx?storybook-example=after&as=text";
 import before from "../../../app/content/guides/using-reactive.mdx?storybook-example=before&as=text";
@@ -9,8 +7,6 @@ import bounds from "../../../app/content/guides/using-reactive.mdx?storybook-exa
 import program from "../../../app/content/guides/using-reactive.mdx?storybook-example=menu&as=program";
 import styled from "../../../app/content/guides/using-reactive.mdx?storybook-example=styled&as=text";
 import { AnsiPreview } from "../../support/StaticPreviews";
-import { expectTerminalRows } from "../../support/terminal-rows";
-import { TerminalExample } from "../../TerminalExample";
 
 const meta = preview.meta({
   id: "advanced-using-reactive",
@@ -39,34 +35,32 @@ export const CompareMenuFrames = meta.story({
 });
 
 export const UpdateOnlyTheEditRow = meta.story({
-  parameters: { [playbackParameter]: "animation" },
-  render: (_, { id }) => (
-    <TerminalExample
-      key={id}
-      storyId={id}
-      kind="animation"
-      label={menuLabel}
-      instructions="Step once to select Edit and again to restore the main screen."
-      program={program}
-      initialOutput={mainScreen}
-    />
-  ),
-  play: async ({ canvas, id, step }) => {
-    const terminal = canvas.getByRole("region", { name: menuLabel });
+  ...terminalStory(program, {
+    playback: "animation",
+    label: menuLabel,
+    initialOutput: mainScreen,
+    instructions:
+      "Step once to select Edit and again to restore the main screen.",
+  }),
+  play: async (context) => {
+    const terminal = await terminalFor(context);
     const initial = ["  File", "  Edit", "  View"];
 
-    await step("Update the Edit row in place", async () => {
-      await expectTerminalRows(terminal, initial);
-      sendPlaybackCommand(id, "step");
-      await expectTerminalRows(terminal, ["  File", "> Edit", "  View"]);
+    await context.step("Update the Edit row in place", async () => {
+      await terminal.expectRows(initial);
+      await terminal.step();
+      await terminal.expectRows(["  File", "> Edit", "  View"]);
     });
-    await step("Finish the update and restore the main screen", async () => {
-      sendPlaybackCommand(id, "step");
-      await expectTerminalRows(terminal, [mainScreen]);
-    });
-    await step("Reset to the original menu", async () => {
-      sendPlaybackCommand(id, "reset");
-      await expectTerminalRows(terminal, initial);
+    await context.step(
+      "Finish the update and restore the main screen",
+      async () => {
+        await terminal.step();
+        await terminal.expectRows([mainScreen]);
+      }
+    );
+    await context.step("Reset to the original menu", async () => {
+      await terminal.restart();
+      await terminal.expectRows(initial);
     });
   },
 });

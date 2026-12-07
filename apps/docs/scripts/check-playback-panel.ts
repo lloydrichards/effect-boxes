@@ -155,7 +155,7 @@ async function checkNarrowPreviews(page: Page, url: string): Promise<void> {
     await page.emulateMedia({ colorScheme });
     await page.goto(new URL(`iframe.html?id=${id}&viewMode=story`, url).href);
     await waitForStoryPlay(page, id);
-    const terminal = page.locator(".docs-terminal-emulator");
+    const terminal = page.locator(".effect-boxes-emulator");
     const rows = terminal
       .locator(".xterm-rows > div")
       .filter({ hasText: /Vue|Svelte|enter select/ });

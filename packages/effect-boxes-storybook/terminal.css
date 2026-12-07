@@ -1,4 +1,4 @@
-.docs-terminal-example {
+.effect-boxes-program {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
@@ -6,12 +6,12 @@
   font-family: system-ui, sans-serif;
 }
 
-.docs-terminal-example p {
+.effect-boxes-program p {
   margin: 0;
   font-size: 0.875rem;
 }
 
-.docs-terminal-emulator {
+.effect-boxes-emulator {
   box-sizing: border-box;
   inline-size: max-content;
   max-inline-size: 100%;
@@ -21,7 +21,7 @@
   background: light-dark(#f4f6f8, #171d26);
 }
 
-.docs-terminal-emulator:focus-within {
+.effect-boxes-emulator:focus-within {
   outline: 2px solid light-dark(#0d6365, #73d2d0);
   outline-offset: 2px;
 }

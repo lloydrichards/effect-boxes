@@ -24,6 +24,12 @@
         "barrelImportPackages": ["effect"],
         "allowedUnstableApis": [
           "effect/Terminal#Terminal",
+          "effect/Terminal#make",
+          "effect/Terminal#UserInput",
+          "effect/Terminal#QuitError",
+          "effect/Terminal#Size",
+          "effect/FileSystem#layerNoop",
+          "effect/Path#layer",
           "effect/FileSystem#FileSystem",
           "effect/PlatformError#PlatformError",
           "effect/Path#Path",
