@@ -41,7 +41,7 @@ export const UpdateOnlyTheEditRow = meta.story({
       label: menuLabel,
       initialOutput: mainScreen,
       instructions:
-        "Watch the selection move to Edit and the main screen return. Open Terminal to pause or replay.",
+        "Watch the selection move to Edit and the main screen return. Use Pause to stop on a frame or Run again to replay.",
     },
   },
   play: async (context) => {

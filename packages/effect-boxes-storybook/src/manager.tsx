@@ -1,5 +1,9 @@
 import * as React from "react";
-import { Button, PopoverProvider } from "storybook/internal/components";
+import {
+  Button,
+  PopoverProvider,
+  Separator,
+} from "storybook/internal/components";
 import {
   addons,
   types,
@@ -20,7 +24,7 @@ import {
   sizeStatusEvent,
 } from "./internal/playback-events.js";
 
-function usePlaybackStatus(storyId: string, animation: boolean) {
+function usePlaybackStatus(storyId: string) {
   const [status, setStatus] = React.useState<{
     running: boolean;
     canStep: boolean;
@@ -41,102 +45,139 @@ function usePlaybackStatus(storyId: string, animation: boolean) {
     [storyId]
   );
   React.useEffect(() => {
-    if (animation)
-      addons.getChannel().emit(playbackCommandEvent, storyId, "get-status");
-  }, [storyId, animation]);
+    addons.getChannel().emit(playbackCommandEvent, storyId, "get-status");
+  }, [storyId]);
 
   return status;
 }
 
-function AnimationControls({
+function VirtualTime({
   storyId,
-  status,
+  time,
+  running,
 }: {
   storyId: string;
-  status: ReturnType<typeof usePlaybackStatus>;
+  time: PlaybackTime;
+  running: boolean;
 }) {
   const [duration, setDuration] = React.useState("500");
   const milliseconds = Number(duration);
   const validDuration =
-    duration !== "" &&
     Number.isSafeInteger(milliseconds) &&
     milliseconds > 0 &&
-    milliseconds <= Number.MAX_SAFE_INTEGER - (status?.time?.elapsed ?? 0);
+    milliseconds <= Number.MAX_SAFE_INTEGER - time.elapsed;
+  return (
+    <PopoverProvider
+      ariaLabel="Virtual time controls"
+      placement="bottom"
+      padding={12}
+      popover={
+        <div style={{ display: "grid", gap: 8 }}>
+          {running ? (
+            <span>Pause playback to advance time.</span>
+          ) : (
+            <span>Virtual time {time.elapsed} ms</span>
+          )}
+          <form
+            style={{ display: "flex", alignItems: "center", gap: 4 }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (time.canAdvance && validDuration)
+                addons
+                  .getChannel()
+                  .emit(advanceTimeEvent, storyId, milliseconds);
+            }}
+          >
+            <label>
+              Advance by{" "}
+              <input
+                type="number"
+                min="1"
+                step="1"
+                required
+                style={{ width: "7ch" }}
+                value={duration}
+                onChange={(event) => setDuration(event.currentTarget.value)}
+              />{" "}
+              ms
+            </label>
+            <Button
+              ariaLabel={false}
+              type="submit"
+              disabled={!time.canAdvance || !validDuration}
+            >
+              Advance
+            </Button>
+          </form>
+        </div>
+      }
+    >
+      <Button ariaLabel="Virtual time controls" variant="ghost" size="small">
+        Time <span aria-hidden="true">▾</span>
+      </Button>
+    </PopoverProvider>
+  );
+}
+
+function AnimationControls({ storyId }: { storyId: string }) {
+  const status = usePlaybackStatus(storyId);
+  const time = status?.time;
   const send = (command: PlaybackCommand) =>
     addons.getChannel().emit(playbackCommandEvent, storyId, command);
-
+  const state = time?.finished
+    ? "Finished"
+    : time?.advancing
+      ? "Advancing"
+      : status?.running
+        ? "Playing"
+        : "Paused";
   return (
-    <div style={{ display: "grid", gap: 8 }}>
-      <div style={{ display: "flex", gap: 4 }}>
-        <Button
-          ariaLabel={false}
-          disabled={status === undefined || status.time?.advancing}
-          onClick={() => send("toggle")}
-        >
-          {status?.time?.finished
-            ? "Run again"
-            : status?.running
-              ? "Pause"
-              : "Play"}
-        </Button>
-        {!status?.running && !status?.time?.finished && (
-          <Button
-            ariaLabel={false}
-            disabled={!status?.canStep}
-            onClick={() => send("step")}
-          >
-            Step
-          </Button>
-        )}
-        {!status?.time?.finished && (
-          <Button
-            ariaLabel={false}
-            disabled={status === undefined}
-            onClick={() => send("reset")}
-          >
-            Reset
-          </Button>
-        )}
-      </div>
-      {status?.time && !status.running && (
-        <>
-          <span>{`Virtual time ${status.time.elapsed} ms`}</span>
-          {!status.time.finished && (
-            <form
-              style={{ display: "flex", alignItems: "center", gap: 4 }}
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (validDuration && status.time?.canAdvance)
-                  addons
-                    .getChannel()
-                    .emit(advanceTimeEvent, storyId, milliseconds);
-              }}
-            >
-              <label>
-                Advance by{" "}
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
-                  required
-                  style={{ width: "7ch" }}
-                  value={duration}
-                  onChange={(event) => setDuration(event.currentTarget.value)}
-                />{" "}
-                ms
-              </label>
-              <Button
-                ariaLabel={false}
-                type="submit"
-                disabled={!status.time.canAdvance || !validDuration}
-              >
-                Advance
-              </Button>
-            </form>
-          )}
-        </>
+    <fieldset
+      aria-label="Animation playback"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        margin: 0,
+        padding: 0,
+        border: 0,
+        gap: 2,
+        whiteSpace: "nowrap",
+      }}
+    >
+      <span role="status" style={{ marginInline: 4 }}>
+        {status && state}
+      </span>
+      <Button
+        variant="ghost"
+        size="small"
+        ariaLabel={false}
+        disabled={!status || time?.advancing}
+        onClick={() => send("toggle")}
+      >
+        {time?.finished ? "Run again" : status?.running ? "Pause" : "Play"}
+      </Button>
+      <Button
+        variant="ghost"
+        size="small"
+        ariaLabel={false}
+        disabled={!status?.canStep}
+        onClick={() => send("step")}
+      >
+        Step
+      </Button>
+      <Button
+        variant="ghost"
+        size="small"
+        ariaLabel={false}
+        disabled={!status}
+        onClick={() => send("reset")}
+      >
+        Reset
+      </Button>
+      {time && (
+        <VirtualTime storyId={storyId} time={time} running={status.running} />
       )}
-    </div>
+    </fieldset>
   );
 }
 
@@ -158,88 +199,84 @@ function TerminalControls({ storyId }: { storyId: string }) {
     addons.getChannel().emit(sizeCommandEvent, storyId, "get-size");
   }, [storyId]);
   const kind = terminal?.playback ?? legacy ?? "prompt";
-  const status = usePlaybackStatus(storyId, kind === "animation");
-  const state =
-    kind === "animation" && status
-      ? status.time?.finished
-        ? "Finished"
-        : status.time?.advancing
-          ? "Advancing"
-          : status.running
-            ? "Playing"
-            : "Paused"
-      : undefined;
   if (!size && !legacy) return null;
 
   return (
-    <PopoverProvider
-      ariaLabel="Terminal controls"
-      placement="bottom"
-      padding={12}
-      popover={
-        <div style={{ display: "grid", gap: 10 }}>
-          {size && (
-            <label>
-              Terminal size{" "}
-              <select
-                aria-label="Terminal size"
-                value={size.canvas ? "canvas" : `${size.columns}×${size.rows}`}
-                onChange={(event) => {
-                  const value = event.currentTarget.value;
-                  const [columns, rows] = value.split("×").map(Number);
-                  emit(
-                    sizeCommandEvent,
-                    storyId,
-                    value === "canvas" ? "canvas" : { columns, rows }
-                  );
-                }}
-              >
-                <option value="canvas">Fit canvas</option>
-                {Array.from(
-                  new Set([
-                    "32×8",
-                    "80×24",
-                    "120×30",
-                    ...(size.canvas ? [] : [`${size.columns}×${size.rows}`]),
-                  ])
-                ).map((preset) => (
-                  <option key={preset} value={preset}>
-                    {preset}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <div style={{ display: "flex", gap: 4 }}>
-            {kind === "animation" ? (
-              <AnimationControls storyId={storyId} status={status} />
-            ) : (
-              <Button
-                ariaLabel={false}
-                onClick={() => emit(playbackCommandEvent, storyId, "restart")}
-              >
-                Restart prompt
-              </Button>
-            )}
-          </div>
-        </div>
-      }
-    >
-      <Button
-        ariaLabel="Terminal controls"
-        ariaDescription={[
-          size && `${size.columns} columns by ${size.rows} rows`,
-          state,
-        ]
-          .filter(Boolean)
-          .join(", ")}
-        variant="ghost"
-        size="small"
-      >
-        Terminal {size && `${size.columns}×${size.rows}`}
-        {state && ` · ${state}`} <span aria-hidden="true">▾</span>
-      </Button>
-    </PopoverProvider>
+    <>
+      {kind === "animation" && (
+        <>
+          <AnimationControls storyId={storyId} />
+          {size && <Separator />}
+        </>
+      )}
+      {(size || kind === "prompt") && (
+        <PopoverProvider
+          ariaLabel="Terminal controls"
+          placement="bottom"
+          padding={12}
+          popover={
+            <div style={{ display: "grid", gap: 10 }}>
+              {size && (
+                <label>
+                  Terminal size{" "}
+                  <select
+                    aria-label="Terminal size"
+                    value={
+                      size.canvas ? "canvas" : `${size.columns}×${size.rows}`
+                    }
+                    onChange={(event) => {
+                      const value = event.currentTarget.value;
+                      const [columns, rows] = value.split("×").map(Number);
+                      emit(
+                        sizeCommandEvent,
+                        storyId,
+                        value === "canvas" ? "canvas" : { columns, rows }
+                      );
+                    }}
+                  >
+                    <option value="canvas">Fit canvas</option>
+                    {Array.from(
+                      new Set([
+                        "32×8",
+                        "80×24",
+                        "120×30",
+                        ...(size.canvas
+                          ? []
+                          : [`${size.columns}×${size.rows}`]),
+                      ])
+                    ).map((preset) => (
+                      <option key={preset} value={preset}>
+                        {preset}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {kind === "prompt" && (
+                <Button
+                  ariaLabel={false}
+                  onClick={() => emit(playbackCommandEvent, storyId, "restart")}
+                >
+                  Restart prompt
+                </Button>
+              )}
+            </div>
+          }
+        >
+          <Button
+            ariaLabel="Terminal controls"
+            ariaDescription={
+              size && `${size.columns} columns by ${size.rows} rows`
+            }
+            variant="ghost"
+            size="small"
+          >
+            Terminal {size && `${size.columns}×${size.rows}`}{" "}
+            <span aria-hidden="true">▾</span>
+          </Button>
+        </PopoverProvider>
+      )}
+    </>
   );
 }
 

@@ -13,7 +13,7 @@ const meta = preview.meta({
       label: "Greeting",
       rows: 4,
       instructions:
-        "Type your name and press Enter. The greeting appears after one second and the farewell after two. Open Terminal to pause or run again.",
+        "Type your name and press Enter. The greeting appears after one second and the farewell after two. Choose Run again to enter another name.",
     },
   },
 });
