@@ -102,13 +102,14 @@ const checked = await Effect.runPromise(Effect.gen(function* () {
   const clear = Box.renderPrettySync(Cmd.clearLines(renderLayout(0, false).rows + 1));
   assert.ok(initial.endsWith(Box.renderPrettySync(Cmd.cursorNextLine(1))),
     "Active prompt must leave the cursor below the menu");
+  const defaultSelect = select("React");
   for (const [keys, cursor, value] of [
     [["down", "return"], 1, "vue"],
     [["up", "return"], 2, "svelte"],
     [["return"], 0, "react"],
     [["return"], 0, "react"],
   ] satisfies ReadonlyArray<readonly [ReadonlyArray<string>, number, string]>) {
-    const result = yield* capture(keys, select);
+    const result = yield* capture(keys, defaultSelect);
     assert.equal(result.value, value, "Prompt loop returned the wrong choice");
     assert.equal(result.frames[0], initial, "Repeated prompt retained old render state");
     for (const redraw of result.frames.slice(1, -1)) {
@@ -120,7 +121,7 @@ const checked = await Effect.runPromise(Effect.gen(function* () {
     assert.equal(result.frames.at(-1), Box.renderPrettySync(Cmd.cursorShow),
       "Prompt loop did not restore cursor visibility");
   }
-  const cancelled = yield* capture([], program);
+  const cancelled = yield* capture([], program({ initialFramework: "React" }));
   assert.equal(cancelled.frames[0], initial);
   assert.ok(cancelled.frames.includes(Box.renderPrettySync(Cmd.cursorShow)),
     "Cancelled prompt did not restore cursor visibility");

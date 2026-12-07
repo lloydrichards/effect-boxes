@@ -49,7 +49,7 @@ export const checkCmdExamples = async (
   const progressWrites = await runExample(
     `${withoutRunner(progress).replace(pause, "Effect.void")}
 ${terminalCapture}
-await Effect.runPromise(program.pipe(Effect.provideService(Terminal.Terminal, capturedTerminal)));`,
+await Effect.runPromise(program({ startingPercent: 0 }).pipe(Effect.provideService(Terminal.Terminal, capturedTerminal)));`,
     "writes"
   );
   assert.deepEqual(

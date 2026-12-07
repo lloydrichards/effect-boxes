@@ -38,8 +38,30 @@ declare module "*&as=progress-to-box" {
 declare module "*&as=prompt-to-program" {
   import type { Effect, Terminal } from "effect";
 
-  const example: (
-    prompt: string
-  ) => Effect.Effect<void, unknown, Terminal.Terminal>;
+  const example: (args: {
+    prompt: string;
+  }) => Effect.Effect<void, unknown, Terminal.Terminal>;
   export default example;
+}
+
+declare module "*&as=select-program" {
+  import type { Effect, FileSystem, Path, Terminal } from "effect";
+
+  const program: (args: {
+    initialFramework: string;
+  }) => Effect.Effect<
+    void,
+    unknown,
+    FileSystem.FileSystem | Path.Path | Terminal.Terminal
+  >;
+  export default program;
+}
+
+declare module "*&as=progress-program" {
+  import type { Effect, Terminal } from "effect";
+
+  const program: (args: {
+    startingPercent: number;
+  }) => Effect.Effect<void, unknown, Terminal.Terminal>;
+  export default program;
 }

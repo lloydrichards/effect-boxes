@@ -53,7 +53,8 @@ Run `npx storybook dev -p 6006` and open the **Ready** story. Run
 
 ## Run an Effect program
 
-Return your CLI program from `render`. Use `terminalFor` in a play test
+Pass a function that takes the story args and returns your CLI program as `render`.
+Storybook calls it with the current Controls values. Each new Effect starts a fresh terminal session. Use `terminalFor` in a play test
 to send browser input and assert the visible terminal rows.
 
 ```ts
@@ -61,21 +62,25 @@ import { terminalFor } from "@effect-boxes/storybook/test";
 import { Effect, Terminal } from "effect";
 import preview from "../.storybook/preview";
 
-const greet = Effect.gen(function* () {
-  const terminal = yield* Terminal.Terminal;
-  yield* terminal.display("Name: ");
-  const name = yield* terminal.readLine;
-  yield* terminal.display(`Hello, ${name}!`);
-});
+const greet = ({ prompt }: { prompt: string }) =>
+  Effect.gen(function* () {
+    const terminal = yield* Terminal.Terminal;
+    yield* terminal.display(`${prompt} `);
+    const name = yield* terminal.readLine;
+    yield* terminal.display(`Hello, ${name}!`);
+  });
 
-const meta = preview.meta({ title: "Terminal/Greeting" });
+const meta = preview.meta({
+  title: "Terminal/Greeting",
+  args: { prompt: "Name:" },
+  render: greet,
+});
 export const Greeting = meta.story({
-  render: () => greet,
   parameters: { terminal: { label: "Greeting" } },
   play: async (context) => {
     const terminal = await terminalFor(context);
     await terminal.press("Ada{Enter}");
-    await terminal.expectRows(["Name: Ada", "Hello, Ada!"]);
+    await terminal.expectText("Hello, Ada!");
   },
 });
 ```

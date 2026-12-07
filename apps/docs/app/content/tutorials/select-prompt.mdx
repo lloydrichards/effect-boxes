@@ -338,22 +338,32 @@ const handlers: Prompt.Handlers<number, string> = {
     Box.renderPretty(Cmd.clearLines(renderLayout(cursor, false).rows + 1)),
 };
 
-const select = Prompt.Custom(0, handlers);
+const select = (initialFramework: string) => {
+  const cursor = choices.findIndex(
+    (choice) => choice.title === initialFramework
+  );
+  return Prompt.Custom(Math.max(0, cursor), handlers);
+};
 
-const program = Effect.gen(function* () {
-  const result = yield* select;
-  const terminal = yield* Terminal.Terminal;
-  yield* terminal.display(`You chose: ${result}\r\n`);
-}).pipe(
-  Effect.catchTag("QuitError", () =>
-    Effect.gen(function* () {
-      const terminal = yield* Terminal.Terminal;
-      yield* terminal.display("Cancelled.\r\n");
-    })
+const program = ({ initialFramework }: { initialFramework: string }) =>
+  Effect.gen(function* () {
+    const result = yield* select(initialFramework);
+    const terminal = yield* Terminal.Terminal;
+    yield* terminal.display(`You chose: ${result}\r\n`);
+  }).pipe(
+    Effect.catchTag("QuitError", () =>
+      Effect.gen(function* () {
+        const terminal = yield* Terminal.Terminal;
+        yield* terminal.display("Cancelled.\r\n");
+      })
+    )
+  );
+
+NodeRuntime.runMain(
+  program({ initialFramework: "React" }).pipe(
+    Effect.provide(NodeServices.layer)
   )
 );
-
-NodeRuntime.runMain(program.pipe(Effect.provide(NodeServices.layer)));
 ```
 
 </CollapsibleContent>
