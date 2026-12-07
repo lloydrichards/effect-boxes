@@ -88,15 +88,16 @@ export const outPara = (() => {
 
 <AnsiTerminal input={outPara} />
 
-```typescript check preview=outPara result=output showLineNumbers storybook=paragraph:layout
+```typescript check preview=outPara result=output showLineNumbers storybook=paragraph:wrapParagraph
 import * as Box from "effect-boxes/Box";
 
-const layout = Box.para(
-  "Boxes combine text into rectangular layouts. Join boxes horizontally or vertically, align the result, and render it to a terminal.",
-  Box.left,
-  40
-);
-const output = Box.renderPlainSync(layout);
+const wrapParagraph = (width: number) =>
+  Box.para(
+    "Boxes combine text into rectangular layouts. Join boxes horizontally or vertically, align the result, and render it to a terminal.",
+    Box.left,
+    width
+  );
+const output = Box.renderPlainSync(wrapParagraph(40));
 console.log(output);
 ```
 
