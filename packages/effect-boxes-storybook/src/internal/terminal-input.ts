@@ -80,7 +80,13 @@ export function connectInput(
         const last = Array.from(segmenter.segment(line)).at(-1);
         if (last) {
           line = line.slice(0, last.index);
-          emulator.write("\b \b".repeat(Box.char(last.segment).cols));
+          // Reverse wrap lets BS reach the pending last column and cross soft wraps.
+          const erase = "\b\x1b[X".repeat(Box.char(last.segment).cols);
+          emulator.write(
+            emulator.modes.reverseWraparoundMode
+              ? erase
+              : `\x1b[?45h${erase}\x1b[?45l`
+          );
         }
       } else if (Option.isSome(event.input)) {
         line += event.input.value;

@@ -40,3 +40,21 @@ export const TimedGreeting = meta.story({
     await terminal.restart();
   },
 });
+
+export const EditAtRightMargin = meta.story({
+  tags: ["!dev", "!manifest"],
+  play: async (context) => {
+    const terminal = await terminalFor(context);
+    await terminal.paste("abcdefghijklmn");
+    await terminal.press("{Backspace}");
+    await terminal.expectRows(["Name: abcdefghijklm"]);
+
+    await terminal.paste("no界");
+    await terminal.expectRows(["Name: abcdefghijklmn", "o界"]);
+    await terminal.press("{Backspace}{Backspace}{Backspace}");
+    await terminal.expectRows(["Name: abcdefghijklm"]);
+    await terminal.press("{Enter}");
+    await terminal.step();
+    await terminal.expectText("Hello, abcdefghijklm\n!");
+  },
+});
