@@ -89,7 +89,9 @@ Set `parameters.terminal.playback` to `"animation"` for programs that call `Effe
 the new frame. `await terminal.restart()` starts a fresh session. Playback
 controls affect sleeps. Clock reads use the live clock.
 
-## Connect a custom component to Playback
+Open **Terminal** in the canvas toolbar to see the size in cells, switch between **Fit canvas** and a fixed grid, or use playback. The grid follows Storybook’s viewport selector. Call `await terminal.resize({ columns: 32, rows: 8 })` in a play test and `await terminal.resize("canvas")` to follow the canvas again. The running Effect receives updates through `Terminal.size`.
+
+## Connect a custom component to playback
 
 Set the story's `terminalPlayback` parameter to `"prompt"` for **Restart
 prompt**, or to `"animation"` for **Play**, **Pause**, **Step**, and **Reset**.
@@ -104,7 +106,7 @@ call `reportPlaybackStatus(storyId, false, false)` to disable **Step**.
 Report the same state in response to `"get-status"` until the animation resets.
 
 Use `sendPlaybackCommand(id, "step")` in a `play` function to drive the same
-command the panel uses. Assert the displayed frame before advancing again.
+command the toolbar uses. Assert the displayed frame before advancing again.
 Use Storybook's browser input events to exercise keyboard behavior in the
 terminal.
 

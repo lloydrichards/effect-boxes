@@ -122,7 +122,7 @@ export const SteppedFrames = meta.story({
 ```
 
 Open **Terminal → Animation → Stepped Frames**. The test leaves the terminal
-showing `Done!`. Open **Playback** and click **Reset** to try the download
+showing `Done!`. Open **Terminal** in the top toolbar and click **Reset** to try the download
 yourself. Edit `message` in **Controls** to run the program with a new first frame.
 
 ## Run stories in CI
@@ -177,7 +177,7 @@ existing config to keep your existing test environment.
 Pass the same program that your CLI provides to the Node runtime. The runner
 supplies Effect's `Terminal`, a scope, a no-op filesystem, and `Path`.
 Provide any other required services on the program before passing it to the
-story. Set `parameters.terminal` to an empty object to enable **Restart prompt** in the Playback panel.
+story. Open **Terminal** in the top toolbar to restart a prompt.
 
 Define the greeting with `Effect.fnUntraced` and pass it directly as `render: greeting`.
 Storybook supplies the current args, and the terminal runner executes the returned Effect.
@@ -204,6 +204,24 @@ const greeting = Effect.fnUntraced(function* ({ prompt }: { prompt: string }) {
     { concurrency: "unbounded" }
   );
 });
+```
+
+### Resize a running terminal
+
+Use Storybook’s viewport selector to switch to a mobile canvas. **Terminal** in the top
+toolbar shows the resulting columns and rows. **Fit canvas** uses the space available
+in the preview, up to the story’s configured `rows` (seven by default) and optional
+`columns` limit. Choose a fixed preset to keep the same grid as the canvas changes.
+
+In a play test, set an exact size in cells and switch back to the canvas when finished.
+Resizing preserves pending input and animation progress. Programs can subscribe with
+`yield* terminal.size` and read the latest dimensions with `terminal.columns` and
+`terminal.rows`.
+
+```typescript
+await terminal.resize({ columns: 32, rows: 8 });
+await terminal.expectRows(["32 × 8", "Build: passed", "Tests: running"]);
+await terminal.resize("canvas");
 ```
 
 The driver focuses the terminal before `press` and `paste`. It accepts

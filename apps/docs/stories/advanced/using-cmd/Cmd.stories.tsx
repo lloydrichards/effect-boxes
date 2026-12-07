@@ -21,7 +21,7 @@ export const RedrawProgress = meta
       terminal: {
         label: "Progress terminal",
         instructions:
-          "Open Playback to play, step through, or reset the progress display.",
+          "Open Terminal in the toolbar to play, step through, or reset the progress display.",
       },
     },
     play: async (context) => {

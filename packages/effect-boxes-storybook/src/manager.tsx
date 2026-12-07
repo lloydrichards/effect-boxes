@@ -1,5 +1,5 @@
 import * as React from "react";
-import { AddonPanel, Button } from "storybook/internal/components";
+import { Button, PopoverProvider } from "storybook/internal/components";
 import {
   addons,
   types,
@@ -13,6 +13,9 @@ import {
   playbackCommandEvent,
   playbackParameter,
   playbackStatusEvent,
+  type SizeStatus,
+  sizeCommandEvent,
+  sizeStatusEvent,
 } from "./internal/playback-events.js";
 
 function AnimationControls({ storyId }: { storyId: string }) {
@@ -67,43 +70,102 @@ function AnimationControls({ storyId }: { storyId: string }) {
   );
 }
 
-function PlaybackControls() {
-  const { storyId } = useStorybookState();
+function TerminalControls({ storyId }: { storyId: string }) {
   const terminal = useParameter<{ playback?: PlaybackKind } | undefined>(
     "terminal"
   );
   const legacy = useParameter<PlaybackKind | undefined>(playbackParameter);
-  const kind = terminal ? (terminal.playback ?? "prompt") : legacy;
+  const [size, setSize] = React.useState<SizeStatus>();
+  const emit = useChannel(
+    {
+      [sizeStatusEvent]: (target: string, next?: SizeStatus) => {
+        if (target === storyId) setSize(next);
+      },
+    },
+    [storyId]
+  );
+  React.useEffect(() => {
+    addons.getChannel().emit(sizeCommandEvent, storyId, "get-size");
+  }, [storyId]);
+  const kind = terminal?.playback ?? legacy ?? "prompt";
+  if (!size && !legacy) return null;
 
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: 12 }}>
-      {kind === "animation" && (
-        <AnimationControls key={storyId} storyId={storyId} />
-      )}
-      {kind === "prompt" && (
-        <Button
-          ariaLabel={false}
-          onClick={() =>
-            addons.getChannel().emit(playbackCommandEvent, storyId, "restart")
-          }
-        >
-          Restart prompt
-        </Button>
-      )}
-    </div>
+    <PopoverProvider
+      ariaLabel="Terminal controls"
+      placement="bottom"
+      padding={12}
+      popover={
+        <div style={{ display: "grid", gap: 10 }}>
+          {size && (
+            <label>
+              Terminal size{" "}
+              <select
+                aria-label="Terminal size"
+                value={size.canvas ? "canvas" : `${size.columns}×${size.rows}`}
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  const [columns, rows] = value.split("×").map(Number);
+                  emit(
+                    sizeCommandEvent,
+                    storyId,
+                    value === "canvas" ? "canvas" : { columns, rows }
+                  );
+                }}
+              >
+                <option value="canvas">Fit canvas</option>
+                {Array.from(
+                  new Set([
+                    "32×8",
+                    "80×24",
+                    "120×30",
+                    ...(size.canvas ? [] : [`${size.columns}×${size.rows}`]),
+                  ])
+                ).map((preset) => (
+                  <option key={preset} value={preset}>
+                    {preset}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div style={{ display: "flex", gap: 4 }}>
+            {kind === "animation" ? (
+              <AnimationControls storyId={storyId} />
+            ) : (
+              <Button
+                ariaLabel={false}
+                onClick={() => emit(playbackCommandEvent, storyId, "restart")}
+              >
+                Restart prompt
+              </Button>
+            )}
+          </div>
+        </div>
+      }
+    >
+      <Button
+        ariaLabel="Terminal controls"
+        ariaDescription={size && `${size.columns} columns by ${size.rows} rows`}
+        variant="ghost"
+        size="small"
+      >
+        Terminal {size && `${size.columns}×${size.rows}`}
+      </Button>
+    </PopoverProvider>
   );
 }
 
+function TerminalTool() {
+  const { storyId } = useStorybookState();
+  return <TerminalControls key={storyId} storyId={storyId} />;
+}
+
 addons.register("effect-boxes/playback", () => {
-  addons.add("effect-boxes/playback/panel", {
-    type: types.PANEL,
-    title: "Playback",
-    disabled: (parameters) =>
-      !parameters?.terminal && !parameters?.[playbackParameter],
-    render: ({ active = false }) => (
-      <AddonPanel active={active}>
-        <PlaybackControls />
-      </AddonPanel>
-    ),
+  addons.add("effect-boxes/terminal/tool", {
+    type: types.TOOL,
+    title: "Terminal",
+    match: ({ viewMode }) => viewMode === "story",
+    render: TerminalTool,
   });
 });

@@ -18,8 +18,18 @@ try {
     const openStory = async (id: string) => {
       await page.goto(new URL(`?path=/story/${id}`, url).href);
       await waitForStoryPlay(page, id);
-      await page.getByRole("tab", { name: "Playback", exact: true }).click();
       return page.frameLocator("#storybook-preview-iframe");
+    };
+
+    const openTerminal = async () => {
+      if (
+        !(await page
+          .getByRole("dialog", { name: "Terminal controls" })
+          .isVisible())
+      )
+        await page
+          .getByRole("button", { name: "Terminal controls", exact: true })
+          .click();
     };
 
     await page.clock.install();
@@ -28,6 +38,7 @@ try {
       progress.locator(".xterm-rows > div").filter({ hasText: text });
     await progressRow("Progress: 0%").waitFor();
     const step = page.getByRole("button", { name: "Step", exact: true });
+    await openTerminal();
     await step.click();
     await progressRow("Progress: 100%").waitFor();
     await progressRow("Done!").waitFor();
@@ -63,15 +74,12 @@ try {
     await progressRow("Progress: 100%").waitFor();
     await page.clock.resume();
 
+    await page.keyboard.press("Escape");
     const controlsTab = page.getByRole("tab", { name: /Controls/ });
-    const playbackTab = page.getByRole("tab", {
-      name: "Playback",
-      exact: true,
-    });
     await controlsTab.click();
     await page.getByRole("slider").press("End");
     await progressRow("Progress: 99%").waitFor();
-    await playbackTab.click();
+    await openTerminal();
     await step.click();
     await progressRow("Done!").waitFor();
     await page.getByRole("button", { name: "Reset", exact: true }).click();
@@ -87,12 +95,12 @@ try {
       .locator(".xterm-rows > div")
       .filter({ hasText: /⏵\s+Vue/ })
       .waitFor();
-    await playbackTab.click();
     await input.press("Control+c");
     await prompt
       .locator(".xterm-rows > div")
       .filter({ hasText: "Cancelled." })
       .waitFor();
+    await openTerminal();
     await page
       .getByRole("button", { name: "Restart prompt", exact: true })
       .click();
@@ -101,7 +109,7 @@ try {
       .filter({ hasText: /⏵\s+Vue/ })
       .waitFor();
     console.log(
-      "Playback panel advanced, paused, finished, reset, and restarted the docs examples."
+      "Terminal toolbar advanced, paused, finished, reset, and restarted the docs examples."
     );
 
     const greeting = await openStory(
@@ -118,10 +126,40 @@ try {
     await greetingRows.filter({ hasText: "Who?" }).waitFor();
     assert.equal(await greetingRows.filter({ hasText: "Old" }).count(), 0);
     await greetingInput.pressSequentially("Ada");
+    const viewport = page.getByRole("button", { name: /^Viewport size/ });
+    const chooseViewport = async (name: string) => {
+      await viewport.click();
+      await page.getByRole("option", { name, exact: true }).click();
+    };
+    await chooseViewport("Small mobile");
+    await greetingRows.filter({ hasText: "Who? Ada" }).waitFor();
     await greetingInput.press("Enter");
-    await page.getByRole("tab", { name: "Playback", exact: true }).click();
+    await openTerminal();
     await step.click();
     await greetingRows.filter({ hasText: "Hello, Ada!" }).waitFor();
+
+    const responsive = await openStory(
+      "guides-building-with-storybook-responsive-terminal--job-status"
+    );
+    const lines = responsive.locator(".xterm-rows > div");
+    await chooseViewport("Small mobile");
+    await lines.filter({ hasText: /^Tests: running\s*$/ }).waitFor();
+    await openTerminal();
+    const size = page.getByRole("combobox", { name: "Terminal size" });
+    await size.selectOption("80×24");
+    await lines.filter({ hasText: "80 × 24" }).waitFor();
+    await lines.filter({ hasText: /Build: passed\s+Tests: running/ }).waitFor();
+    await page.keyboard.press("Escape");
+    await chooseViewport("Reset viewport");
+    await lines.filter({ hasText: "80 × 24" }).waitFor();
+    await openTerminal();
+    await size.selectOption("canvas");
+    await lines
+      .filter({ hasText: /\d+ × \d+/, hasNotText: "80 × 24" })
+      .waitFor();
+    await page.keyboard.press("Escape");
+    await chooseViewport("Small mobile");
+    await lines.filter({ hasText: /^Tests: running\s*$/ }).waitFor();
 
     await page.goto(
       new URL("?path=/story/guides-using-layout-dashboard--full-width", url)
@@ -196,7 +234,7 @@ try {
 }
 
 async function waitForStoryPlay(page: Page, id: string): Promise<void> {
-  // Storybook runs the story's play function on load. Wait for it before using the panel.
+  // Storybook runs the story's play function on load. Wait for it before using the toolbar.
   await page.waitForFunction((storyId) => {
     const iframe = document.querySelector<HTMLIFrameElement>(
       "#storybook-preview-iframe"
@@ -239,8 +277,30 @@ async function checkNarrowPreviews(page: Page, url: string): Promise<void> {
         `Prompt text in ${colorScheme} mode: ${color}`
       );
     }
-    await assertContainedScroll(terminal);
+    assert.ok(
+      await terminal.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)
+    );
   }
+
+  const responsiveId =
+    "guides-building-with-storybook-responsive-terminal--job-status";
+  await page.goto(
+    new URL(`iframe.html?id=${responsiveId}&viewMode=story`, url).href
+  );
+  await waitForStoryPlay(page, responsiveId);
+  const dimensions = page.locator(".xterm-rows > div").first();
+  await dimensions.filter({ hasText: / × 24/ }).waitFor();
+  const fullHeight = await dimensions.textContent();
+  await page.setViewportSize({ width: 320, height: 210 });
+  await page.waitForFunction(
+    (original) =>
+      document.querySelector(".xterm-rows > div")?.textContent !== original,
+    fullHeight
+  );
+  const shortRows = Number((await dimensions.textContent())?.split(" × ")[1]);
+  assert.ok(shortRows >= 1 && shortRows < 24);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await dimensions.filter({ hasText: / × 24/ }).waitFor();
 
   await page.goto(
     new URL(
@@ -252,7 +312,7 @@ async function checkNarrowPreviews(page: Page, url: string): Promise<void> {
     await assertContainedScroll(page.getByRole("region", { name: label }));
   }
   console.log(
-    "Narrow terminal previews scroll internally and prompt text meets 4.5:1 contrast."
+    "Narrow program terminals fit, static previews scroll internally, and prompt text meets 4.5:1 contrast."
   );
 }
 

@@ -2,6 +2,15 @@ export const playbackParameter = "terminalPlayback";
 export const playbackCommandEvent = "effect-boxes/playback/command";
 export const playbackStatusEvent = "effect-boxes/playback/status";
 
+export const sizeCommandEvent = "effect-boxes/terminal/resize";
+export const sizeStatusEvent = "effect-boxes/terminal/size";
+export type TerminalSizing = "canvas" | import("effect/Terminal").Size;
+export interface SizeStatus {
+  readonly canvas: boolean;
+  readonly columns: number;
+  readonly rows: number;
+}
+
 export type PlaybackKind = "prompt" | "animation";
 export type PlaybackCommand =
   | "restart"
