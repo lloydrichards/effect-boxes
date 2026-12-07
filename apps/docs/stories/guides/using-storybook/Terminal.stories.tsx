@@ -11,9 +11,9 @@ const meta = preview.meta({
     terminal: {
       playback: "animation",
       label: "Greeting",
-      columns: 20,
       rows: 4,
-      instructions: "Enter your name, then step through the two messages.",
+      instructions:
+        "Type your name, change the viewport size, then use Step in the Terminal toolbar menu.",
     },
   },
 });
@@ -21,7 +21,9 @@ const meta = preview.meta({
 export const TimedGreeting = meta.story({
   play: async (context) => {
     const terminal = await terminalFor(context);
-    await terminal.paste("Zoë界");
+    await terminal.paste("Zoë");
+    await terminal.resize({ columns: 24, rows: 6 });
+    await terminal.paste("界");
     await terminal.press("{Backspace}{Enter}");
     await terminal.step();
     await terminal.expectText("Hello, Zoë!");
@@ -29,7 +31,7 @@ export const TimedGreeting = meta.story({
     await terminal.step();
     await terminal.expectRows(
       rows.map((row, index) =>
-        index === cursor.row ? "Goodbye!".padEnd(20) : row
+        index === cursor.row ? "Goodbye!".padEnd(24) : row
       ),
       { exact: true }
     );
@@ -37,6 +39,7 @@ export const TimedGreeting = meta.story({
       row: cursor.row,
       column: 8,
     });
+    await terminal.resize("canvas");
     await terminal.restart();
   },
 });

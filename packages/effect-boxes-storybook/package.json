@@ -49,10 +49,11 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "fancy-ansi": "^0.2.3",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@storybook/react-vite": "11.0.2",
-    "@xterm/xterm": "6.0.0"
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "fancy-ansi": "^0.2.3"
   },
   "peerDependencies": {
     "effect": "^4.0.0",

@@ -19,7 +19,7 @@
     "build-storybook": "storybook build",
     "pretest-storybook": "bun run storybook:prepare",
     "test-storybook": "vitest run",
-    "test-storybook:playback": "bun run scripts/check-playback-panel.ts"
+    "test-storybook:playback": "bun run scripts/check-terminal-toolbar.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

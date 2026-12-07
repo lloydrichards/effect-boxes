@@ -1,5 +1,5 @@
 import type { ReactRenderer } from "@storybook/react-vite";
-import { Effect } from "effect";
+import { Effect, Equal } from "effect";
 import * as Box from "effect-boxes/Box";
 import {
   type ComponentType,
@@ -7,6 +7,7 @@ import {
   lazy,
   type ReactElement,
   Suspense,
+  useState,
 } from "react";
 import type {
   Canvas,
@@ -33,25 +34,48 @@ function renderResult(
   result: BoxesRenderer["storyResult"],
   context: StoryContext<ReactRenderer>
 ): ReactElement {
-  const options: TerminalOptions | undefined = context.parameters.terminal;
   if (Effect.isEffect(result)) {
     return (
-      <Suspense fallback={null}>
-        <ProgramTerminal
-          {...options}
-          label={options?.label ?? context.name}
-          program={result}
-          storyId={context.id}
-          kind={
-            options?.playback ?? context.parameters.terminalPlayback ?? "prompt"
-          }
-        />
-      </Suspense>
+      <ProgramCanvas key={context.id} context={context} program={result} />
     );
   }
   if (Box.isBox(result))
     return <BoxPreview box={result} label={context.name} />;
   return result;
+}
+
+function ProgramCanvas(props: {
+  context: StoryContext<ReactRenderer>;
+  program: TerminalProgram;
+}) {
+  const [last, setLast] = useState({ props, program: props.program });
+  if (last.props !== props) {
+    const previous = last.props.context;
+    const { viewport: before, ...previousGlobals } = previous.globals;
+    const { viewport: after, ...globals } = props.context.globals;
+    // The viewport addon rerenders the story factory when it changes the iframe's size.
+    const viewportOnly =
+      !Equal.equals(before, after) &&
+      Equal.equals(previous.args, props.context.args) &&
+      Equal.equals(previous.loaded, props.context.loaded) &&
+      Equal.equals(previousGlobals, globals);
+    setLast({ props, program: viewportOnly ? last.program : props.program });
+  }
+  const { context } = props;
+  const options: TerminalOptions | undefined = context.parameters.terminal;
+  return (
+    <Suspense fallback={null}>
+      <ProgramTerminal
+        {...options}
+        label={options?.label ?? context.name}
+        program={last.program}
+        storyId={context.id}
+        kind={
+          options?.playback ?? context.parameters.terminalPlayback ?? "prompt"
+        }
+      />
+    </Suspense>
+  );
 }
 
 /** @internal */

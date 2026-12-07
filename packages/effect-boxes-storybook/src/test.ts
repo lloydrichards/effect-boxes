@@ -1,4 +1,5 @@
 import { expect, waitFor, within } from "storybook/test";
+import type { TerminalSizing } from "./internal/playback-events.js";
 import { sessions } from "./internal/terminal-session.js";
 
 export interface TerminalScreen {
@@ -15,6 +16,8 @@ export interface TerminalDriver {
   focus(): Promise<void>;
   press(keys: string): Promise<void>;
   paste(text: string): Promise<void>;
+  /** Resize the live grid in cells, or follow the preview canvas again. */
+  resize(size: TerminalSizing): Promise<void>;
   restart(): Promise<void>;
   step(): Promise<void>;
   expectText(text: string | RegExp): Promise<void>;
@@ -105,6 +108,9 @@ export async function terminalFor(
     async paste(text) {
       await focus();
       await userEvent.paste(text);
+    },
+    async resize(size) {
+      current().resize(size);
     },
     async restart() {
       const previous = current(false);

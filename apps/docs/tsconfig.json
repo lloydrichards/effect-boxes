@@ -6,7 +6,7 @@
     "app/**/.client/**/*",
     ".storybook/*.ts",
     "stories/**/*",
-    "scripts/check-playback-panel.ts",
+    "scripts/check-terminal-toolbar.ts",
     "vitest.config.ts"
   ],
   "compilerOptions": {

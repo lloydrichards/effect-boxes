@@ -14,8 +14,10 @@ import {
 } from "effect";
 import { type ReactElement, useEffect, useId, useRef, useState } from "react";
 import { playbackClock } from "./internal/playback-clock.js";
+import type { TerminalSizing } from "./internal/playback-events.js";
 import { connectInput } from "./internal/terminal-input.js";
 import { sessions } from "./internal/terminal-session.js";
+import { connectSize } from "./internal/terminal-size.js";
 import {
   type PlaybackCommand,
   type PlaybackKind,
@@ -48,7 +50,7 @@ export function ProgramTerminal({
   instructions,
   initialOutput,
   program,
-  columns = 40,
+  columns,
   rows = 7,
 }: TerminalOptions & {
   storyId: string;
@@ -56,6 +58,7 @@ export function ProgramTerminal({
   program: TerminalProgram;
 }): ReactElement {
   const host = useRef<HTMLDivElement>(null);
+  const sizing = useRef<TerminalSizing>("canvas");
   const receive = useRef<(command: PlaybackCommand) => void>(() => {});
   const instructionsId = useId();
   const [session, setSession] = useState({ playing: false });
@@ -83,7 +86,7 @@ export function ProgramTerminal({
             green: "#146540",
           };
     const emulator = new Emulator({
-      cols: columns,
+      cols: columns ?? 40,
       rows,
       convertEol: true,
       scrollback: 0,
@@ -94,6 +97,14 @@ export function ProgramTerminal({
     });
     const mount = element.appendChild(document.createElement("div"));
     emulator.open(mount);
+    const sizeControl = connectSize(
+      storyId,
+      emulator,
+      mount,
+      sizing,
+      rows,
+      columns
+    );
     if (instructions)
       emulator.textarea?.setAttribute("aria-describedby", instructionsId);
     const updateTheme = () => {
@@ -104,16 +115,27 @@ export function ProgramTerminal({
     const input = Effect.runSync(Queue.make<Terminal.UserInput, Cause.Done>());
     const readLine = connectInput(emulator, input);
     const terminal = Terminal.make({
-      columns: Effect.succeed(emulator.cols),
-      rows: Effect.succeed(emulator.rows),
-      size: Effect.acquireRelease(
-        Queue.sliding<Terminal.Size, Cause.Done>(1).pipe(
-          Effect.tap((sizes) =>
-            Queue.offer(sizes, { columns: emulator.cols, rows: emulator.rows })
-          )
-        ),
-        Queue.shutdown
-      ),
+      columns: Effect.sync(() => emulator.cols),
+      rows: Effect.sync(() => emulator.rows),
+      size: Effect.gen(function* () {
+        const sizes = yield* Effect.acquireRelease(
+          Queue.sliding<Terminal.Size, Cause.Done>(1),
+          Queue.shutdown
+        );
+        yield* Effect.acquireRelease(
+          Effect.sync(() => {
+            Queue.offerUnsafe(sizes, {
+              columns: emulator.cols,
+              rows: emulator.rows,
+            });
+            return emulator.onResize(({ cols, rows }) => {
+              Queue.offerUnsafe(sizes, { columns: cols, rows });
+            });
+          }),
+          (listener) => Effect.sync(() => listener.dispose())
+        );
+        return sizes;
+      }),
       readInput: Effect.succeed(input),
       readLine,
       display: (text) =>
@@ -150,7 +172,12 @@ export function ProgramTerminal({
         setSession({ playing: true });
       else playback?.command(command);
     };
-    sessions.set(element, { emulator, restart, playback });
+    sessions.set(element, {
+      emulator,
+      restart,
+      playback,
+      resize: sizeControl.resize,
+    });
     playback?.command("get-status");
     const fiber = Effect.runFork(
       playback ? Effect.provideService(run, Clock.Clock, playback.clock) : run
@@ -164,9 +191,10 @@ export function ProgramTerminal({
 
     return () => {
       active = false;
+      sizeControl.dispose();
       sessions.delete(element);
       unobserve();
-      // Finalizers can sleep while releasing resources after the panel is gone.
+      // Finalizers can sleep while releasing resources after the story unmounts.
       playback?.resume();
       receive.current = () => {};
       scheme.removeEventListener("change", updateTheme);

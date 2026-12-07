@@ -31,7 +31,7 @@ export function sendPlaybackCommand(
 }
 
 /**
- * Updates the Playback panel with the story's current animation state.
+ * Updates the terminal toolbar with the story's current animation state.
  * Pass `false` for `canStep` when the story has no frames left to advance.
  *
  * @category playback

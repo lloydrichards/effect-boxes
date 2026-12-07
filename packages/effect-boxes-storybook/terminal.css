@@ -21,6 +21,24 @@
   background: light-dark(#f4f6f8, #171d26);
 }
 
+.effect-boxes-program:has([data-sizing="canvas"]) {
+  display: flex;
+  flex-direction: column;
+  max-block-size: calc(100dvh - 2rem);
+}
+
+.effect-boxes-emulator:has(> [data-sizing="canvas"]) {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-block-size: 0;
+}
+
+.effect-boxes-emulator > [data-sizing="canvas"] {
+  block-size: var(--preferred-height, 8rem);
+  min-block-size: 0;
+}
+
 .effect-boxes-emulator:focus-within {
   outline: 2px solid light-dark(#0d6365, #73d2d0);
   outline-offset: 2px;
