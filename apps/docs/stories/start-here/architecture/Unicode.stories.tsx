@@ -1,4 +1,3 @@
-import { BoxPreview } from "@effect-boxes/storybook";
 import { expect, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import unicodeCells from "../../../app/content/architecture.mdx?storybook-example=unicodeCells&as=box";
@@ -9,7 +8,8 @@ const meta = preview.meta({
 });
 
 export const TerminalCellWidths = meta.story({
-  render: () => <BoxPreview box={unicodeCells} label="Terminal cell widths" />,
+  name: "Terminal cell widths",
+  render: () => unicodeCells,
   play: async ({ canvas, step }) => {
     const preview = canvas.getByRole("region", {
       name: "Terminal cell widths",

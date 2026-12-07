@@ -31,10 +31,6 @@
       "types": "./dist/playback.d.ts",
       "default": "./dist/playback.js"
     },
-    "./terminal": {
-      "types": "./dist/terminal.d.ts",
-      "default": "./dist/terminal.js"
-    },
     "./test": {
       "types": "./dist/test.d.ts",
       "default": "./dist/test.js"

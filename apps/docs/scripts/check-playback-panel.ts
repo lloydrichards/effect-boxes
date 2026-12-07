@@ -81,6 +81,25 @@ try {
       "Playback panel advanced, paused, finished, reset, and restarted the docs examples."
     );
 
+    const greeting = await openStory(
+      "guides-building-with-storybook-terminal--timed-greeting"
+    );
+    const greetingInput = greeting.getByRole("textbox", {
+      name: "Terminal input",
+    });
+    const greetingRows = greeting.locator(".xterm-rows > div");
+    await greetingInput.pressSequentially("Old");
+    await greetingRows.filter({ hasText: "Name: Old" }).waitFor();
+    await page.getByRole("tab", { name: /Controls/ }).click();
+    await page.locator("#control-prompt").fill("Who?");
+    await greetingRows.filter({ hasText: "Who?" }).waitFor();
+    assert.equal(await greetingRows.filter({ hasText: "Old" }).count(), 0);
+    await greetingInput.pressSequentially("Ada");
+    await greetingInput.press("Enter");
+    await page.getByRole("tab", { name: "Playback", exact: true }).click();
+    await step.click();
+    await greetingRows.filter({ hasText: "Hello, Ada!" }).waitFor();
+
     await page.goto(
       new URL("?path=/story/guides-using-layout-dashboard--full-width", url)
         .href

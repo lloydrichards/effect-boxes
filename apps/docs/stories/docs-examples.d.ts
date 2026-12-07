@@ -34,3 +34,12 @@ declare module "*&as=progress-to-box" {
   const example: (value: number, total: number, width: number) => Box<unknown>;
   export default example;
 }
+
+declare module "*&as=prompt-to-program" {
+  import type { Effect, Terminal } from "effect";
+
+  const example: (
+    prompt: string
+  ) => Effect.Effect<void, unknown, Terminal.Terminal>;
+  export default example;
+}

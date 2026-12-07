@@ -51,12 +51,10 @@ export default definePreview({ addons: [] });
 
 ## Preview a box
 
-Create `src/status.stories.ts`. Pass a Box to `BoxPreview` to render its ANSI
-styles, spaces, and terminal cell widths. Give the preview a label so the
-`play` function can find it by its accessible name.
+Create `src/status.stories.ts`. Return a Box from `render` to display its ANSI
+styles, spaces, and terminal cell widths. The story name labels the preview.
 
 ```typescript check file=src/status.stories.ts
-import { BoxPreview } from "@effect-boxes/storybook";
 import * as Ansi from "effect-boxes/Ansi";
 import * as Box from "effect-boxes/Box";
 import { expect } from "storybook/test";
@@ -64,19 +62,13 @@ import preview from "../.storybook/preview";
 
 const meta = preview.meta({
   title: "Terminal/Status",
-  component: BoxPreview,
 });
 
 export const Ready = meta.story({
-  args: {
-    box: Box.text("API ready").pipe(
-      Box.annotate(Ansi.green),
-      Box.border("rounded")
-    ),
-    label: "API status",
-  },
+  render: () =>
+    Box.text("API ready").pipe(Box.annotate(Ansi.green), Box.border("rounded")),
   play: async ({ canvas }) => {
-    const terminal = canvas.getByRole("region", { name: "API status" });
+    const terminal = canvas.getByRole("region", { name: "Ready" });
     await expect(terminal).toHaveTextContent("API ready");
   },
 });
@@ -98,7 +90,6 @@ Create `src/animation.stories.ts`. Supply an Effect program and set
 next scheduled sleep. Use `terminalFor` in the play test to read the screen.
 
 ```typescript check file=src/animation.stories.ts
-import { terminalStory } from "@effect-boxes/storybook/terminal";
 import { terminalFor } from "@effect-boxes/storybook/test";
 import { Effect, Terminal } from "effect";
 import preview from "../.storybook/preview";
@@ -112,7 +103,8 @@ const progress = Effect.gen(function* () {
 
 const meta = preview.meta({ title: "Terminal/Animation" });
 export const SteppedFrames = meta.story({
-  ...terminalStory(progress, { label: "Download", playback: "animation" }),
+  parameters: { terminal: { playback: "animation", label: "Download" } },
+  render: () => progress,
   play: async (context) => {
     const terminal = await terminalFor(context);
     await terminal.expectRows(["Downloading..."]);
@@ -178,27 +170,33 @@ existing config to keep your existing test environment.
 Pass the same program that your CLI provides to the Node runtime. The runner
 supplies Effect's `Terminal`, a scope, a no-op filesystem, and `Path`.
 Provide any other required services on the program before passing it to the
-story. The default prompt playback offers **Restart prompt**.
+story. Set `parameters.terminal` to an empty object to enable **Restart prompt** in the Playback panel.
 
-This program reads one line and schedules two messages. Run it with
-`terminalStory(greeting, { label: "Greeting", playback: "animation" })`.
-After you enter a name, press **Step** to display each message in order.
+The Timed Greeting story uses `render: ({ prompt }) => greeting(prompt)` and
+sets `parameters.terminal.playback` to `"animation"`. Edit the prompt in
+**Controls** to start a fresh session. Enter a name, then press **Step** to
+display each message in order.
 
 ```typescript check storybook=greeting
 import { Effect, Terminal } from "effect";
 
-const greeting = Effect.gen(function* () {
-  const terminal = yield* Terminal.Terminal;
-  yield* terminal.display("Name: ");
-  const name = yield* terminal.readLine;
-  yield* Effect.all(
-    [
-      Effect.sleep("2 seconds").pipe(Effect.andThen(terminal.display("Goodbye!"))),
-      Effect.sleep("1 second").pipe(Effect.andThen(terminal.display(`Hello, ${name}!\r\n`))),
-    ],
-    { concurrency: "unbounded" }
-  );
-});
+const greeting = (prompt: string) =>
+  Effect.gen(function* () {
+    const terminal = yield* Terminal.Terminal;
+    yield* terminal.display(`${prompt} `);
+    const name = yield* terminal.readLine;
+    yield* Effect.all(
+      [
+        Effect.sleep("2 seconds").pipe(
+          Effect.andThen(terminal.display("Goodbye!"))
+        ),
+        Effect.sleep("1 second").pipe(
+          Effect.andThen(terminal.display(`Hello, ${name}!\r\n`))
+        ),
+      ],
+      { concurrency: "unbounded" }
+    );
+  });
 ```
 
 The driver focuses the terminal before `press` and `paste`. It accepts

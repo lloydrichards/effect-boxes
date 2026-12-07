@@ -69,7 +69,11 @@ function AnimationControls({ storyId }: { storyId: string }) {
 
 function PlaybackControls() {
   const { storyId } = useStorybookState();
-  const kind = useParameter<PlaybackKind | undefined>(playbackParameter);
+  const terminal = useParameter<{ playback?: PlaybackKind } | undefined>(
+    "terminal"
+  );
+  const legacy = useParameter<PlaybackKind | undefined>(playbackParameter);
+  const kind = terminal ? (terminal.playback ?? "prompt") : legacy;
 
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: 12 }}>
@@ -94,7 +98,8 @@ addons.register("effect-boxes/playback", () => {
   addons.add("effect-boxes/playback/panel", {
     type: types.PANEL,
     title: "Playback",
-    disabled: (parameters) => !parameters?.[playbackParameter],
+    disabled: (parameters) =>
+      !parameters?.terminal && !parameters?.[playbackParameter],
     render: ({ active = false }) => (
       <AddonPanel active={active}>
         <PlaybackControls />

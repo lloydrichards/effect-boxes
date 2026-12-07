@@ -24,14 +24,14 @@ import {
 import "@xterm/xterm/css/xterm.css";
 import "../terminal.css";
 
-type Program = Effect.Effect<
+export type TerminalProgram = Effect.Effect<
   unknown,
   unknown,
   FileSystem.FileSystem | Path.Path | Terminal.Terminal | Scope.Scope
 >;
 
-export interface TerminalStoryOptions {
-  readonly label: string;
+export interface TerminalOptions {
+  readonly label?: string;
   readonly playback?: PlaybackKind;
   readonly instructions?: string;
   readonly initialOutput?: string;
@@ -39,40 +39,8 @@ export interface TerminalStoryOptions {
   readonly rows?: number;
 }
 
-/**
- * Runs an Effect program with a browser Terminal and Storybook playback controls.
- * @category constructors
- * @example
- * ```typescript
- * import { Effect, Terminal } from "effect";
- * import { terminalStory } from "@effect-boxes/storybook/terminal";
- *
- * const ready = terminalStory(Effect.flatMap(Terminal.Terminal, t => t.display("Ready")), { label: "Status" });
- * ```
- */
-export function terminalStory(
-  program: Program,
-  options: TerminalStoryOptions
-): {
-  parameters: { terminalPlayback: PlaybackKind };
-  render: (args: unknown, context: { id: string }) => ReactElement;
-} {
-  const kind = options.playback ?? "prompt";
-  return {
-    parameters: { terminalPlayback: kind },
-    render: (_, { id }) => (
-      <ProgramTerminal
-        key={id}
-        {...options}
-        program={program}
-        storyId={id}
-        kind={kind}
-      />
-    ),
-  };
-}
-
-function ProgramTerminal({
+/** @internal */
+export function ProgramTerminal({
   storyId,
   kind,
   label,
@@ -81,10 +49,10 @@ function ProgramTerminal({
   program,
   columns = 40,
   rows = 7,
-}: TerminalStoryOptions & {
+}: TerminalOptions & {
   storyId: string;
   kind: PlaybackKind;
-  program: Program;
+  program: TerminalProgram;
 }): ReactElement {
   const host = useRef<HTMLDivElement>(null);
   const receive = useRef<(command: PlaybackCommand) => void>(() => {});

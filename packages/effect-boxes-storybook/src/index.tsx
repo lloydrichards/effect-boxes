@@ -4,7 +4,7 @@ import * as Renderer from "effect-boxes/Renderer";
 import type { ReactElement } from "react";
 import { renderTerminalPreview } from "./ansi.js";
 
-export type { Meta, StoryObj } from "@storybook/react-vite";
+export type { Meta, StoryObj } from "./csf.js";
 
 export interface BoxPreviewProps {
   readonly box: Box.Box<unknown>;

@@ -1,4 +1,3 @@
-import { terminalStory } from "@effect-boxes/storybook/terminal";
 import { terminalFor } from "@effect-boxes/storybook/test";
 import preview from "../../../.storybook/preview";
 import screenProgram from "../../../app/content/guides/using-cmd.mdx?storybook-example=alternate&as=program";
@@ -6,16 +5,19 @@ import program from "../../../app/content/guides/using-cmd.mdx?storybook-example
 
 const meta = preview.meta({
   id: "docs-cmd-progress",
+  parameters: { terminal: { playback: "animation" } },
   title: "Advanced/Using Cmd/Terminal",
 });
 
 export const RedrawProgress = meta.story({
-  ...terminalStory(program, {
-    playback: "animation",
-    label: "Progress terminal",
-    instructions:
-      "Open Playback to play, step through, or reset the progress display.",
-  }),
+  render: () => program,
+  parameters: {
+    terminal: {
+      label: "Progress terminal",
+      instructions:
+        "Open Playback to play, step through, or reset the progress display.",
+    },
+  },
   play: async (context) => {
     const terminal = await terminalFor(context);
     const initial = ["Downloading...", "Progress: 0%", "Please wait"];
@@ -40,13 +42,15 @@ export const RedrawProgress = meta.story({
 
 const mainScreen = "Main screen contents";
 export const RestoreTheMainScreen = meta.story({
-  ...terminalStory(screenProgram, {
-    playback: "animation",
-    label: "Alternate screen terminal",
-    instructions:
-      "Step to finish the full-screen session and return to the previous screen.",
-    initialOutput: mainScreen,
-  }),
+  render: () => screenProgram,
+  parameters: {
+    terminal: {
+      label: "Alternate screen terminal",
+      instructions:
+        "Step to finish the full-screen session and return to the previous screen.",
+      initialOutput: mainScreen,
+    },
+  },
   play: async (context) => {
     const terminal = await terminalFor(context);
     await context.step(

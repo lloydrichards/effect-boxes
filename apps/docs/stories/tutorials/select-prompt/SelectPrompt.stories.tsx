@@ -1,4 +1,3 @@
-import { terminalStory } from "@effect-boxes/storybook/terminal";
 import { terminalFor } from "@effect-boxes/storybook/test";
 import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
@@ -10,11 +9,14 @@ const meta = preview.meta({
 });
 
 export const SelectAFramework = meta.story({
-  ...terminalStory(program, {
-    label: "Select a framework",
-    instructions:
-      "Use the arrow keys to choose a framework, Enter to submit, or Ctrl+C to cancel.",
-  }),
+  render: () => program,
+  parameters: {
+    terminal: {
+      label: "Select a framework",
+      instructions:
+        "Use the arrow keys to choose a framework, Enter to submit, or Ctrl+C to cancel.",
+    },
+  },
   play: async (context) => {
     const terminal = await terminalFor(context);
     const selected = (name: string) =>
