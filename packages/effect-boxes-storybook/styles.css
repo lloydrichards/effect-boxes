@@ -1,0 +1,55 @@
+.effect-boxes-preview {
+  color-scheme: light dark;
+  --ansi-black: #303842;
+  --ansi-black-foreground: light-dark(#303842, #a8b4c4);
+  --ansi-red: light-dark(#a72d39, #f07178);
+  --ansi-green: light-dark(#146540, #75ce9d);
+  --ansi-yellow: light-dark(#775409, #e6c565);
+  --ansi-blue: light-dark(#2c4c9a, #8baaff);
+  --ansi-magenta: light-dark(#804486, #d6a0e8);
+  --ansi-cyan: light-dark(#0d6365, #73d2d0);
+  --ansi-white: light-dark(#4a586c, #dce4ed);
+  --ansi-bright-black: light-dark(#566379, #8b99ac);
+  --ansi-bright-red: light-dark(#b12c49, #ff9ca2);
+  --ansi-bright-green: light-dark(#1a704e, #a6e3bb);
+  --ansi-bright-yellow: light-dark(#765411, #f4df91);
+  --ansi-bright-blue: light-dark(#365db3, #aec4ff);
+  --ansi-bright-magenta: light-dark(#8b4286, #e6baf4);
+  --ansi-bright-cyan: light-dark(#0d6969, #a2e8e3);
+  --ansi-bright-white: light-dark(#36435a, #f4f7fa);
+
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  overflow: auto;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid light-dark(#d3dae3, #354050);
+  background: light-dark(#f4f6f8, #171d26);
+  color: light-dark(#262f3c, #e8edf3);
+  font:
+    0.875rem / 1.25 "JetBrains Mono Variable",
+    "Noto Sans Mono CJK SC",
+    ui-monospace,
+    monospace;
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+
+.effect-boxes-preview:focus-visible {
+  outline: 2px solid var(--ansi-cyan);
+  outline-offset: 2px;
+}
+
+.effect-boxes-preview pre {
+  margin: 0;
+  font: inherit;
+}
+
+.effect-boxes-preview .terminal-cell {
+  display: inline-block;
+  clip-path: inset(0);
+  line-height: inherit;
+  text-align: center;
+  text-decoration: inherit;
+}

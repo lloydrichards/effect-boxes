@@ -1,0 +1,5 @@
+:root {
+  color-scheme: light dark;
+  background-color: light-dark(#ffffff, #10151d);
+  color: light-dark(#262f3c, #e8edf3);
+}

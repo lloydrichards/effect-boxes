@@ -69,6 +69,7 @@ This project is organized as a monorepo:
 | Path                                               | Description                     |
 | -------------------------------------------------- | ------------------------------- |
 | [`packages/effect-boxes`](./packages/effect-boxes) | Core library (published to npm) |
+| [`@effect-boxes/storybook`](./packages/effect-boxes-storybook) | Storybook framework for terminal previews and interaction tests |
 | [`apps/docs`](./apps/docs)                         | Documentation website           |
 | [`apps/scratchpad`](./apps/scratchpad)             | Development playground          |
 
