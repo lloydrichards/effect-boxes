@@ -152,21 +152,26 @@ const progressFrame = (progress: number): Box.Box<never> =>
     Box.left
   );
 
-const program = Effect.gen(function* () {
-  const terminal = yield* Terminal.Terminal;
-  yield* terminal.display(Box.renderPrettySync(progressFrame(0)));
-  // The first write adds no trailing newline. The cursor is on frame line three.
-  yield* Effect.sleep("500 millis");
-  yield* terminal.display(
-    Box.renderPrettySync(
-      Box.combineAll([Cmd.clearLines(3), progressFrame(100)])
-    )
-  );
-  // Only after the final frame, move below it for the next shell prompt.
-  yield* terminal.display("\n");
-});
+const program = ({ startingPercent }: { startingPercent: number }) =>
+  Effect.gen(function* () {
+    const terminal = yield* Terminal.Terminal;
+    yield* terminal.display(
+      Box.renderPrettySync(progressFrame(startingPercent))
+    );
+    // The first write adds no trailing newline. The cursor is on frame line three.
+    yield* Effect.sleep("500 millis");
+    yield* terminal.display(
+      Box.renderPrettySync(
+        Box.combineAll([Cmd.clearLines(3), progressFrame(100)])
+      )
+    );
+    // Only after the final frame, move below it for the next shell prompt.
+    yield* terminal.display("\n");
+  });
 
-NodeRuntime.runMain(program.pipe(Effect.provide(NodeTerminal.layer)));
+NodeRuntime.runMain(
+  program({ startingPercent: 0 }).pipe(Effect.provide(NodeTerminal.layer))
+);
 ```
 
 </CodeExample>

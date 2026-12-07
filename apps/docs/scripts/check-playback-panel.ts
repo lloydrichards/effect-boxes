@@ -63,8 +63,31 @@ try {
     await progressRow("Progress: 100%").waitFor();
     await page.clock.resume();
 
+    const controlsTab = page.getByRole("tab", { name: /Controls/ });
+    const playbackTab = page.getByRole("tab", {
+      name: "Playback",
+      exact: true,
+    });
+    await controlsTab.click();
+    await page.getByRole("slider").press("End");
+    await progressRow("Progress: 99%").waitFor();
+    await playbackTab.click();
+    await step.click();
+    await progressRow("Done!").waitFor();
+    await page.getByRole("button", { name: "Reset", exact: true }).click();
+    await progressRow("Progress: 99%").waitFor();
+
     const prompt = await openStory("docs-select-prompt--select-a-framework");
     const input = prompt.getByRole("textbox", { name: "Terminal input" });
+    await controlsTab.click();
+    await page
+      .getByRole("combobox", { name: /initialFramework/i })
+      .selectOption({ label: "Vue" });
+    await prompt
+      .locator(".xterm-rows > div")
+      .filter({ hasText: /⏵\s+Vue/ })
+      .waitFor();
+    await playbackTab.click();
     await input.press("Control+c");
     await prompt
       .locator(".xterm-rows > div")
@@ -75,7 +98,7 @@ try {
       .click();
     await prompt
       .locator(".xterm-rows > div")
-      .filter({ hasText: /⏵\s+React/ })
+      .filter({ hasText: /⏵\s+Vue/ })
       .waitFor();
     console.log(
       "Playback panel advanced, paused, finished, reset, and restarted the docs examples."

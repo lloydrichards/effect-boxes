@@ -49,3 +49,11 @@ export const objectStory: StoryObj<typeof objectMeta> = {
       terminal.display(count.toFixed())
     ),
 };
+
+const greeting = preview.meta({
+  render: ({ prompt }: { prompt: string }) =>
+    Effect.flatMap(Terminal.Terminal, (terminal) => terminal.display(prompt)),
+});
+greeting.story({ args: { prompt: "Who?" } });
+// @ts-expect-error The program factory determines the type of the Control.
+greeting.story({ args: { prompt: 42 } });

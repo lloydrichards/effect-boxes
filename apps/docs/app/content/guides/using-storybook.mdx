@@ -94,20 +94,24 @@ import { terminalFor } from "@effect-boxes/storybook/test";
 import { Effect, Terminal } from "effect";
 import preview from "../.storybook/preview";
 
-const progress = Effect.gen(function* () {
-  const terminal = yield* Terminal.Terminal;
-  yield* terminal.display("Downloading...");
-  yield* Effect.sleep("500 millis");
-  yield* terminal.display("\r\x1b[2KDone!");
-});
+const progress = ({ message }: { message: string }) =>
+  Effect.gen(function* () {
+    const terminal = yield* Terminal.Terminal;
+    yield* terminal.display(message);
+    yield* Effect.sleep("500 millis");
+    yield* terminal.display("\r\x1b[2KDone!");
+  });
 
-const meta = preview.meta({ title: "Terminal/Animation" });
+const meta = preview.meta({
+  title: "Terminal/Animation",
+  args: { message: "Downloading..." },
+  render: progress,
+});
 export const SteppedFrames = meta.story({
   parameters: { terminal: { playback: "animation", label: "Download" } },
-  render: () => progress,
   play: async (context) => {
     const terminal = await terminalFor(context);
-    await terminal.expectRows(["Downloading..."]);
+    await terminal.expectText(context.args.message);
     await terminal.step();
     await terminal.expectRows(["Done!"]);
   },
@@ -116,7 +120,7 @@ export const SteppedFrames = meta.story({
 
 Open **Terminal → Animation → Stepped Frames**. The test leaves the terminal
 showing `Done!`. Open **Playback** and click **Reset** to try the download
-yourself.
+yourself. Edit `message` in **Controls** to run the program with a new first frame.
 
 ## Run stories in CI
 
@@ -172,7 +176,7 @@ supplies Effect's `Terminal`, a scope, a no-op filesystem, and `Path`.
 Provide any other required services on the program before passing it to the
 story. Set `parameters.terminal` to an empty object to enable **Restart prompt** in the Playback panel.
 
-The Timed Greeting story uses `render: ({ prompt }) => greeting(prompt)` and
+The Timed Greeting story passes its args to the program with `render: greeting` and
 sets `parameters.terminal.playback` to `"animation"`. Edit the prompt in
 **Controls** to start a fresh session. Enter a name, then press **Step** to
 display each message in order.
@@ -180,7 +184,7 @@ display each message in order.
 ```typescript check storybook=greeting
 import { Effect, Terminal } from "effect";
 
-const greeting = (prompt: string) =>
+const greeting = ({ prompt }: { prompt: string }) =>
   Effect.gen(function* () {
     const terminal = yield* Terminal.Terminal;
     yield* terminal.display(`${prompt} `);

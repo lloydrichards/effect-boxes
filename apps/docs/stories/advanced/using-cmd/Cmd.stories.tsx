@@ -1,7 +1,7 @@
 import { terminalFor } from "@effect-boxes/storybook/test";
 import preview from "../../../.storybook/preview";
 import screenProgram from "../../../app/content/guides/using-cmd.mdx?storybook-example=alternate&as=program";
-import program from "../../../app/content/guides/using-cmd.mdx?storybook-example=progress&as=program";
+import program from "../../../app/content/guides/using-cmd.mdx?storybook-example=progress&as=progress-program";
 
 const meta = preview.meta({
   id: "docs-cmd-progress",
@@ -9,36 +9,46 @@ const meta = preview.meta({
   title: "Advanced/Using Cmd/Terminal",
 });
 
-export const RedrawProgress = meta.story({
-  render: () => program,
-  parameters: {
-    terminal: {
-      label: "Progress terminal",
-      instructions:
-        "Open Playback to play, step through, or reset the progress display.",
+export const RedrawProgress = meta
+  .type<{ args: Parameters<typeof program>[0] }>()
+  .story({
+    args: { startingPercent: 0 },
+    argTypes: {
+      startingPercent: { control: { type: "range", min: 0, max: 99, step: 1 } },
     },
-  },
-  play: async (context) => {
-    const terminal = await terminalFor(context);
-    const initial = ["Downloading...", "Progress: 0%", "Please wait"];
-    await context.step(
-      "Step once and replace the three existing rows",
-      async () => {
+    render: program,
+    parameters: {
+      terminal: {
+        label: "Progress terminal",
+        instructions:
+          "Open Playback to play, step through, or reset the progress display.",
+      },
+    },
+    play: async (context) => {
+      const terminal = await terminalFor(context);
+      const initial = [
+        "Downloading...",
+        `Progress: ${context.args.startingPercent}%`,
+        "Please wait",
+      ];
+      await context.step(
+        "Step once and replace the three existing rows",
+        async () => {
+          await terminal.expectRows(initial);
+          await terminal.step();
+          await terminal.expectRows([
+            "Downloading...",
+            "Progress: 100%",
+            "Done!",
+          ]);
+        }
+      );
+      await context.step("Reset to the initial frame", async () => {
+        await terminal.restart();
         await terminal.expectRows(initial);
-        await terminal.step();
-        await terminal.expectRows([
-          "Downloading...",
-          "Progress: 100%",
-          "Done!",
-        ]);
-      }
-    );
-    await context.step("Reset to the initial frame", async () => {
-      await terminal.restart();
-      await terminal.expectRows(initial);
-    });
-  },
-});
+      });
+    },
+  });
 
 const mainScreen = "Main screen contents";
 export const RestoreTheMainScreen = meta.story({
