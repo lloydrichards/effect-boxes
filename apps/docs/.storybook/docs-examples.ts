@@ -12,21 +12,25 @@ export function docsExamples(): Plugin {
     name: "effect-boxes-docs-examples",
     enforce: "pre",
     async load(id) {
-      const match = /^(.+\.mdx)\?storybook-example=(\w+)$/.exec(id);
+      const match = /^(.+\.mdx)\?storybook-example=([\w-]+)&as=[\w-]+$/.exec(
+        id
+      );
       if (!match) return;
       const [, file, name] = match;
       if (!file || !name) return;
       this.addWatchFile(file);
       const document = processor.parse(await readFile(file, "utf8"));
-      const examples: string[] = [];
+      const examples: { code: string; binding: string }[] = [];
       visit(document, "code", (node) => {
         const metadata = node.meta?.split(/\s+/);
-        if (
-          node.lang === "typescript" &&
-          metadata?.includes("check") &&
-          metadata.includes(`storybook=${name}`)
-        ) {
-          examples.push(node.value);
+        if (node.lang !== "typescript" || !metadata?.includes("check")) return;
+        for (const token of metadata) {
+          if (!token.startsWith("storybook=")) continue;
+          const [key, binding = key] = token
+            .slice("storybook=".length)
+            .split(":");
+          if (key === name && binding)
+            examples.push({ code: node.value, binding });
         }
       });
       const [example] = examples;
@@ -37,7 +41,7 @@ export function docsExamples(): Plugin {
       }
       const source = ts.createSourceFile(
         `${file}.ts`,
-        example,
+        example.code,
         ts.ScriptTarget.ESNext
       );
       // The browser supplies the platform services and renders the exported value.
@@ -59,7 +63,10 @@ export function docsExamples(): Plugin {
       const code = statements
         .map((node) => node.getFullText(source))
         .join("\n");
-      return transformWithOxc(`${code}\nexport default ${name};`, `${file}.ts`);
+      return transformWithOxc(
+        `${code}\nexport default ${example.binding};`,
+        `${file}.ts`
+      );
     },
   };
 }

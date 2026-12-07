@@ -4,11 +4,12 @@ import {
   sendPlaybackCommand,
 } from "@effect-boxes/storybook/playback";
 import { expect, waitFor, within } from "storybook/test";
-import program from "../app/content/tutorials/select-prompt.mdx?storybook-example=program";
-import { TerminalExample } from "./TerminalExample";
+import program from "../../../app/content/tutorials/select-prompt.mdx?storybook-example=program&as=program";
+import { TerminalExample } from "../../TerminalExample";
 
 const meta = {
-  title: "Docs/Select prompt",
+  id: "docs-select-prompt",
+  title: "Tutorials/Select prompt",
   parameters: { [playbackParameter]: "prompt" },
   render: (_, { id }) => (
     <TerminalExample

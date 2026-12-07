@@ -28,7 +28,7 @@ export const outColors = (() => {
 
 <AnsiTerminal input={outColors} />
 
-```typescript check preview=outColors result=output showLineNumbers
+```typescript check preview=outColors result=output showLineNumbers storybook=standard-colors:preview
 import * as Box from "effect-boxes/Box";
 import * as Ansi from "effect-boxes/Ansi";
 
@@ -40,7 +40,8 @@ const colors = [
   Box.annotate(Box.text("Magenta text"), Ansi.magenta),
   Box.annotate(Box.text("Cyan text"), Ansi.cyan),
 ];
-const output = Box.renderPrettySync(Box.vcat(colors, Box.left));
+const preview = Box.vcat(colors, Box.left);
+const output = Box.renderPrettySync(preview);
 console.log(output);
 ```
 
@@ -69,7 +70,7 @@ export const outBg = (() => {
 
 <AnsiTerminal input={outBg} />
 
-```typescript check preview=outBg result=output showLineNumbers
+```typescript check preview=outBg result=output showLineNumbers storybook=background-colors:preview
 import * as Box from "effect-boxes/Box";
 import * as Ansi from "effect-boxes/Ansi";
 
@@ -78,7 +79,8 @@ const labels = [
   Box.annotate(Box.text(" Error "), Ansi.combine(Ansi.white, Ansi.bgRed)),
   Box.annotate(Box.text(" Info "), Ansi.combine(Ansi.white, Ansi.bgBlue)),
 ];
-const output = Box.renderPrettySync(Box.vcat(labels, Box.left));
+const preview = Box.vcat(labels, Box.left);
+const output = Box.renderPrettySync(preview);
 console.log(output);
 ```
 
@@ -106,7 +108,7 @@ export const outEffects = (() => {
 
 <AnsiTerminal input={outEffects} />
 
-```typescript check preview=outEffects result=output showLineNumbers
+```typescript check preview=outEffects result=output showLineNumbers storybook=text-effects:preview
 import * as Box from "effect-boxes/Box";
 import * as Ansi from "effect-boxes/Ansi";
 
@@ -117,7 +119,8 @@ const effects = [
   Box.annotate(Box.text("Underlined text"), Ansi.underlined),
   Box.annotate(Box.text("Strike"), Ansi.strikethrough),
 ];
-const output = Box.renderPrettySync(Box.vcat(effects, Box.left));
+const preview = Box.vcat(effects, Box.left);
+const output = Box.renderPrettySync(preview);
 console.log(output);
 ```
 
@@ -156,7 +159,7 @@ export const outCombined = (() => {
 
 <AnsiTerminal input={outCombined} />
 
-```typescript check preview=outCombined result=output showLineNumbers
+```typescript check preview=outCombined result=output showLineNumbers storybook=combined-styles:preview
 import * as Box from "effect-boxes/Box";
 import * as Ansi from "effect-boxes/Ansi";
 
@@ -178,7 +181,8 @@ const labels = [
     Ansi.combine(Ansi.red, Ansi.green)
   ),
 ];
-const output = Box.renderPrettySync(Box.vcat(labels, Box.left));
+const preview = Box.vcat(labels, Box.left);
+const output = Box.renderPrettySync(preview);
 console.log(output);
 ```
 
@@ -206,7 +210,7 @@ export const out256 = (() => {
 
 <AnsiTerminal input={out256} />
 
-```typescript check preview=out256 result=output showLineNumbers
+```typescript check preview=out256 result=output showLineNumbers storybook=indexed-colors:preview
 import * as Box from "effect-boxes/Box";
 import * as Ansi from "effect-boxes/Ansi";
 
@@ -217,7 +221,8 @@ const colors = [
     Ansi.combine(Ansi.white, Ansi.bgColor256(30))
   ),
 ];
-const output = Box.renderPrettySync(Box.vcat(colors, Box.left));
+const preview = Box.vcat(colors, Box.left);
+const output = Box.renderPrettySync(preview);
 console.log(output);
 ```
 
@@ -244,7 +249,7 @@ export const outRgb = (() => {
 
 <AnsiTerminal input={outRgb} />
 
-```typescript check preview=outRgb result=output showLineNumbers
+```typescript check preview=outRgb result=output showLineNumbers storybook=rgb-colors:preview
 import * as Box from "effect-boxes/Box";
 import * as Ansi from "effect-boxes/Ansi";
 
@@ -256,7 +261,8 @@ const colors = [
     Ansi.combine(Ansi.white, Ansi.bgColorRGB(80, 40, 120))
   ),
 ];
-const output = Box.renderPrettySync(Box.vcat(colors, Box.left));
+const preview = Box.vcat(colors, Box.left);
+const output = Box.renderPrettySync(preview);
 console.log(output);
 ```
 
@@ -284,7 +290,7 @@ export const outHex = (() => {
 
 <AnsiTerminal input={outHex} />
 
-```typescript check preview=outHex result=output showLineNumbers
+```typescript check preview=outHex result=output showLineNumbers storybook=hex-colors:preview
 import * as Box from "effect-boxes/Box";
 import * as Ansi from "effect-boxes/Ansi";
 
@@ -295,7 +301,8 @@ const colors = [
     Ansi.combine(Ansi.white, Ansi.bgColorHex("#333"))
   ),
 ];
-const output = Box.renderPrettySync(Box.vcat(colors, Box.left));
+const preview = Box.vcat(colors, Box.left);
+const output = Box.renderPrettySync(preview);
 console.log(output);
 ```
 
@@ -367,7 +374,7 @@ export const outRendering = (() => {
 
 <AnsiTerminal input={outRendering} />
 
-```typescript check preview=outRendering result=output showLineNumbers
+```typescript check preview=outRendering result=output showLineNumbers storybook=styled-and-plain:output
 import * as Box from "effect-boxes/Box";
 import * as Ansi from "effect-boxes/Ansi";
 

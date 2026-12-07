@@ -1,13 +1,34 @@
 import { BoxPreview, type Meta, type StoryObj } from "@effect-boxes/storybook";
 import { expect, within } from "storybook/test";
-import parent from "../app/content/guides/using-ansi.mdx?storybook-example=parent";
+import combined from "../../../app/content/guides/using-ansi.mdx?storybook-example=combined-styles&as=box";
+import parent from "../../../app/content/guides/using-ansi.mdx?storybook-example=parent&as=box";
+import styledAndPlain from "../../../app/content/guides/using-ansi.mdx?storybook-example=styled-and-plain&as=text";
+import { AnsiPreview } from "../../support/StaticPreviews";
 import "./nested-ansi.css";
 
 const modes = ["Light", "Dark"] as const;
 
 const meta = {
-  title: "Docs/ANSI styles",
-  render: () => (
+  id: "docs-ansi-styles",
+  title: "Guides/Using Ansi/Style composition",
+} satisfies Meta;
+
+export default meta;
+
+export const CombinedStyles: StoryObj<typeof meta> = {
+  render: () => <BoxPreview box={combined} label="Combined ANSI styles" />,
+  play: async ({ canvas }) => {
+    const pending = getComputedStyle(canvas.getByText("PENDING"));
+    await expect(pending.textDecorationLine).toBe("underline");
+    const [red, green, blue] = rgb(
+      getComputedStyle(canvas.getByText("Last foreground wins: green")).color
+    );
+    await expect(green).toBeGreaterThan(Math.max(red, blue));
+  },
+};
+
+function schemes() {
+  return (
     <div className="ansi-schemes">
       {modes.map((mode) => (
         <figure key={mode} className={`ansi-${mode.toLowerCase()}`}>
@@ -16,10 +37,8 @@ const meta = {
         </figure>
       ))}
     </div>
-  ),
-} satisfies Meta;
-
-export default meta;
+  );
+}
 
 function rgb(color: string): [number, number, number] {
   const match = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(color);
@@ -43,6 +62,7 @@ function luminance(color: string): number {
 }
 
 export const RestoreParentStyle: StoryObj<typeof meta> = {
+  render: schemes,
   play: async ({ canvas, step }) => {
     for (const mode of modes) {
       await step(`Check the ${mode.toLowerCase()} terminal`, async () => {
@@ -85,4 +105,10 @@ export const RestoreParentStyle: StoryObj<typeof meta> = {
       });
     }
   },
+};
+
+export const StyledAndPlain: StoryObj<typeof meta> = {
+  render: () => (
+    <AnsiPreview input={styledAndPlain} label="Styled and plain output" />
+  ),
 };

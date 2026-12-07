@@ -27,6 +27,7 @@ interface TerminalExampleProps {
   readonly kind: PlaybackKind;
   readonly label: string;
   readonly instructions: string;
+  readonly initialOutput?: string;
   readonly program: Effect.Effect<
     void,
     unknown,
@@ -45,6 +46,7 @@ export function TerminalExample({
   kind,
   label,
   instructions,
+  initialOutput,
   program,
 }: TerminalExampleProps): ReactElement {
   const host = useRef<HTMLDivElement>(null);
@@ -137,7 +139,11 @@ export function TerminalExample({
           emulator.write(text, () => resume(Effect.void));
         }),
     });
-    const run = program.pipe(
+    const run = (
+      initialOutput
+        ? Effect.andThen(terminal.display(initialOutput), program)
+        : program
+    ).pipe(
       Effect.provideService(Terminal.Terminal, terminal),
       Effect.provide([FileSystem.layerNoop({}), Path.layer])
     );
@@ -185,7 +191,7 @@ export function TerminalExample({
         )
       );
     };
-  }, [instructionsId, kind, program, session, storyId]);
+  }, [initialOutput, instructionsId, kind, program, session, storyId]);
 
   return (
     <section className="docs-terminal-example" aria-label={label}>

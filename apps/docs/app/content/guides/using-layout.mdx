@@ -48,7 +48,7 @@ export const outRow1 = (() => {
 
 <AnsiTerminal input={outRow1} />
 
-```typescript check preview=outRow1 result=output showLineNumbers
+```typescript check preview=outRow1 result=output showLineNumbers storybook=navbar:navbar
 import * as Box from "effect-boxes/Box";
 import { Flex } from "effect-boxes/Layout";
 
@@ -105,7 +105,7 @@ export const outRow2 = (() => {
 
 <AnsiTerminal input={outRow2} />
 
-```typescript check preview=outRow2 result=output showLineNumbers
+```typescript check preview=outRow2 result=output showLineNumbers storybook=proportionalSplit:split
 import * as Box from "effect-boxes/Box";
 import { Flex, Place } from "effect-boxes/Layout";
 
@@ -168,7 +168,7 @@ export const outFill = (() => {
 
 <AnsiTerminal input={outFill} />
 
-```typescript check preview=outFill result=output showLineNumbers
+```typescript check preview=outFill result=output showLineNumbers storybook=widthAwareContent:progress
 import * as Box from "effect-boxes/Box";
 import { Flex } from "effect-boxes/Layout";
 
@@ -215,7 +215,7 @@ export const outCol = (() => {
 
 <AnsiTerminal input={outCol} />
 
-```typescript check preview=outCol result=output showLineNumbers
+```typescript check preview=outCol result=output showLineNumbers storybook=verticalSpace:page
 import * as Box from "effect-boxes/Box";
 import { Flex } from "effect-boxes/Layout";
 
@@ -265,7 +265,7 @@ export const outContainer = (() => {
 
 <AnsiTerminal input={outContainer} />
 
-```typescript check preview=outContainer result=output showLineNumbers
+```typescript check preview=outContainer result=output showLineNumbers storybook=paddedContent:panel
 import * as Box from "effect-boxes/Box";
 import { Container } from "effect-boxes/Layout";
 
@@ -325,7 +325,7 @@ export const outContainerFlex = (() => {
 
 <AnsiTerminal input={outContainerFlex} />
 
-```typescript check preview=outContainerFlex result=output showLineNumbers
+```typescript check preview=outContainerFlex result=output showLineNumbers storybook=nestedStatusPanel:statusPanel
 import * as Box from "effect-boxes/Box";
 import { Flex, Container } from "effect-boxes/Layout";
 
@@ -385,7 +385,7 @@ export const outGrid = (() => {
 
 <AnsiTerminal input={outGrid} />
 
-```typescript check preview=outGrid result=output showLineNumbers
+```typescript check preview=outGrid result=output showLineNumbers storybook=fixedGrid:grid
 import * as Box from "effect-boxes/Box";
 import { Grid } from "effect-boxes/Layout";
 
@@ -428,7 +428,7 @@ export const outGridAuto = (() => {
 
 <AnsiTerminal input={outGridAuto} />
 
-```typescript check preview=outGridAuto result=output showLineNumbers
+```typescript check preview=outGridAuto result=output showLineNumbers storybook=autoGrid:makeGrid
 import * as Box from "effect-boxes/Box";
 import { Grid } from "effect-boxes/Layout";
 
@@ -440,8 +440,9 @@ const cards = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta"].map(
       Box.border("rounded")
     )
 );
-const grid = Grid.auto(cards, 50, { minColWidth: 20 }).pipe(Box.border());
-const output = Box.renderPrettySync(grid);
+const makeGrid = (width: number): Box.Box<never> =>
+  Grid.auto(cards, width, { minColWidth: 20 }).pipe(Box.border());
+const output = Box.renderPrettySync(makeGrid(50));
 console.log(output);
 ```
 
@@ -476,7 +477,7 @@ export const outPlace = (() => {
 
 <AnsiTerminal input={outPlace} />
 
-```typescript check preview=outPlace result=output showLineNumbers
+```typescript check preview=outPlace result=output showLineNumbers storybook=centeredContent:panel
 import * as Box from "effect-boxes/Box";
 import { Place } from "effect-boxes/Layout";
 
@@ -515,7 +516,7 @@ export const outPlaceClipped = (() => {
 
 <AnsiTerminal input={outPlaceClipped} />
 
-```typescript check preview=outPlaceClipped result=output showLineNumbers
+```typescript check preview=outPlaceClipped result=output showLineNumbers storybook=clippedContent:clipped
 import * as Box from "effect-boxes/Box";
 import { Place } from "effect-boxes/Layout";
 
@@ -587,7 +588,7 @@ export const outComposed = (() => {
 
 <AnsiTerminal input={outComposed} />
 
-```typescript check preview=outComposed result=output showLineNumbers
+```typescript check preview=outComposed result=output showLineNumbers storybook=dashboard:dashboard
 import * as Box from "effect-boxes/Box";
 import { Flex, Container, Grid, Place } from "effect-boxes/Layout";
 

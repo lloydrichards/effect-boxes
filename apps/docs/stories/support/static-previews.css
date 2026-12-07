@@ -1,0 +1,24 @@
+.docs-html-preview {
+  display: block;
+  box-sizing: border-box;
+  inline-size: min(100%, 42rem);
+  border: 1px solid light-dark(#d3dae3, #354050);
+  background: #fff;
+}
+
+.docs-example-gallery {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.docs-example-gallery figure {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.docs-example-gallery figcaption {
+  margin-block-end: 0.25rem;
+  font-family: system-ui, sans-serif;
+}

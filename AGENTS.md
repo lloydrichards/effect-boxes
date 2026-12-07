@@ -247,10 +247,13 @@ If future tests need managed fibers, scopes, or a test clock, choose a compatibl
 Effect test runner and document its setup when adding it. `@effect/vitest` is
 not currently a dependency.
 
-Put Storybook examples in `apps/docs/stories/`. Import runnable docs examples
-from checked fences with `storybook=<name>` metadata. Use browser input events
-and single-step animation controls in `play` tests to assert terminal frames.
-CI also runs the Playback panel test against the static Storybook build.
+Put Storybook examples under `apps/docs/stories/` in the section and guide
+they belong to. Import checked code fences with `storybook=<key>:<binding>`
+metadata. The key identifies the fence within the page. The binding names the
+value provided to the story. Match the import's `as` suffix to that value's
+type. Use browser input events and single-step animation controls in `play`
+tests to assert terminal frames. CI also runs the Playback panel test against
+the static Storybook build.
 
 ### Testing Pure Functions
 

@@ -1,17 +1,36 @@
-declare module "*?storybook-example=program" {
+declare module "*&as=box" {
+  import type { Box } from "effect-boxes/Box";
+
+  const example: Box<unknown>;
+  export default example;
+}
+
+declare module "*&as=text" {
+  const example: string;
+  export default example;
+}
+
+declare module "*&as=program" {
   import type { Effect, FileSystem, Path, Terminal } from "effect";
 
-  const program: Effect.Effect<
+  const example: Effect.Effect<
     void,
     unknown,
     FileSystem.FileSystem | Path.Path | Terminal.Terminal
   >;
-  export default program;
+  export default example;
 }
 
-declare module "*?storybook-example=parent" {
+declare module "*&as=number-to-box" {
   import type { Box } from "effect-boxes/Box";
 
-  const parent: Box<unknown>;
-  export default parent;
+  const example: (value: number) => Box<unknown>;
+  export default example;
+}
+
+declare module "*&as=progress-to-box" {
+  import type { Box } from "effect-boxes/Box";
+
+  const example: (value: number, total: number, width: number) => Box<unknown>;
+  export default example;
 }
