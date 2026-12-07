@@ -175,14 +175,19 @@ This creates a markdown file in `.changeset/`.
 
 ### Set up npm trusted publishing
 
-On npm, give the `publish.yml` GitHub Actions workflow in
-`lloydrichards/effect-boxes` permission to publish the package. Register the
-Storybook package from a terminal signed in to npm as a package maintainer.
+In the [Storybook package settings](https://www.npmjs.com/package/@effect-boxes/storybook),
+add a GitHub Actions trusted publisher. Enter `lloydrichards` as the owner,
+`effect-boxes` as the repository, and `publish.yml` as the workflow filename.
+Leave the environment blank and enable direct publishing with `npm publish`.
+
+To register from a terminal, sign in as a package maintainer. Use Node.js 24
+and run the command with the pinned npm CLI so the direct publishing flag is
+available.
 
 ```bash
-npm trust github @effect-boxes/storybook \
+npx --yes --package=npm@11.20.0 -- npm trust github @effect-boxes/storybook \
   --repo lloydrichards/effect-boxes --file publish.yml \
-  --allow-publish --browser=false
+  --allow-publish --browser=false --registry=https://registry.npmjs.org
 ```
 
 Open the URL npm prints and approve the registration with 2FA. Register the
