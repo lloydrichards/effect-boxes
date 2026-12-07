@@ -166,36 +166,29 @@ This creates a markdown file in `.changeset/`.
    Packages" PR
 3. **Merge the release PR**: This bumps `package.json`, updates `CHANGELOG.md`,
    and removes consumed changeset files
-4. **Publish**: CI publishes the core package. Follow the [manual Storybook release steps](#publish-the-storybook-package) for `@effect-boxes/storybook`.
+4. **Publish**: The Release workflow publishes new versions to npm using
+   trusted publishing.
 5. **Verify**: Check
    [GitHub Actions](https://github.com/lloydrichards/effect-boxes/actions)
-   and [npm](https://www.npmjs.com/package/effect-boxes)
+   and the package page for [effect-boxes](https://www.npmjs.com/package/effect-boxes)
+   or [@effect-boxes/storybook](https://www.npmjs.com/package/@effect-boxes/storybook).
 
-### Publish the Storybook package
+### Set up npm trusted publishing
 
-`@effect-boxes/storybook` uses the same Version Packages PR for its version and
-changelog. Publish it from the commit that merged that PR. Your npm account
-needs publish access to the `effect-boxes` organization.
-
-From the repository root, install the locked dependencies and build the
-package.
+On npm, give the `publish.yml` GitHub Actions workflow in
+`lloydrichards/effect-boxes` permission to publish the package. Register the
+Storybook package from a terminal signed in to npm as a package maintainer.
 
 ```bash
-bun install --frozen-lockfile
-bun run --cwd packages/effect-boxes build
-bun run --cwd packages/effect-boxes-storybook build
+npm trust github @effect-boxes/storybook \
+  --repo lloydrichards/effect-boxes --file publish.yml \
+  --allow-publish --browser=false
 ```
 
-Then publish the scoped package publicly.
-
-```bash
-cd packages/effect-boxes-storybook
-npm publish --access public
-```
-
-After verifying the version on npm, create a GitHub release from the same
-commit. Use the tag `@effect-boxes/storybook@<version>` and copy the entry
-from the package changelog into the release notes.
+Open the URL npm prints and approve the registration with 2FA. Register the
+publisher when a release is ready. The first successful publish must happen
+within two days of registration. See [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+for the package settings and requirements.
 
 ## Getting Help
 

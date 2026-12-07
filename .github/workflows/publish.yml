@@ -32,7 +32,7 @@ jobs:
         uses: changesets/action@v2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          publish-script: bun scripts/publish-automatic.ts
+          publish-script: bunx --no-install changeset publish
           pr-title: "chore: version packages"
           commit-message: "chore: version packages"
         env:
