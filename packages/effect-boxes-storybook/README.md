@@ -62,13 +62,12 @@ import { terminalFor } from "@effect-boxes/storybook/test";
 import { Effect, Terminal } from "effect";
 import preview from "../.storybook/preview";
 
-const greet = ({ prompt }: { prompt: string }) =>
-  Effect.gen(function* () {
-    const terminal = yield* Terminal.Terminal;
-    yield* terminal.display(`${prompt} `);
-    const name = yield* terminal.readLine;
-    yield* terminal.display(`Hello, ${name}!`);
-  });
+const greet = Effect.fnUntraced(function* ({ prompt }: { prompt: string }) {
+  const terminal = yield* Terminal.Terminal;
+  yield* terminal.display(`${prompt} `);
+  const name = yield* terminal.readLine;
+  yield* terminal.display(`Hello, ${name}!`);
+});
 
 const meta = preview.meta({
   title: "Terminal/Greeting",

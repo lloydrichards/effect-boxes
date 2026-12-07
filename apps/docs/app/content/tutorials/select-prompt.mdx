@@ -216,8 +216,9 @@ const program = Effect.gen(function* () {
   const terminal = yield* Terminal.Terminal;
   yield* terminal.display(`You chose: ${result}\r\n`);
 }).pipe(
-  Effect.catchTag("QuitError", () =>
-    Effect.gen(function* () {
+  Effect.catchTag(
+    "QuitError",
+    Effect.fnUntraced(function* () {
       const terminal = yield* Terminal.Terminal;
       yield* terminal.display("Cancelled.\r\n");
     })
@@ -345,19 +346,20 @@ const select = (initialFramework: string) => {
   return Prompt.Custom(Math.max(0, cursor), handlers);
 };
 
-const program = ({ initialFramework }: { initialFramework: string }) =>
-  Effect.gen(function* () {
+const program = Effect.fnUntraced(
+  function* ({ initialFramework }: { initialFramework: string }) {
     const result = yield* select(initialFramework);
     const terminal = yield* Terminal.Terminal;
     yield* terminal.display(`You chose: ${result}\r\n`);
-  }).pipe(
-    Effect.catchTag("QuitError", () =>
-      Effect.gen(function* () {
-        const terminal = yield* Terminal.Terminal;
-        yield* terminal.display("Cancelled.\r\n");
-      })
-    )
-  );
+  },
+  Effect.catchTag(
+    "QuitError",
+    Effect.fnUntraced(function* () {
+      const terminal = yield* Terminal.Terminal;
+      yield* terminal.display("Cancelled.\r\n");
+    })
+  )
+);
 
 NodeRuntime.runMain(
   program({ initialFramework: "React" }).pipe(

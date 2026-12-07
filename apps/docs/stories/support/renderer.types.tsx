@@ -51,8 +51,10 @@ export const objectStory: StoryObj<typeof objectMeta> = {
 };
 
 const greeting = preview.meta({
-  render: ({ prompt }: { prompt: string }) =>
-    Effect.flatMap(Terminal.Terminal, (terminal) => terminal.display(prompt)),
+  render: Effect.fnUntraced(function* ({ prompt }: { prompt: string }) {
+    const terminal = yield* Terminal.Terminal;
+    yield* terminal.display(prompt);
+  }),
 });
 greeting.story({ args: { prompt: "Who?" } });
 // @ts-expect-error The program factory determines the type of the Control.
