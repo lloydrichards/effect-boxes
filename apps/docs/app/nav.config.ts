@@ -25,6 +25,11 @@ export const navigation: NavSection[] = [
         description: "Install effect-boxes and render your first layout.",
       },
       {
+        label: "Building with Storybook",
+        href: "/guides/using-storybook",
+        description: "Preview boxes and test terminal stories in the browser.",
+      },
+      {
         label: "Architecture",
         href: "/architecture",
         description: "Understand the box tree and renderer services.",
@@ -58,11 +63,6 @@ export const navigation: NavSection[] = [
         label: "Rendering",
         href: "/guides/rendering",
         description: "Choose plain, ANSI, or HTML output.",
-      },
-      {
-        label: "Using Storybook",
-        href: "/guides/using-storybook",
-        description: "Preview boxes and test terminal stories in the browser.",
       },
       {
         label: "Using Layout",

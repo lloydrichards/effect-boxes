@@ -160,9 +160,25 @@ try {
           `${file}: nested code fence`
         );
         code.push(node.value);
-        const snippet = path.join(
-          workDir,
-          `${relative.replaceAll("/", "-")}-${code.length}.ts`
+        const examplePath = node.meta?.match(/(?:^|\s)file=(\S+)/)?.[1];
+        const exampleRoot = path.join(workDir, relative);
+        const snippet = examplePath
+          ? path.resolve(exampleRoot, examplePath)
+          : path.join(
+              workDir,
+              `${relative.replaceAll("/", "-")}-${code.length}.ts`
+            );
+        if (examplePath) {
+          assert.ok(
+            !path.isAbsolute(examplePath) &&
+              snippet.startsWith(exampleRoot + path.sep) &&
+              /\.tsx?$/.test(snippet),
+            `${file}: invalid example file path ${examplePath}`
+          );
+        }
+        assert.ok(
+          !pendingFiles.has(snippet),
+          `${file}: duplicate example file ${examplePath}`
         );
         snippets.push(snippet);
         // A code block is a module even when it contains no import.
@@ -218,6 +234,13 @@ try {
     types: [],
     ignoreDeprecations: "6.0",
   };
+  // Relative imports between named example files need real parent directories.
+  await Promise.all(
+    Array.from(
+      new Set(snippets.map((snippet) => path.dirname(snippet))),
+      (dir) => mkdir(dir, { recursive: true })
+    )
+  );
   const host = ts.createCompilerHost(options);
   const read = host.readFile;
   const exists = host.fileExists;

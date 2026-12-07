@@ -1,6 +1,7 @@
-# Using Storybook
+# Building with Storybook
 
-Use `@effect-boxes/storybook` to preview a terminal layout in the browser.
+Use Storybook 11 and `@effect-boxes/storybook` to preview a terminal layout
+in the browser.
 In this guide, you’ll render a status box, step through an animation, and run
 both stories as browser tests.
 
@@ -29,7 +30,7 @@ Create `.storybook/main.ts` in the project root. If you already use Storybook
 with React and Vite, set `framework` in your existing config and keep your
 story paths.
 
-```typescript check
+```typescript check file=.storybook/main.ts
 import { defineMain } from "@effect-boxes/storybook/node";
 
 export default defineMain({
@@ -38,26 +39,35 @@ export default defineMain({
 });
 ```
 
+Create `.storybook/preview.ts`. The framework’s `definePreview` loads the
+terminal font and styles. Import this preview in your story files to use
+Storybook 11’s Component Story Format 4 (CSF 4).
+
+```typescript check file=.storybook/preview.ts
+import { definePreview } from "@effect-boxes/storybook/preview";
+
+export default definePreview({ addons: [] });
+```
+
 ## Preview a box
 
 Create `src/status.stories.ts`. Pass a Box to `BoxPreview` to render its ANSI
 styles, spaces, and terminal cell widths. Give the preview a label so the
 `play` function can find it by its accessible name.
 
-```typescript check
-import { BoxPreview, type Meta, type StoryObj } from "@effect-boxes/storybook";
+```typescript check file=src/status.stories.ts
+import { BoxPreview } from "@effect-boxes/storybook";
 import * as Ansi from "effect-boxes/Ansi";
 import * as Box from "effect-boxes/Box";
 import { expect } from "storybook/test";
+import preview from "../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   title: "Terminal/Status",
   component: BoxPreview,
-} satisfies Meta<typeof BoxPreview>;
+});
 
-export default meta;
-
-export const Ready: StoryObj<typeof meta> = {
+export const Ready = meta.story({
   args: {
     box: Box.text("API ready").pipe(
       Box.annotate(Ansi.green),
@@ -69,7 +79,7 @@ export const Ready: StoryObj<typeof meta> = {
     const terminal = canvas.getByRole("region", { name: "API status" });
     await expect(terminal).toHaveTextContent("API ready");
   },
-};
+});
 ```
 
 Start Storybook.
@@ -88,8 +98,8 @@ to show the **Playback** panel. Pass the story ID to the component so it can
 receive commands for that story. The component starts paused and advances one
 frame each time it receives `"step"`.
 
-```typescript check
-import { BoxPreview, type Meta, type StoryObj } from "@effect-boxes/storybook";
+```typescript check file=src/animation.stories.ts
+import { BoxPreview } from "@effect-boxes/storybook";
 import {
   reportPlaybackStatus,
   sendPlaybackCommand,
@@ -98,6 +108,7 @@ import {
 import * as Box from "effect-boxes/Box";
 import { createElement, type ReactElement, useEffect, useState } from "react";
 import { expect, waitFor } from "storybook/test";
+import preview from "../.storybook/preview";
 
 const nextFrame = (frame: number): number => (frame + 1) % 3;
 
@@ -139,15 +150,13 @@ function Animation({ storyId }: { storyId: string }): ReactElement {
   });
 }
 
-const meta = {
+const meta = preview.meta({
   title: "Terminal/Animation",
   parameters: { terminalPlayback: "animation" },
   render: (_, { id }) => createElement(Animation, { storyId: id }),
-} satisfies Meta;
+});
 
-export default meta;
-
-export const SteppedFrames: StoryObj<typeof meta> = {
+export const SteppedFrames = meta.story({
   play: async ({ canvas, id }) => {
     const terminal = canvas.getByRole("region", { name: "Animation frame" });
     await expect(terminal).toHaveTextContent("Frame 1 of 3");
@@ -156,7 +165,7 @@ export const SteppedFrames: StoryObj<typeof meta> = {
     sendPlaybackCommand(id, "reset");
     await waitFor(() => expect(terminal).toHaveTextContent("Frame 1 of 3"));
   },
-};
+});
 ```
 
 Open **Terminal → Animation → Stepped Frames**. The story test steps once and

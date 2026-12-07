@@ -574,9 +574,10 @@ Closes #123
 `bun run docs:check` checks public JSDoc examples and the documentation site.
 The site check parses every TypeScript code fence, checks page titles against
 the page registry, and compares selected runnable examples with live previews.
-Use `typescript check` as the fence language and metadata for a complete,
-standalone example that must also pass strict type checking. Continuation
-snippets still need valid TypeScript syntax.
+Use `typescript check` as the fence language and metadata for a complete
+example that must pass strict type checking. For examples split across files,
+add `file=<relative-path>` to each checked fence so imports resolve within
+the page. Continuation snippets still need valid TypeScript syntax.
 
 For a complete example beside a live preview, add metadata such as
 `typescript check preview=outProgress result=output`. The check executes the
