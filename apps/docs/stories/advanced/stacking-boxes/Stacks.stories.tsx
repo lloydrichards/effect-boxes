@@ -10,7 +10,8 @@ import threeBoxes from "../../../app/content/guides/stacking-boxes.mdx?storybook
 import { AnsiPreview } from "../../support/StaticPreviews";
 
 const meta = {
-  title: "Advanced/Render overlapping boxes",
+  id: "advanced-render-overlapping-boxes",
+  title: "Advanced/Render overlapping boxes/Stack preview",
   component: AnsiPreview,
 } satisfies Meta<typeof AnsiPreview>;
 

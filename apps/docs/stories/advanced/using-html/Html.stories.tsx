@@ -9,7 +9,10 @@ import formatting from "../../../app/content/guides/using-html.mdx?storybook-exa
 import semantic from "../../../app/content/guides/using-html.mdx?storybook-example=semantic&as=text";
 import { HtmlPreview, PlainPreview } from "../../support/StaticPreviews";
 
-const meta = { title: "Advanced/Using Html" } satisfies Meta;
+const meta = {
+  id: "advanced-using-html",
+  title: "Advanced/Using HTML/HTML preview",
+} satisfies Meta;
 
 export default meta;
 

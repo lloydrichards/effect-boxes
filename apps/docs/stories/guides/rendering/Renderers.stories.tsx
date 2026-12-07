@@ -9,7 +9,10 @@ import {
   PlainPreview,
 } from "../../support/StaticPreviews";
 
-const meta = { title: "Guides/Rendering" } satisfies Meta;
+const meta = {
+  id: "guides-rendering",
+  title: "Guides/Rendering/Renderer comparison",
+} satisfies Meta;
 export default meta;
 
 export const CompareRenderers: StoryObj<typeof meta> = {

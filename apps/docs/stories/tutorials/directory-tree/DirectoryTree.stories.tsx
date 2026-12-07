@@ -5,7 +5,10 @@ import flat from "../../../app/content/tutorials/directory-tree.mdx?storybook-ex
 import recursive from "../../../app/content/tutorials/directory-tree.mdx?storybook-example=recursive&as=box";
 import styled from "../../../app/content/tutorials/directory-tree.mdx?storybook-example=styled&as=box";
 
-const meta = { title: "Tutorials/Directory tree" } satisfies Meta;
+const meta = {
+  id: "tutorials-directory-tree",
+  title: "Tutorials/Directory tree/Tree preview",
+} satisfies Meta;
 
 export default meta;
 

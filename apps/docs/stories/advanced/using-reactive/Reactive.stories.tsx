@@ -12,7 +12,10 @@ import { AnsiPreview } from "../../support/StaticPreviews";
 import { expectTerminalRows } from "../../support/terminal-rows";
 import { TerminalExample } from "../../TerminalExample";
 
-const meta = { title: "Advanced/Using Reactive" } satisfies Meta;
+const meta = {
+  id: "advanced-using-reactive",
+  title: "Advanced/Using Reactive/Tracked regions",
+} satisfies Meta;
 
 export default meta;
 

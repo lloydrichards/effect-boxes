@@ -8,7 +8,10 @@ import replaced from "../../../app/content/guides/using-annotation.mdx?storybook
 import transformed from "../../../app/content/guides/using-annotation.mdx?storybook-example=transform-metadata&as=text";
 import { AnsiPreview, PlainPreview } from "../../support/StaticPreviews";
 
-const meta = { title: "Guides/Using Annotation" } satisfies Meta;
+const meta = {
+  id: "guides-using-annotation",
+  title: "Guides/Using Annotation/Annotations",
+} satisfies Meta;
 
 export default meta;
 

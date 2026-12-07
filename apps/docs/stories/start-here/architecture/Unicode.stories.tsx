@@ -2,7 +2,10 @@ import { BoxPreview, type Meta, type StoryObj } from "@effect-boxes/storybook";
 import { expect, within } from "storybook/test";
 import unicodeCells from "../../../app/content/architecture.mdx?storybook-example=unicodeCells&as=box";
 
-const meta = { title: "Start here/Architecture/Unicode" } satisfies Meta;
+const meta = {
+  id: "start-here-architecture-unicode",
+  title: "Start here/Architecture/Cell widths",
+} satisfies Meta;
 
 export default meta;
 

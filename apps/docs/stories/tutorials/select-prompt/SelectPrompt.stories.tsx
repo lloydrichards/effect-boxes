@@ -9,7 +9,7 @@ import { TerminalExample } from "../../TerminalExample";
 
 const meta = {
   id: "docs-select-prompt",
-  title: "Tutorials/Select prompt",
+  title: "Tutorials/Select prompt/Terminal prompt",
   parameters: { [playbackParameter]: "prompt" },
   render: (_, { id }) => (
     <TerminalExample
