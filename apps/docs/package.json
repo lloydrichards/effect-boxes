@@ -18,7 +18,8 @@
     "prebuild-storybook": "bun run storybook:prepare",
     "build-storybook": "storybook build",
     "pretest-storybook": "bun run storybook:prepare",
-    "test-storybook": "vitest run"
+    "test-storybook": "vitest run",
+    "test-storybook:playback": "bun run scripts/check-playback-panel.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -71,6 +72,7 @@
     "@storybook/addon-mcp": "11.0.2",
     "@storybook/addon-vitest": "11.0.2",
     "@vitest/browser-playwright": "5.0.3",
+    "@xterm/xterm": "6.0.0",
     "playwright": "1.65.0",
     "storybook": "11.0.2",
     "vitest": "5.0.3"

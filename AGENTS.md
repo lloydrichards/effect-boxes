@@ -15,6 +15,7 @@
 - **Run Storybook with local MCP:** `STORYBOOK_MCP=1 bun run --cwd apps/docs storybook`
 - **Test Storybook stories:** `bun run --cwd apps/docs test-storybook`
 - **Build Storybook:** `bun run --cwd apps/docs build-storybook`
+- **Test the built Playback panel:** `bun run --cwd apps/docs test-storybook:playback`
 - **Run scratchpad:** `bun run --cwd apps/scratchpad dev`
 - **Test a single file:** `bun run --cwd packages/effect-boxes test tests/box.test.ts`
 - **Search code:** `rg "pattern"`
@@ -246,9 +247,10 @@ If future tests need managed fibers, scopes, or a test clock, choose a compatibl
 Effect test runner and document its setup when adding it. `@effect/vitest` is
 not currently a dependency.
 
-Put Storybook examples in `apps/docs/stories/`. Use browser input events and
-single-step animation controls in `play` tests to assert individual terminal
-frames. CI runs the browser tests when the catalog contains stories.
+Put Storybook examples in `apps/docs/stories/`. Import runnable docs examples
+from checked fences with `storybook=<name>` metadata. Use browser input events
+and single-step animation controls in `play` tests to assert terminal frames.
+CI also runs the Playback panel test against the static Storybook build.
 
 ### Testing Pure Functions
 

@@ -5,7 +5,8 @@
     "app/**/.server/**/*",
     "app/**/.client/**/*",
     ".storybook/*.ts",
-    "stories/**/*.tsx",
+    "stories/**/*",
+    "scripts/check-playback-panel.ts",
     "vitest.config.ts"
   ],
   "compilerOptions": {
