@@ -21,7 +21,7 @@ export const RedrawProgress = meta
       terminal: {
         label: "Progress terminal",
         instructions:
-          "The download runs automatically. Open Terminal to pause or run it again.",
+          "The download runs automatically. Use Pause to inspect a frame or Run again to replay.",
       },
     },
     play: async (context) => {
@@ -57,7 +57,7 @@ export const RestoreTheMainScreen = meta.story({
     terminal: {
       label: "Alternate screen terminal",
       instructions:
-        "When the session finishes, the terminal restores the previous screen. Open Terminal to replay it.",
+        "When the session finishes, the terminal restores the previous screen. Choose Run again to replay it.",
       initialOutput: mainScreen,
     },
   },

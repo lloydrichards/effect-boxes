@@ -32,14 +32,13 @@ try {
           .click();
     };
 
-    const toolbar = page.getByRole("button", {
-      name: "Terminal controls",
-      exact: true,
-    });
+    const playback = page
+      .getByRole("toolbar")
+      .getByRole("group", { name: "Animation playback" });
     const state = (value: string) =>
-      toolbar.filter({ hasText: value }).waitFor();
+      playback.getByRole("status").filter({ hasText: value }).waitFor();
     const action = (name: string) =>
-      page.getByRole("button", { name, exact: true });
+      playback.getByRole("button", { name, exact: true });
     const controlsTab = page.getByRole("tab", { name: /Controls/ });
     const progress = await openStory("docs-cmd-progress--redraw-progress");
     const progressRow = (text: string) =>
@@ -53,6 +52,7 @@ try {
     await state("Finished");
 
     const prompt = await openStory("docs-select-prompt--select-a-framework");
+    assert.equal(await playback.count(), 0);
     const input = prompt.getByRole("textbox", { name: "Terminal input" });
     await controlsTab.click();
     await page
@@ -84,6 +84,25 @@ try {
     });
     const greetingRows = greeting.locator(".xterm-rows > div");
     await state("Playing");
+    await page.setViewportSize({ width: 390, height: 720 });
+    await action("Pause").click();
+    await state("Paused");
+    await action("Play").click();
+    await state("Playing");
+    assert.ok(await action("Step").isDisabled());
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await openTerminal();
+    const terminalMenu = page.getByRole("dialog", {
+      name: "Terminal controls",
+    });
+    await terminalMenu
+      .getByRole("combobox", { name: "Terminal size" })
+      .waitFor();
+    assert.equal(
+      await terminalMenu.getByRole("button", { name: "Pause" }).count(),
+      0
+    );
+    await page.keyboard.press("Escape");
     await greetingInput.pressSequentially("Old");
     await greetingRows.filter({ hasText: "Name: Old" }).waitFor();
     await page.getByRole("tab", { name: /Controls/ }).click();
@@ -103,18 +122,17 @@ try {
     await greetingRows.filter({ hasText: "Hello, Ada!" }).waitFor();
     await greetingRows.filter({ hasText: "Goodbye!" }).waitFor();
     await state("Finished");
-    await openTerminal();
     await action("Run again").click();
     await state("Playing");
-    await openTerminal();
     await action("Pause").click();
     await state("Paused");
     await action("Reset").click();
+    await action("Virtual time controls").click();
     await page.getByText("Virtual time 0 ms", { exact: true }).waitFor();
     await page.keyboard.press("Escape");
     await greetingInput.pressSequentially("Ada");
     await greetingInput.press("Enter");
-    await openTerminal();
+    await action("Virtual time controls").click();
     const advance = page.getByRole("button", { name: "Advance", exact: true });
     await advance.click();
     await page.getByText("Virtual time 500 ms", { exact: true }).waitFor();
@@ -127,16 +145,14 @@ try {
     await page.getByRole("spinbutton", { name: /Advance by/ }).fill("1000");
     await advance.click();
     await greetingRows.filter({ hasText: "[2000 ms] Goodbye!" }).waitFor();
+    await page.keyboard.press("Escape");
     await state("Finished");
     await action("Run again").click();
     await state("Playing");
-    await openTerminal();
     await action("Pause").click();
     await state("Paused");
-    await page.keyboard.press("Escape");
     await greetingInput.pressSequentially("Lin");
     await greetingInput.press("Enter");
-    await openTerminal();
     await action("Step").click();
     await greetingRows.filter({ hasText: "Hello, Lin!" }).waitFor();
     await page.clock.install();

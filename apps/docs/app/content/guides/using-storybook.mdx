@@ -123,7 +123,7 @@ export const SteppedFrames = meta.story({
 ```
 
 Open **Terminal → Animation → Stepped Frames**. The test leaves the terminal
-showing `Done!`. Open **Terminal** in the top toolbar and click **Run again** to try the download
+showing `Done!`. Click **Run again** in the top toolbar to try the download
 yourself. Edit `message` in **Controls** to run the program with a new first frame.
 
 ## Run stories in CI
@@ -185,8 +185,8 @@ Storybook supplies the current args, and the terminal runner executes the return
 Set `parameters.terminal.playback` to `"animation"`. Edit the prompt in
 **Controls** to start a fresh session. Enter a name and press Enter. The greeting appears
 after one second and the farewell after two. Each message shows elapsed time since submission.
-The toolbar then reads **Finished**. Choose **Terminal → Run again** for another name.
-To inspect the deadlines, pause before submitting a name and advance by 500 ms at a time.
+The toolbar then reads **Finished**. Choose **Run again** for another name.
+To inspect the deadlines, choose **Pause** before submitting a name. **Step** jumps to the next scheduled wake-up. Open **Time** and click **Advance** to move forward by 500 ms at a time.
 
 ```typescript check storybook=greeting
 import { Clock, Effect, Terminal } from "effect";
