@@ -8,10 +8,11 @@ export function expectTerminalRows(
     await expect(
       terminal.querySelector("[role=alert]")?.textContent
     ).toBeUndefined();
-    await expect(
-      Array.from(terminal.querySelectorAll(".xterm-rows > div"), (row) =>
-        row.textContent?.trim()
-      ).filter(Boolean)
-    ).toEqual(visible);
+    const rows = Array.from(
+      terminal.querySelectorAll(".xterm-rows > div"),
+      (row) => row.textContent?.trimEnd() ?? ""
+    );
+    while (rows.at(-1) === "") rows.pop();
+    await expect(rows).toEqual(visible);
   });
 }

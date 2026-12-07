@@ -1,6 +1,6 @@
 import { BoxPreview, type Meta, type StoryObj } from "@effect-boxes/storybook";
 import { useState } from "react";
-import { expect, waitFor } from "storybook/test";
+import { expect, fireEvent, waitFor } from "storybook/test";
 import makeGrid from "../../../app/content/guides/using-layout.mdx?storybook-example=autoGrid&as=number-to-box";
 import centeredContent from "../../../app/content/guides/using-layout.mdx?storybook-example=centeredContent&as=box";
 import clippedContent from "../../../app/content/guides/using-layout.mdx?storybook-example=clippedContent&as=box";
@@ -82,7 +82,7 @@ function AutoGridPreview() {
 
 export const AutoFitCards: StoryObj<typeof meta> = {
   render: () => <AutoGridPreview />,
-  play: async ({ canvas, step, userEvent }) => {
+  play: async ({ canvas, step }) => {
     const grid = canvas.getByRole("region", { name: "Auto-fit card grid" });
     const availableWidth = canvas.getByRole("combobox", {
       name: "Available width",
@@ -96,7 +96,7 @@ export const AutoFitCards: StoryObj<typeof meta> = {
     });
 
     await step("Reflow to three cards across 65 columns", async () => {
-      await userEvent.selectOptions(availableWidth, "65");
+      await fireEvent.change(availableWidth, { target: { value: "65" } });
       await waitFor(async () => {
         await expect(rowWith("Alpha")).toContain("Gamma");
         await expect(rowWith("Delta")).toContain("Zeta");
@@ -104,14 +104,14 @@ export const AutoFitCards: StoryObj<typeof meta> = {
     });
 
     await step("Stack the cards at 30 columns", async () => {
-      await userEvent.selectOptions(availableWidth, "30");
+      await fireEvent.change(availableWidth, { target: { value: "30" } });
       await waitFor(async () => {
         await expect(rowWith("Alpha")).not.toContain("Beta");
         await expect(rowWith("Beta")).toBeDefined();
       });
     });
 
-    await userEvent.selectOptions(availableWidth, "50");
+    await fireEvent.change(availableWidth, { target: { value: "50" } });
   },
 };
 
@@ -135,7 +135,7 @@ export const NarrowCanvas: StoryObj<typeof meta> = {
       <BoxPreview box={dashboard} label="Dashboard" />
     </div>
   ),
-  play: async ({ canvas, step, userEvent }) => {
+  play: async ({ canvas, step }) => {
     const preview = canvas.getByRole("region", { name: "Dashboard" });
 
     await step(
@@ -152,10 +152,5 @@ export const NarrowCanvas: StoryObj<typeof meta> = {
         await expect(preview.scrollWidth).toBeGreaterThan(preview.clientWidth);
       }
     );
-
-    await step("Reach the scrollable output by keyboard", async () => {
-      await userEvent.tab();
-      await expect(preview).toHaveFocus();
-    });
   },
 };

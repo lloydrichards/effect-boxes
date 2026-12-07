@@ -51,9 +51,14 @@ export const SemanticContentAndAttributes: Story = {
   },
 };
 
+const docsOrigin = "https://effect-boxes.lloydrichards.dev/";
+
 export const StyledComposition: Story = {
   render: () => (
-    <HtmlPreview input={composition} label="Styled navigation and article" />
+    <HtmlPreview
+      input={`<base href="${docsOrigin}">${composition}`}
+      label="Styled navigation and article"
+    />
   ),
   play: async ({ canvas }) => {
     await waitFor(async () => {
@@ -66,6 +71,14 @@ export const StyledComposition: Story = {
       await expect(links.map((link) => link.textContent?.trim())).toEqual([
         "Using Box",
         "Using Html",
+      ]);
+      await expect(
+        links.map(
+          (link) => new URL(link.getAttribute("href") ?? "", body.baseURI).href
+        )
+      ).toEqual([
+        "https://effect-boxes.lloydrichards.dev/guides/using-box",
+        "https://effect-boxes.lloydrichards.dev/guides/using-html",
       ]);
       await expect(getComputedStyle(nav).display).toBe("flex");
       await expect(getComputedStyle(nav).columnGap).toBe("16px");

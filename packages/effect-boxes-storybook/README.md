@@ -60,7 +60,9 @@ Subscribe with `usePlaybackCommands(storyId, handler)` from
 `@effect-boxes/storybook/playback`. Your handler owns the prompt state or
 animation clock. An animation reports its running state with
 `reportPlaybackStatus(storyId, running)` when the state changes and in
-response to `"get-status"`.
+response to `"get-status"`. When a finite animation reaches its last frame,
+call `reportPlaybackStatus(storyId, false, false)` to disable **Step**.
+Report the same state in response to `"get-status"` until the animation resets.
 
 Use `sendPlaybackCommand(id, "step")` in a `play` function to drive the same
 command the panel uses. Assert the displayed frame before advancing again.

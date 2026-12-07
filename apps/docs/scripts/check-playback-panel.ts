@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium, type Page } from "playwright";
 import { preview } from "vite";
+import { contrastRatio } from "../stories/support/color-contrast";
 
 const server = await preview({
   configFile: false,
@@ -26,18 +27,24 @@ try {
     const progressRow = (text: string) =>
       progress.locator(".xterm-rows > div").filter({ hasText: text });
     await progressRow("Progress: 0%").waitFor();
-    await page.getByRole("button", { name: "Step", exact: true }).click();
+    const step = page.getByRole("button", { name: "Step", exact: true });
+    await step.click();
     await progressRow("Progress: 100%").waitFor();
     await progressRow("Done!").waitFor();
+    await step.and(page.locator('[aria-disabled="true"]')).waitFor();
     await page.getByRole("button", { name: "Reset", exact: true }).click();
     await progressRow("Progress: 0%").waitFor();
     await progressRow("Please wait").waitFor();
+    assert.equal(
+      await step.isEnabled(),
+      true,
+      "Reset makes Step available again"
+    );
 
     // Give Play and Pause a fixed amount of browser time before the guide's sleep ends.
     await page.clock.pauseAt(new Date(Date.now() + 1000));
     const play = page.getByRole("button", { name: "Play", exact: true });
     const pause = page.getByRole("button", { name: "Pause", exact: true });
-    const step = page.getByRole("button", { name: "Step", exact: true });
     await play.press("Enter");
     await pause.waitFor();
     await page.clock.runFor(100);
@@ -71,8 +78,54 @@ try {
       .filter({ hasText: /⏵\s+React/ })
       .waitFor();
     console.log(
-      "Playback panel advanced, paused, reset, and restarted the docs examples."
+      "Playback panel advanced, paused, finished, reset, and restarted the docs examples."
     );
+
+    await page.goto(
+      new URL("?path=/story/guides-using-layout-dashboard--full-width", url)
+        .href
+    );
+    for (const [name, id] of [
+      ["Auto Fit Cards", "guides-using-layout-dashboard--auto-fit-cards"],
+      ["Narrow Canvas", "guides-using-layout-dashboard--narrow-canvas"],
+    ] as const) {
+      const row = page.getByRole("row", {
+        name: new RegExp(`^${name}(?:\\.|$)`),
+      });
+      await row.press("Enter");
+      await waitForStoryPlay(page, id);
+      assert.ok(
+        await row.evaluate((element) =>
+          element.contains(element.ownerDocument.activeElement)
+        ),
+        `${name} keeps focus in the sidebar when opened with Enter`
+      );
+    }
+    const dashboard = page
+      .frameLocator("#storybook-preview-iframe")
+      .getByRole("region", { name: "Dashboard" });
+    await dashboard.press("ArrowRight");
+    await page.waitForFunction(() => {
+      const frame = document.querySelector<HTMLIFrameElement>(
+        "#storybook-preview-iframe"
+      );
+      return (
+        (frame?.contentDocument?.querySelector('[aria-label="Dashboard"]')
+          ?.scrollLeft ?? 0) > 0
+      );
+    });
+    console.log(
+      "Layout stories preserve sidebar focus and the dashboard scrolls by keyboard."
+    );
+
+    const narrow = await browser.newPage({
+      viewport: { width: 320, height: 720 },
+    });
+    try {
+      await checkNarrowPreviews(narrow, url);
+    } finally {
+      await narrow.close();
+    }
   } finally {
     await browser.close();
   }
@@ -86,8 +139,7 @@ async function waitForStoryPlay(page: Page, id: string): Promise<void> {
     const iframe = document.querySelector<HTMLIFrameElement>(
       "#storybook-preview-iframe"
     );
-    const preview = iframe?.contentWindow;
-    if (!preview) return false;
+    const preview = iframe?.contentWindow ?? window;
     const channel = Reflect.get(preview, "__STORYBOOK_ADDONS_CHANNEL__");
     const result = channel?.last("storyFinished")?.[0];
     if (result?.storyId !== storyId) return false;
@@ -95,4 +147,63 @@ async function waitForStoryPlay(page: Page, id: string): Promise<void> {
       throw new Error(`Story play failed: ${storyId}`);
     return true;
   }, id);
+}
+
+async function checkNarrowPreviews(page: Page, url: string): Promise<void> {
+  const id = "docs-select-prompt--select-a-framework";
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto(new URL(`iframe.html?id=${id}&viewMode=story`, url).href);
+    await waitForStoryPlay(page, id);
+    const terminal = page.locator(".docs-terminal-emulator");
+    const rows = terminal
+      .locator(".xterm-rows > div")
+      .filter({ hasText: /Vue|Svelte|enter select/ });
+    const background = await terminal.evaluate(
+      (element) => getComputedStyle(element).backgroundColor
+    );
+    const colors = await rows.evaluateAll((lines) =>
+      lines.flatMap((line) =>
+        Array.from(line.querySelectorAll("span"))
+          .filter((span) => span.textContent?.trim())
+          .map((span) => getComputedStyle(span).color)
+      )
+    );
+    assert.equal(await rows.count(), 3);
+    assert.ok(colors.length >= 3);
+    for (const color of colors) {
+      assert.ok(
+        contrastRatio(color, background) >= 4.5,
+        `Prompt text in ${colorScheme} mode: ${color}`
+      );
+    }
+    await assertContainedScroll(terminal);
+  }
+
+  await page.goto(
+    new URL(
+      "iframe.html?id=docs-ansi-styles--restore-parent-style&viewMode=story",
+      url
+    ).href
+  );
+  for (const label of ["Light terminal", "Dark terminal"]) {
+    await assertContainedScroll(page.getByRole("region", { name: label }));
+  }
+  console.log(
+    "Narrow terminal previews scroll internally and prompt text meets 4.5:1 contrast."
+  );
+}
+
+async function assertContainedScroll(
+  preview: ReturnType<Page["locator"]>
+): Promise<void> {
+  await preview.waitFor();
+  const sizes = await preview.evaluate((element) => ({
+    documentWidth: element.ownerDocument.documentElement.scrollWidth,
+    viewportWidth: element.ownerDocument.documentElement.clientWidth,
+    scrollWidth: element.scrollWidth,
+    clientWidth: element.clientWidth,
+  }));
+  assert.equal(sizes.documentWidth, sizes.viewportWidth);
+  assert.ok(sizes.scrollWidth > sizes.clientWidth);
 }

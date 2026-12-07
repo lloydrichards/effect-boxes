@@ -36,19 +36,14 @@ Box.top
 const items = choices.map((choice, index) => {
 const selected = index === cursor;
 const indicator = Box.char(selected ? "⏵" : " ").pipe(Box.annotate(Ansi.cyan));
-const title = Box.text(choice.title).pipe(
-Box.annotate(selected ? Ansi.bold : Ansi.dim)
-);
-return Box.hsep([indicator, title], 1, Box.top);
+const title = Box.text(choice.title);
+return Box.hsep([indicator, selected ? title.pipe(Box.annotate(Ansi.bold)) : title], 1, Box.top);
 });
 const chrome = Box.vcat([label, ...items], Box.left).pipe(
 Box.pad(0, 1),
 Box.border("thick", { sides: { top: false, bottom: false, right: false } })
 );
-const hint = Box.text("↓ down • ↑ up • enter select").pipe(
-Box.annotate(Ansi.dim),
-Box.moveRight(2)
-);
+const hint = Box.text("↓ down • ↑ up • enter select").pipe(Box.moveRight(2));
 return Box.vcat([chrome, Box.emptyBox(1, 0), hint], Box.left);
 };
 
@@ -131,19 +126,14 @@ const renderLayout = (
     const indicator = Box.char(selected ? "⏵" : " ").pipe(
       Box.annotate(Ansi.cyan)
     );
-    const title = Box.text(choice.title).pipe(
-      Box.annotate(selected ? Ansi.bold : Ansi.dim)
-    );
-    return Box.hsep([indicator, title], 1, Box.top);
+    const title = Box.text(choice.title);
+    return Box.hsep([indicator, selected ? title.pipe(Box.annotate(Ansi.bold)) : title], 1, Box.top);
   });
   const chrome = Box.vcat([label, ...items], Box.left).pipe(
     Box.pad(0, 1),
     Box.border("thick", { sides: { top: false, bottom: false, right: false } })
   );
-  const hint = Box.text("↓ down • ↑ up • enter select").pipe(
-    Box.annotate(Ansi.dim),
-    Box.moveRight(2)
-  );
+  const hint = Box.text("↓ down • ↑ up • enter select").pipe(Box.moveRight(2));
   return Box.vcat([chrome, Box.emptyBox(1, 0), hint], Box.left);
 };
 ```
@@ -296,19 +286,14 @@ const renderLayout = (
     const indicator = Box.char(selected ? "⏵" : " ").pipe(
       Box.annotate(Ansi.cyan)
     );
-    const title = Box.text(choice.title).pipe(
-      Box.annotate(selected ? Ansi.bold : Ansi.dim)
-    );
-    return Box.hsep([indicator, title], 1, Box.top);
+    const title = Box.text(choice.title);
+    return Box.hsep([indicator, selected ? title.pipe(Box.annotate(Ansi.bold)) : title], 1, Box.top);
   });
   const chrome = Box.vcat([label, ...items], Box.left).pipe(
     Box.pad(0, 1),
     Box.border("thick", { sides: { top: false, bottom: false, right: false } })
   );
-  const hint = Box.text("↓ down • ↑ up • enter select").pipe(
-    Box.annotate(Ansi.dim),
-    Box.moveRight(2)
-  );
+  const hint = Box.text("↓ down • ↑ up • enter select").pipe(Box.moveRight(2));
   return Box.vcat([chrome, Box.emptyBox(1, 0), hint], Box.left);
 };
 

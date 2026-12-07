@@ -147,7 +147,9 @@ export function TerminalExample({
       Effect.provideService(Terminal.Terminal, terminal),
       Effect.provide([FileSystem.layerNoop({}), Path.layer])
     );
-    const report = (running: boolean) => reportPlaybackStatus(storyId, running);
+    let finished = false;
+    const report = (running: boolean) =>
+      reportPlaybackStatus(storyId, running, !finished && !running);
     const playback = acceptsInput
       ? undefined
       : progressClock(
@@ -155,7 +157,6 @@ export function TerminalExample({
           session.playing,
           report
         );
-    let finished = false;
     receive.current = (command) => {
       if (command === (acceptsInput ? "restart" : "reset")) {
         setSession({ playing: false });

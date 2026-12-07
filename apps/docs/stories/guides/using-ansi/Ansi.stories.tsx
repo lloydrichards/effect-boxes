@@ -8,6 +8,7 @@ import rgbColors from "../../../app/content/guides/using-ansi.mdx?storybook-exam
 import standard from "../../../app/content/guides/using-ansi.mdx?storybook-example=standard-colors&as=box";
 import styledAndPlain from "../../../app/content/guides/using-ansi.mdx?storybook-example=styled-and-plain&as=text";
 import preview from "../../../app/content/guides/using-ansi.mdx?storybook-example=text-effects&as=box";
+import { contrastRatio, rgb } from "../../support/color-contrast";
 import { AnsiPreview } from "../../support/StaticPreviews";
 import "./nested-ansi.css";
 import { expect, within } from "storybook/test";
@@ -20,6 +21,33 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
+
+async function expectReadableColors(
+  terminal: HTMLElement,
+  labels: readonly string[]
+): Promise<void> {
+  const previous = terminal.style.colorScheme;
+  const text = within(terminal);
+  try {
+    for (const scheme of ["light", "dark"]) {
+      terminal.style.colorScheme = scheme;
+      const fallback = getComputedStyle(terminal).backgroundColor;
+      for (const label of labels) {
+        const { color, backgroundColor } = getComputedStyle(
+          text.getByText(label)
+        );
+        const background =
+          backgroundColor === "rgba(0, 0, 0, 0)" ? fallback : backgroundColor;
+        await expect(
+          contrastRatio(color, background),
+          `${label} in ${scheme} mode`
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  } finally {
+    terminal.style.colorScheme = previous;
+  }
+}
 
 export const StandardForegrounds: Story = {
   render: () => (
@@ -43,6 +71,10 @@ export const BackgroundLabels: Story = {
     );
     await expect(new Set(colors).size).toBe(3);
     await expect(colors).not.toContain("rgba(0, 0, 0, 0)");
+    await expectReadableColors(
+      canvas.getByRole("region", { name: "ANSI background labels" }),
+      ["Warning", "Error", "Info"]
+    );
   },
 };
 
@@ -57,6 +89,10 @@ export const IndexedColors: Story = {
     await expect(
       getComputedStyle(canvas.getByText("Teal background: 30")).backgroundColor
     ).toBe("rgb(0, 135, 135)");
+    await expectReadableColors(
+      canvas.getByRole("region", { name: "Indexed foreground and background" }),
+      ["Purple foreground: 129", "Teal background: 30"]
+    );
   },
 };
 
@@ -71,6 +107,10 @@ export const RgbColors: Story = {
     await expect(
       getComputedStyle(canvas.getByText("Purple background")).backgroundColor
     ).toBe("rgb(80, 40, 120)");
+    await expectReadableColors(
+      canvas.getByRole("region", { name: "RGB foreground and background" }),
+      ["Orange text", "Custom teal", "Purple background"]
+    );
   },
 };
 
@@ -85,6 +125,10 @@ export const HexColors: Story = {
     await expect(
       getComputedStyle(canvas.getByText("Hex background")).backgroundColor
     ).toBe("rgb(51, 51, 51)");
+    await expectReadableColors(
+      canvas.getByRole("region", { name: "Hex foreground and background" }),
+      ["Hex foreground", "Hex background"]
+    );
   },
 };
 
@@ -122,6 +166,10 @@ export const CombinedStyles: StoryObj<typeof meta> = {
       getComputedStyle(canvas.getByText("Last foreground wins: green")).color
     );
     await expect(green).toBeGreaterThan(Math.max(red, blue));
+    await expectReadableColors(
+      canvas.getByRole("region", { name: "Combined ANSI styles" }),
+      ["CRITICAL", "SUCCESS", "PENDING", "Last foreground wins: green"]
+    );
   },
 };
 
@@ -135,27 +183,6 @@ function schemes() {
         </figure>
       ))}
     </div>
-  );
-}
-
-function rgb(color: string): [number, number, number] {
-  const match = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(color);
-  if (!match) throw new Error(`Expected an opaque sRGB color, got ${color}`);
-  const [, red, green, blue] = match;
-  return [Number(red), Number(green), Number(blue)];
-}
-
-function linearChannel(channel: number): number {
-  const value = channel / 255;
-  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-}
-
-function luminance(color: string): number {
-  const [red, green, blue] = rgb(color);
-  return (
-    0.2126 * linearChannel(red) +
-    0.7152 * linearChannel(green) +
-    0.0722 * linearChannel(blue)
   );
 }
 
@@ -189,16 +216,14 @@ export const RestoreParentStyle: StoryObj<typeof meta> = {
 
         const terminalStyle = getComputedStyle(terminal);
         await expect(terminalStyle.colorScheme).toBe(mode.toLowerCase());
-        const background = luminance(terminalStyle.backgroundColor);
+        const background = terminalStyle.backgroundColor;
         for (const style of [first, child, last]) {
           await expect(Number(style.fontWeight)).toBeGreaterThan(
             Number(terminalStyle.fontWeight)
           );
-          const foreground = luminance(style.color);
-          const contrast =
-            (Math.max(background, foreground) + 0.05) /
-            (Math.min(background, foreground) + 0.05);
-          await expect(contrast).toBeGreaterThanOrEqual(4.5);
+          await expect(
+            contrastRatio(style.color, background)
+          ).toBeGreaterThanOrEqual(4.5);
         }
       });
     }

@@ -57,12 +57,12 @@ export const UpdateOnlyTheEditRow: Story = {
   ),
   play: async ({ canvas, id, step }) => {
     const terminal = canvas.getByRole("region", { name: menuLabel });
-    const initial = ["File", "Edit", "View"];
+    const initial = ["  File", "  Edit", "  View"];
 
     await step("Update the Edit row in place", async () => {
       await expectTerminalRows(terminal, initial);
       sendPlaybackCommand(id, "step");
-      await expectTerminalRows(terminal, ["File", "> Edit", "View"]);
+      await expectTerminalRows(terminal, ["  File", "> Edit", "  View"]);
     });
     await step("Finish the update and restore the main screen", async () => {
       sendPlaybackCommand(id, "step");
