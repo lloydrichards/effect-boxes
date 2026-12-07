@@ -20,7 +20,7 @@ follow Storybook’s TypeScript setup to enable prop detection.
 [Storybook TypeScript setup](https://storybook.js.org/docs/configure/integration/typescript#typescript-7)
 
 ```sh
-npm install -D @effect-boxes/storybook@^0.1.0 \
+npm install -D @effect-boxes/storybook@^0.2.0 \
   "storybook@~11.0.2" "vite@^8.3.0" \
   "react@^19" "react-dom@^19" \
   "@types/react@^19" "@types/react-dom@^19" "typescript@^6"
@@ -93,85 +93,38 @@ rounded border. Storybook runs the `play` function after it renders the story.
 
 ## Step through an animation
 
-Create `src/animation.stories.ts`. Set `terminalPlayback` to `"animation"`
-to show the **Playback** panel. Pass the story ID to the component so it can
-receive commands for that story. The component starts paused and advances one
-frame each time it receives `"step"`.
+Create `src/animation.stories.ts`. Supply an Effect program and set
+`playback` to `"animation"` to start paused. Each **Step** releases the
+next scheduled sleep. Use `terminalFor` in the play test to read the screen.
 
 ```typescript check file=src/animation.stories.ts
-import { BoxPreview } from "@effect-boxes/storybook";
-import {
-  reportPlaybackStatus,
-  sendPlaybackCommand,
-  usePlaybackCommands,
-} from "@effect-boxes/storybook/playback";
-import * as Box from "effect-boxes/Box";
-import { createElement, type ReactElement, useEffect, useState } from "react";
-import { expect, waitFor } from "storybook/test";
+import { terminalStory } from "@effect-boxes/storybook/terminal";
+import { terminalFor } from "@effect-boxes/storybook/test";
+import { Effect, Terminal } from "effect";
 import preview from "../.storybook/preview";
 
-const nextFrame = (frame: number): number => (frame + 1) % 3;
-
-function Animation({ storyId }: { storyId: string }): ReactElement {
-  const [frame, setFrame] = useState(0);
-  const [running, setRunning] = useState(false);
-
-  useEffect(() => {
-    if (!running) return;
-    const timer = setInterval(() => setFrame(nextFrame), 500);
-    return () => clearInterval(timer);
-  }, [running]);
-
-  useEffect(() => {
-    reportPlaybackStatus(storyId, running);
-  }, [storyId, running]);
-
-  usePlaybackCommands(storyId, (command) => {
-    switch (command) {
-      case "get-status":
-        reportPlaybackStatus(storyId, running);
-        break;
-      case "step":
-        if (!running) setFrame(nextFrame);
-        break;
-      case "toggle":
-        setRunning(!running);
-        break;
-      case "reset":
-        setRunning(false);
-        setFrame(0);
-        break;
-    }
-  });
-
-  return createElement(BoxPreview, {
-    box: Box.text(`Frame ${frame + 1} of 3`),
-    label: "Animation frame",
-  });
-}
-
-const meta = preview.meta({
-  title: "Terminal/Animation",
-  parameters: { terminalPlayback: "animation" },
-  render: (_, { id }) => createElement(Animation, { storyId: id }),
+const progress = Effect.gen(function* () {
+  const terminal = yield* Terminal.Terminal;
+  yield* terminal.display("Downloading...");
+  yield* Effect.sleep("500 millis");
+  yield* terminal.display("\r\x1b[2KDone!");
 });
 
+const meta = preview.meta({ title: "Terminal/Animation" });
 export const SteppedFrames = meta.story({
-  play: async ({ canvas, id }) => {
-    const terminal = canvas.getByRole("region", { name: "Animation frame" });
-    await expect(terminal).toHaveTextContent("Frame 1 of 3");
-    sendPlaybackCommand(id, "step");
-    await waitFor(() => expect(terminal).toHaveTextContent("Frame 2 of 3"));
-    sendPlaybackCommand(id, "reset");
-    await waitFor(() => expect(terminal).toHaveTextContent("Frame 1 of 3"));
+  ...terminalStory(progress, { label: "Download", playback: "animation" }),
+  play: async (context) => {
+    const terminal = await terminalFor(context);
+    await terminal.expectRows(["Downloading..."]);
+    await terminal.step();
+    await terminal.expectRows(["Done!"]);
   },
 });
 ```
 
-Open **Terminal → Animation → Stepped Frames**. The story test steps once and
-resets the frame. Open **Playback** to try **Step**, **Play**, **Pause**, and
-**Reset**. Report the running state when it changes and when the panel sends
-`"get-status"`, which happens when you open the panel.
+Open **Terminal → Animation → Stepped Frames**. The test leaves the terminal
+showing `Done!`. Open **Playback** and click **Reset** to try the download
+yourself.
 
 ## Run stories in CI
 
@@ -222,16 +175,37 @@ existing config to keep your existing test environment.
 
 ## Run terminal input in a story
 
-Use a browser terminal adapter when the program reads input or writes cursor
-commands. Provide Effect’s `Terminal` service from the adapter and render the
-program’s output in a terminal emulator. Keep the Node terminal layer in the
-CLI entry point.
+Pass the same program that your CLI provides to the Node runtime. The runner
+supplies Effect's `Terminal`, a scope, a no-op filesystem, and `Path`.
+Provide any other required services on the program before passing it to the
+story. The default prompt playback offers **Restart prompt**.
 
-For a prompt, set `terminalPlayback` to `"prompt"` and handle `"restart"` by
-starting a fresh prompt session. In the story test, send keys to the terminal
-input and check the displayed selection or result.
-[Select prompt](/tutorials/select-prompt)
+This program reads one line and schedules two messages. Run it with
+`terminalStory(greeting, { label: "Greeting", playback: "animation" })`.
+After you enter a name, press **Step** to display each message in order.
 
-For a program that redraws after a pause, give the story a way to release one
-pause per **Step**. Check the rendered rows in the `play` function before
-advancing the next frame. [Using Cmd](/guides/using-cmd)
+```typescript check storybook=greeting
+import { Effect, Terminal } from "effect";
+
+const greeting = Effect.gen(function* () {
+  const terminal = yield* Terminal.Terminal;
+  yield* terminal.display("Name: ");
+  const name = yield* terminal.readLine;
+  yield* Effect.all(
+    [
+      Effect.sleep("2 seconds").pipe(Effect.andThen(terminal.display("Goodbye!"))),
+      Effect.sleep("1 second").pipe(Effect.andThen(terminal.display(`Hello, ${name}!\r\n`))),
+    ],
+    { concurrency: "unbounded" }
+  );
+});
+```
+
+The driver focuses the terminal before `press` and `paste`. It accepts
+Storybook keyboard syntax, such as `"{ArrowDown}{Enter}"`. Use `expectText`
+for a substring or regular expression and `expectRows` for all visible text.
+By default, row assertions trim trailing spaces and remove trailing blank
+rows. Pass `{ exact: true }` to compare every full-width row. The
+`screen()` snapshot also includes the active buffer and zero-based cursor
+position. For an example that checks submission, cancellation, and keyboard
+focus, see [Select prompt](/tutorials/select-prompt).

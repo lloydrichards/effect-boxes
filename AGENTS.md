@@ -254,7 +254,9 @@ Import the shared `apps/docs/.storybook/preview.ts` and use its CSF 4 factories.
 Import checked code fences with `storybook=<key>:<binding>` metadata. The key identifies the fence within the page. The binding names the
 value provided to the story. Match the import's `as` suffix to that value's
 type. Use browser input events and single-step animation controls in `play`
-tests to assert terminal frames. CI also runs the Playback panel test against
+tests to assert terminal frames. Use `terminalStory` from
+`@effect-boxes/storybook/terminal` for Effect programs and `terminalFor` from
+`@effect-boxes/storybook/test` for browser input and screen assertions. CI also runs the Playback panel test against
 the static Storybook build.
 
 ### Testing Pure Functions
@@ -340,7 +342,7 @@ The package manager and CI use Bun 1.4.4. The library workspace resolves
 and peer requirements; root and docs CLI tooling retain TypeScript 7. Custom
 documentation scripts continue to import the explicit `typescript-6` alias.
 The shared Effect plugin configuration permits only the specific unstable
-platform services and Bun entry points intentionally used by examples, tests,
+platform services and Bun entry points intentionally used by the Storybook runner, examples, tests,
 and documentation scripts; other unstable APIs still produce diagnostics.
 
 ```bash

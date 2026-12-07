@@ -52,7 +52,41 @@ export const Ready = meta.story({
 Run `npx storybook dev -p 6006` and open the **Ready** story. Run
 `npx storybook build` to build the static site.
 
-## Connect a story to Playback
+## Run an Effect program
+
+Pass your CLI program to `terminalStory`. Use `terminalFor` in a play test
+to send browser input and assert the visible terminal rows.
+
+```ts
+import { terminalStory } from "@effect-boxes/storybook/terminal";
+import { terminalFor } from "@effect-boxes/storybook/test";
+import { Effect, Terminal } from "effect";
+import preview from "../.storybook/preview";
+
+const greet = Effect.gen(function* () {
+  const terminal = yield* Terminal.Terminal;
+  yield* terminal.display("Name: ");
+  const name = yield* terminal.readLine;
+  yield* terminal.display(`Hello, ${name}!`);
+});
+
+const meta = preview.meta({ title: "Terminal/Greeting" });
+export const Greeting = meta.story({
+  ...terminalStory(greet, { label: "Greeting" }),
+  play: async (context) => {
+    const terminal = await terminalFor(context);
+    await terminal.press("Ada{Enter}");
+    await terminal.expectRows(["Name: Ada", "Hello, Ada!"]);
+  },
+});
+```
+
+Set `playback: "animation"` for programs that call `Effect.sleep`. Call
+`await terminal.step()` to release the next pending sleep and then assert
+the new frame. `await terminal.restart()` starts a fresh session. Playback
+controls affect sleeps. Clock reads use the live clock.
+
+## Connect a custom component to Playback
 
 Set the story's `terminalPlayback` parameter to `"prompt"` for **Restart
 prompt**, or to `"animation"` for **Play**, **Pause**, **Step**, and **Reset**.
