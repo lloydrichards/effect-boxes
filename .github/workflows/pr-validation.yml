@@ -23,8 +23,10 @@ jobs:
       - run: bun run build
       - run: bun run lint
       - run: bun run test
-      - run: bun run --cwd apps/docs playwright install --with-deps chromium
-      - run: bun run --cwd apps/docs test-storybook
+      - if: hashFiles('apps/docs/stories/**/*.stories.tsx') != ''
+        run: bun run --cwd apps/docs playwright install --with-deps chromium
+      - if: hashFiles('apps/docs/stories/**/*.stories.tsx') != ''
+        run: bun run --cwd apps/docs test-storybook
       - run: bun run --cwd apps/docs build-storybook
       - run: bun run type-check
       - run: bun run docs:check

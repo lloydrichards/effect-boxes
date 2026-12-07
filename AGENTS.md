@@ -246,10 +246,9 @@ If future tests need managed fibers, scopes, or a test clock, choose a compatibl
 Effect test runner and document its setup when adding it. `@effect/vitest` is
 not currently a dependency.
 
-Storybook examples live in `apps/docs/stories/`. Use browser input events and
-single-step animation controls in `play` tests so the tests can assert individual
-terminal frames. The keyboard story supplies Effect's `Terminal` service with
-xterm.js and a local input queue.
+Put Storybook examples in `apps/docs/stories/`. Use browser input events and
+single-step animation controls in `play` tests to assert individual terminal
+frames. CI runs the browser tests when the catalog contains stories.
 
 ### Testing Pure Functions
 
