@@ -38,14 +38,13 @@ export default definePreview({ addons: [] });
 Create `src/status.stories.ts` in Storybook 11’s CSF 4 format.
 
 ```ts
-import { BoxPreview } from "@effect-boxes/storybook";
 import * as Box from "effect-boxes/Box";
 import preview from "../.storybook/preview";
 
-const meta = preview.meta({ title: "Terminal/Status", component: BoxPreview });
+const meta = preview.meta({ title: "Terminal/Status" });
 
 export const Ready = meta.story({
-  args: { box: Box.text("Ready").pipe(Box.border("rounded")) },
+  render: () => Box.text("Ready").pipe(Box.border("rounded")),
 });
 ```
 
@@ -54,11 +53,10 @@ Run `npx storybook dev -p 6006` and open the **Ready** story. Run
 
 ## Run an Effect program
 
-Pass your CLI program to `terminalStory`. Use `terminalFor` in a play test
+Return your CLI program from `render`. Use `terminalFor` in a play test
 to send browser input and assert the visible terminal rows.
 
 ```ts
-import { terminalStory } from "@effect-boxes/storybook/terminal";
 import { terminalFor } from "@effect-boxes/storybook/test";
 import { Effect, Terminal } from "effect";
 import preview from "../.storybook/preview";
@@ -72,7 +70,8 @@ const greet = Effect.gen(function* () {
 
 const meta = preview.meta({ title: "Terminal/Greeting" });
 export const Greeting = meta.story({
-  ...terminalStory(greet, { label: "Greeting" }),
+  render: () => greet,
+  parameters: { terminal: { label: "Greeting" } },
   play: async (context) => {
     const terminal = await terminalFor(context);
     await terminal.press("Ada{Enter}");
@@ -81,7 +80,7 @@ export const Greeting = meta.story({
 });
 ```
 
-Set `playback: "animation"` for programs that call `Effect.sleep`. Call
+Set `parameters.terminal.playback` to `"animation"` for programs that call `Effect.sleep`. Call
 `await terminal.step()` to release the next pending sleep and then assert
 the new frame. `await terminal.restart()` starts a fresh session. Playback
 controls affect sleeps. Clock reads use the live clock.

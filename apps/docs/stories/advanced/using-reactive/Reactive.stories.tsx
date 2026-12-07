@@ -1,4 +1,3 @@
-import { terminalStory } from "@effect-boxes/storybook/terminal";
 import { terminalFor } from "@effect-boxes/storybook/test";
 import preview from "../../../.storybook/preview";
 import after from "../../../app/content/guides/using-reactive.mdx?storybook-example=after&as=text";
@@ -35,13 +34,16 @@ export const CompareMenuFrames = meta.story({
 });
 
 export const UpdateOnlyTheEditRow = meta.story({
-  ...terminalStory(program, {
-    playback: "animation",
-    label: menuLabel,
-    initialOutput: mainScreen,
-    instructions:
-      "Step once to select Edit and again to restore the main screen.",
-  }),
+  render: () => program,
+  parameters: {
+    terminal: {
+      playback: "animation",
+      label: menuLabel,
+      initialOutput: mainScreen,
+      instructions:
+        "Step once to select Edit and again to restore the main screen.",
+    },
+  },
   play: async (context) => {
     const terminal = await terminalFor(context);
     const initial = ["  File", "  Edit", "  View"];

@@ -254,8 +254,8 @@ Import the shared `apps/docs/.storybook/preview.ts` and use its CSF 4 factories.
 Import checked code fences with `storybook=<key>:<binding>` metadata. The key identifies the fence within the page. The binding names the
 value provided to the story. Match the import's `as` suffix to that value's
 type. Use browser input events and single-step animation controls in `play`
-tests to assert terminal frames. Use `terminalStory` from
-`@effect-boxes/storybook/terminal` for Effect programs and `terminalFor` from
+tests to assert terminal frames. Return a Box, an Effect terminal program, or JSX directly from `render`.
+Configure the program with `parameters.terminal`. Use `terminalFor` from
 `@effect-boxes/storybook/test` for browser input and screen assertions. CI also runs the Playback panel test against
 the static Storybook build.
 
