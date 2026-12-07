@@ -1,6 +1,14 @@
 {
   "extends": "@repo/config-typescript/vite.json",
-  "include": ["app/**/*", "app/**/.server/**/*", "app/**/.client/**/*"],
+  "include": [
+    "app/**/*",
+    "app/**/.server/**/*",
+    "app/**/.client/**/*",
+    ".storybook/*.ts",
+    "stories/**/*",
+    "scripts/check-playback-panel.ts",
+    "vitest.config.ts"
+  ],
   "compilerOptions": {
     "rootDirs": [".", "./.react-router/types"],
     "paths": {

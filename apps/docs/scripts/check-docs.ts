@@ -5,15 +5,15 @@ import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
+import {
+  prepareTerminalPreview,
+  renderTerminalPreview,
+} from "@effect-boxes/storybook/ansi";
 import { createProcessor } from "@mdx-js/mdx";
 import { stripAnsi } from "fancy-ansi";
 import remarkGfm from "remark-gfm";
 import * as ts from "typescript-6";
 import { visit } from "unist-util-visit";
-import {
-  prepareTerminalPreview,
-  renderTerminalPreview,
-} from "../app/lib/terminal-preview";
 import { pages } from "../app/nav.config";
 import { checkCmdExamples } from "./check-cmd-examples";
 import { checkSelectPrompt } from "./check-select-prompt";
@@ -21,6 +21,10 @@ import { checkSelectPrompt } from "./check-select-prompt";
 const docsRoot = path.resolve(import.meta.dirname, "..");
 const contentRoot = path.join(docsRoot, "app/content");
 const sourceRoot = path.resolve(docsRoot, "../../packages/effect-boxes/src");
+const storybookSourceRoot = path.resolve(
+  docsRoot,
+  "../../packages/effect-boxes-storybook/src"
+);
 const processor = createProcessor({ remarkPlugins: [remarkGfm] });
 const combinedColors =
   "\u001b[0;38;2;255;255;255;48;2;23;74;120m│ blue │\u001b[0m\n\u001b[38;5;231;48;5;24m indexed \u001b[0m";
@@ -156,9 +160,25 @@ try {
           `${file}: nested code fence`
         );
         code.push(node.value);
-        const snippet = path.join(
-          workDir,
-          `${relative.replaceAll("/", "-")}-${code.length}.ts`
+        const examplePath = node.meta?.match(/(?:^|\s)file=(\S+)/)?.[1];
+        const exampleRoot = path.join(workDir, relative);
+        const snippet = examplePath
+          ? path.resolve(exampleRoot, examplePath)
+          : path.join(
+              workDir,
+              `${relative.replaceAll("/", "-")}-${code.length}.ts`
+            );
+        if (examplePath) {
+          assert.ok(
+            !path.isAbsolute(examplePath) &&
+              snippet.startsWith(exampleRoot + path.sep) &&
+              /\.tsx?$/.test(snippet),
+            `${file}: invalid example file path ${examplePath}`
+          );
+        }
+        assert.ok(
+          !pendingFiles.has(snippet),
+          `${file}: duplicate example file ${examplePath}`
         );
         snippets.push(snippet);
         // A code block is a module even when it contains no import.
@@ -203,10 +223,24 @@ try {
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     target: ts.ScriptTarget.ES2022,
+    jsx: ts.JsxEmit.ReactJSX,
+    // Resolve Box from the same source in snippets and the Storybook framework.
+    paths: {
+      "effect-boxes/*": [path.join(sourceRoot, "*.ts")],
+      "@effect-boxes/storybook": [path.join(storybookSourceRoot, "index.tsx")],
+      "@effect-boxes/storybook/*": [path.join(storybookSourceRoot, "*.ts")],
+    },
     allowImportingTsExtensions: true,
     types: [],
     ignoreDeprecations: "6.0",
   };
+  // Relative imports between named example files need real parent directories.
+  await Promise.all(
+    Array.from(
+      new Set(snippets.map((snippet) => path.dirname(snippet))),
+      (dir) => mkdir(dir, { recursive: true })
+    )
+  );
   const host = ts.createCompilerHost(options);
   const read = host.readFile;
   const exists = host.fileExists;

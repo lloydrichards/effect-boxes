@@ -11,6 +11,11 @@
 - **Lint & format:** `bun run lint` / `bun run format`
 - **Validate docs:** `bun run docs:check`
 - **Validate docs pages and examples:** `bun run --cwd apps/docs docs:check`
+- **Run Storybook:** `bun run --cwd apps/docs storybook`
+- **Run Storybook with local MCP:** `STORYBOOK_MCP=1 bun run --cwd apps/docs storybook`
+- **Test Storybook stories:** `bun run --cwd apps/docs test-storybook`
+- **Build Storybook:** `bun run --cwd apps/docs build-storybook`
+- **Test the built Playback panel:** `bun run --cwd apps/docs test-storybook:playback`
 - **Run scratchpad:** `bun run --cwd apps/scratchpad dev`
 - **Test a single file:** `bun run --cwd packages/effect-boxes test tests/box.test.ts`
 - **Search code:** `rg "pattern"`
@@ -241,6 +246,16 @@ describe("Box rendering", () => {
 If future tests need managed fibers, scopes, or a test clock, choose a compatible
 Effect test runner and document its setup when adding it. `@effect/vitest` is
 not currently a dependency.
+
+Put Storybook examples under `apps/docs/stories/` in the section and guide
+they belong to. Use one story file per guide with a `Section/Guide/Component`
+title so its examples appear under one component in the sidebar.
+Import the shared `apps/docs/.storybook/preview.ts` and use its CSF 4 factories.
+Import checked code fences with `storybook=<key>:<binding>` metadata. The key identifies the fence within the page. The binding names the
+value provided to the story. Match the import's `as` suffix to that value's
+type. Use browser input events and single-step animation controls in `play`
+tests to assert terminal frames. CI also runs the Playback panel test against
+the static Storybook build.
 
 ### Testing Pure Functions
 
@@ -558,11 +573,14 @@ Closes #123
 ### Documentation site validation
 
 `bun run docs:check` checks public JSDoc examples and the documentation site.
+Run it after installing dependencies. The site checker resolves the core
+package from workspace source so it can run before a build.
 The site check parses every TypeScript code fence, checks page titles against
 the page registry, and compares selected runnable examples with live previews.
-Use `typescript check` as the fence language and metadata for a complete,
-standalone example that must also pass strict type checking. Continuation
-snippets still need valid TypeScript syntax.
+Use `typescript check` as the fence language and metadata for a complete
+example that must pass strict type checking. For examples split across files,
+add `file=<relative-path>` to each checked fence so imports resolve within
+the page. Continuation snippets still need valid TypeScript syntax.
 
 For a complete example beside a live preview, add metadata such as
 `typescript check preview=outProgress result=output`. The check executes the

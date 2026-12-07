@@ -24,7 +24,7 @@ export const outStyled = (() => {
 
 <AnsiTerminal input={outStyled} />
 
-```typescript check preview=outStyled result=output showLineNumbers
+```typescript check preview=outStyled result=output showLineNumbers storybook=styled:output
 import * as Box from "effect-boxes/Box";
 import * as Reactive from "effect-boxes/Reactive";
 import * as Ansi from "effect-boxes/Ansi";
@@ -59,7 +59,7 @@ export const outPositions = (() => {
 
 <AnsiTerminal input={outPositions} />
 
-```typescript check preview=outPositions result=output showLineNumbers
+```typescript check preview=outPositions result=output showLineNumbers storybook=bounds:output
 import * as Box from "effect-boxes/Box";
 import * as Reactive from "effect-boxes/Reactive";
 import * as Ansi from "effect-boxes/Ansi";
@@ -109,7 +109,7 @@ export const outBefore = (() => {
 
 <AnsiTerminal input={outBefore} />
 
-```typescript check preview=outBefore result=output showLineNumbers
+```typescript check preview=outBefore result=output showLineNumbers storybook=before:output
 import * as Box from "effect-boxes/Box";
 import * as Reactive from "effect-boxes/Reactive";
 
@@ -143,7 +143,7 @@ export const outAfter = (() => {
 
 <AnsiTerminal input={outAfter} />
 
-```typescript check preview=outAfter result=output showLineNumbers
+```typescript check preview=outAfter result=output showLineNumbers storybook=after:output
 import * as Box from "effect-boxes/Box";
 import * as Ansi from "effect-boxes/Ansi";
 
@@ -168,7 +168,7 @@ Install the Node platform package below and save this complete program as `menu.
 npm install effect-boxes "effect@^4" "@effect/platform-node@^4"
 ```
 
-```typescript check showLineNumbers
+```typescript check showLineNumbers storybook=menu:program
 import { Effect, HashMap, Option, Terminal } from "effect";
 import { NodeRuntime, NodeTerminal } from "@effect/platform-node";
 import * as Box from "effect-boxes/Box";

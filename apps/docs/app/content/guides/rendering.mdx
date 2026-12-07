@@ -53,7 +53,7 @@ the exact string, as shown in [Using Cmd](/guides/using-cmd).
 
 This complete example makes the whitespace difference visible:
 
-```typescript check showLineNumbers
+```typescript check showLineNumbers storybook=plain-whitespace:plain storybook=ansi-whitespace:pretty
 import * as Box from "effect-boxes/Box";
 
 const box = Box.text("Hi").pipe(Box.alignHoriz(Box.left, 5));
@@ -126,6 +126,32 @@ Effect.runPromise(print);
 HTML layers have their own whitespace defaults. See [Using Html](/guides/using-html)
 for serialization examples. Changing renderer layers does not translate ANSI
 styles into HTML annotations.
+
+## Compare renderer output
+
+Render the same box with plain, ANSI, and HTML layers. The ANSI layer interprets
+the bold style. The HTML layer reads the heading annotation.
+
+```typescript check showLineNumbers storybook=renderer-comparison:outputs
+import { Effect } from "effect";
+import * as Ansi from "effect-boxes/Ansi";
+import * as Box from "effect-boxes/Box";
+import * as Html from "effect-boxes/Html";
+import * as Renderer from "effect-boxes/Renderer";
+
+const layout = Box.hsep(
+  [Box.annotate(Box.text("Hello"), Ansi.bold), Box.text("world!")],
+  1,
+  Box.top
+).pipe(Box.annotate(Html.h2()));
+const render = Box.render(layout);
+const outputs = {
+  plain: Effect.runSync(render.pipe(Effect.provide(Renderer.PlainRendererLive))),
+  ansi: Effect.runSync(render.pipe(Effect.provide(Renderer.AnsiRendererLive))),
+  html: Effect.runSync(render.pipe(Effect.provide(Renderer.HtmlRendererLive))),
+};
+console.log(outputs);
+```
 
 ## Track positions or render overlapping layers
 

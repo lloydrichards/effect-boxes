@@ -1,0 +1,22 @@
+.ansi-schemes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  font-family: system-ui, sans-serif;
+}
+
+.ansi-schemes figure {
+  margin: 0;
+}
+
+.ansi-schemes figcaption {
+  margin-block-end: 0.25rem;
+}
+
+.ansi-light .effect-boxes-preview {
+  color-scheme: light;
+}
+
+.ansi-dark .effect-boxes-preview {
+  color-scheme: dark;
+}

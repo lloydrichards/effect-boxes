@@ -16,11 +16,19 @@ import {
 } from "./internal/playback-events.js";
 
 function AnimationControls({ storyId }: { storyId: string }) {
-  const [running, setRunning] = React.useState<boolean>();
+  const [status, setStatus] = React.useState<{
+    running: boolean;
+    canStep: boolean;
+  }>();
   const emit = useChannel(
     {
-      [playbackStatusEvent]: (target: string, running: boolean) => {
-        if (target === storyId) setRunning(running);
+      [playbackStatusEvent]: (
+        target: string,
+        running: boolean,
+        canStep = !running
+      ) => {
+        if (target === storyId)
+          setStatus({ running, canStep: !running && canStep });
       },
     },
     [storyId]
@@ -36,21 +44,21 @@ function AnimationControls({ storyId }: { storyId: string }) {
     <>
       <Button
         ariaLabel={false}
-        disabled={running === undefined}
+        disabled={status === undefined}
         onClick={() => send("toggle")}
       >
-        {running ? "Pause" : "Play"}
+        {status?.running ? "Pause" : "Play"}
       </Button>
       <Button
         ariaLabel={false}
-        disabled={running !== false}
+        disabled={!status?.canStep}
         onClick={() => send("step")}
       >
         Step
       </Button>
       <Button
         ariaLabel={false}
-        disabled={running === undefined}
+        disabled={status === undefined}
         onClick={() => send("reset")}
       >
         Reset

@@ -5,6 +5,7 @@ node_modules
 out
 dist
 apps/docs/build
+apps/docs/storybook-static
 *.tgz
 
 # code coverage

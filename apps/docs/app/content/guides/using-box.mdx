@@ -28,7 +28,7 @@ export const outText = (() => {
 
 <AnsiTerminal input={outText} />
 
-```typescript check preview=outText result=output showLineNumbers
+```typescript check preview=outText result=output showLineNumbers storybook=multilineText:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.text("Hello\nWorld");
@@ -56,7 +56,7 @@ export const outConstructors = (() => {
 
 <AnsiTerminal input={outConstructors} />
 
-```typescript check preview=outConstructors result=output showLineNumbers
+```typescript check preview=outConstructors result=output showLineNumbers storybook=constructors:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.hcat(
@@ -88,7 +88,7 @@ export const outPara = (() => {
 
 <AnsiTerminal input={outPara} />
 
-```typescript check preview=outPara result=output showLineNumbers
+```typescript check preview=outPara result=output showLineNumbers storybook=paragraph:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.para(
@@ -122,7 +122,7 @@ export const outColumns = (() => {
 
 <AnsiTerminal input={outColumns} />
 
-```typescript check preview=outColumns result=output showLineNumbers
+```typescript check preview=outColumns result=output showLineNumbers storybook=equalWidthColumns:layout
 import * as Box from "effect-boxes/Box";
 
 const columns = Box.columns(
@@ -158,7 +158,7 @@ export const outHcat = (() => {
 
 <AnsiTerminal input={outHcat} />
 
-```typescript check preview=outHcat result=output showLineNumbers
+```typescript check preview=outHcat result=output showLineNumbers storybook=horizontalJoin:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.hcat(
@@ -187,7 +187,7 @@ export const outPunctuateH = (() => {
 
 <AnsiTerminal input={outPunctuateH} />
 
-```typescript check preview=outPunctuateH result=output showLineNumbers
+```typescript check preview=outPunctuateH result=output showLineNumbers storybook=horizontalPunctuation:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.punctuateH(
@@ -217,7 +217,7 @@ export const outHsep = (() => {
 
 <AnsiTerminal input={outHsep} />
 
-```typescript check preview=outHsep result=output showLineNumbers
+```typescript check preview=outHsep result=output showLineNumbers storybook=horizontalSpacing:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.hsep(
@@ -249,7 +249,7 @@ export const outVcat = (() => {
 
 <AnsiTerminal input={outVcat} />
 
-```typescript check preview=outVcat result=output showLineNumbers
+```typescript check preview=outVcat result=output showLineNumbers storybook=verticalJoin:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.vcat(
@@ -278,7 +278,7 @@ export const outPunctuateV = (() => {
 
 <AnsiTerminal input={outPunctuateV} />
 
-```typescript check preview=outPunctuateV result=output showLineNumbers
+```typescript check preview=outPunctuateV result=output showLineNumbers storybook=verticalPunctuation:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.punctuateV(
@@ -304,7 +304,7 @@ export const outVsep = (() => {
 
 <AnsiTerminal input={outVsep} />
 
-```typescript check preview=outVsep result=output showLineNumbers
+```typescript check preview=outVsep result=output showLineNumbers storybook=verticalSpacing:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.vsep([Box.text("Top"), Box.text("Bottom")], 1, Box.left);
@@ -333,7 +333,7 @@ export const outAppend = (() => {
 
 <AnsiTerminal input={outAppend} />
 
-```typescript check preview=outAppend result=output showLineNumbers
+```typescript check preview=outAppend result=output showLineNumbers storybook=append:layout
 import * as Box from "effect-boxes/Box";
 import { pipe } from "effect";
 
@@ -379,7 +379,7 @@ export const outCenters = (() => {
 
 <AnsiTerminal input={outCenters} title="center1 (left) and center2 (right)" />
 
-```typescript check preview=outCenters result=output showLineNumbers
+```typescript check preview=outCenters result=output showLineNumbers storybook=centerBias:layout
 import * as Box from "effect-boxes/Box";
 
 const first = Box.border(
@@ -415,7 +415,7 @@ export const outAlign = (() => {
 
 <AnsiTerminal input={outAlign} />
 
-```typescript check preview=outAlign result=output showLineNumbers
+```typescript check preview=outAlign result=output showLineNumbers storybook=horizontalAlignment:layout
 import * as Box from "effect-boxes/Box";
 import { pipe } from "effect";
 
@@ -447,7 +447,7 @@ export const outAlignV = (() => {
 
 <AnsiTerminal input={outAlignV} />
 
-```typescript check preview=outAlignV result=output showLineNumbers
+```typescript check preview=outAlignV result=output showLineNumbers storybook=verticalAlignment:layout
 import * as Box from "effect-boxes/Box";
 import { pipe } from "effect";
 
@@ -483,7 +483,7 @@ export const outMove = (() => {
 
 <AnsiTerminal input={outMove} />
 
-```typescript check preview=outMove result=output showLineNumbers
+```typescript check preview=outMove result=output showLineNumbers storybook=downAndRight:layout
 import * as Box from "effect-boxes/Box";
 import { pipe } from "effect";
 
@@ -516,7 +516,7 @@ export const outMoveOpposite = (() => {
 
 <AnsiTerminal input={outMoveOpposite} />
 
-```typescript check preview=outMoveOpposite result=output showLineNumbers
+```typescript check preview=outMoveOpposite result=output showLineNumbers storybook=upAndLeft:layout
 import * as Box from "effect-boxes/Box";
 import { pipe } from "effect";
 
@@ -554,7 +554,7 @@ export const outTruncLeft = (() => {
 
 <AnsiTerminal input={outTruncLeft} />
 
-```typescript check preview=outTruncLeft result=output showLineNumbers
+```typescript check preview=outTruncLeft result=output showLineNumbers storybook=truncateLeft:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.truncate(
@@ -584,7 +584,7 @@ export const outTruncRight = (() => {
 
 <AnsiTerminal input={outTruncRight} />
 
-```typescript check preview=outTruncRight result=output showLineNumbers
+```typescript check preview=outTruncRight result=output showLineNumbers storybook=truncateRight:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.truncate(
@@ -614,7 +614,7 @@ export const outTruncCenter = (() => {
 
 <AnsiTerminal input={outTruncCenter} />
 
-```typescript check preview=outTruncCenter result=output showLineNumbers
+```typescript check preview=outTruncCenter result=output showLineNumbers storybook=truncateCenter:layout
 import * as Box from "effect-boxes/Box";
 
 const layout = Box.truncate(

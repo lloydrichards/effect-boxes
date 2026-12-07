@@ -1,0 +1,237 @@
+# Building with Storybook
+
+Use Storybook 11 and `@effect-boxes/storybook` to preview a terminal layout
+in the browser.
+In this guide, you’ll render a status box, step through an animation, and run
+both stories as browser tests.
+
+## Install and configure Storybook
+
+Use Node.js 24 and a TypeScript project. From the project root, install
+effect-boxes and Effect 4 if the project needs them.
+
+```sh
+npm install "effect-boxes@^0.18.1" "effect@^4"
+```
+
+Install the framework and its peer dependencies. The command below uses
+TypeScript 6. If your project uses TypeScript 7, omit `"typescript@^6"` and
+follow Storybook’s TypeScript setup to enable prop detection.
+[Storybook TypeScript setup](https://storybook.js.org/docs/configure/integration/typescript#typescript-7)
+
+```sh
+npm install -D @effect-boxes/storybook@^0.1.0 \
+  "storybook@~11.0.2" "vite@^8.3.0" \
+  "react@^19" "react-dom@^19" \
+  "@types/react@^19" "@types/react-dom@^19" "typescript@^6"
+```
+
+Create `.storybook/main.ts` in the project root. If you already use Storybook
+with React and Vite, set `framework` in your existing config and keep your
+story paths.
+
+```typescript check file=.storybook/main.ts
+import { defineMain } from "@effect-boxes/storybook/node";
+
+export default defineMain({
+  framework: "@effect-boxes/storybook",
+  stories: ["../src/**/*.stories.{ts,tsx}"],
+});
+```
+
+Create `.storybook/preview.ts`. The framework’s `definePreview` loads the
+terminal font and styles. Import this preview in your story files to use
+Storybook 11’s Component Story Format 4 (CSF 4).
+
+```typescript check file=.storybook/preview.ts
+import { definePreview } from "@effect-boxes/storybook/preview";
+
+export default definePreview({ addons: [] });
+```
+
+## Preview a box
+
+Create `src/status.stories.ts`. Pass a Box to `BoxPreview` to render its ANSI
+styles, spaces, and terminal cell widths. Give the preview a label so the
+`play` function can find it by its accessible name.
+
+```typescript check file=src/status.stories.ts
+import { BoxPreview } from "@effect-boxes/storybook";
+import * as Ansi from "effect-boxes/Ansi";
+import * as Box from "effect-boxes/Box";
+import { expect } from "storybook/test";
+import preview from "../.storybook/preview";
+
+const meta = preview.meta({
+  title: "Terminal/Status",
+  component: BoxPreview,
+});
+
+export const Ready = meta.story({
+  args: {
+    box: Box.text("API ready").pipe(
+      Box.annotate(Ansi.green),
+      Box.border("rounded")
+    ),
+    label: "API status",
+  },
+  play: async ({ canvas }) => {
+    const terminal = canvas.getByRole("region", { name: "API status" });
+    await expect(terminal).toHaveTextContent("API ready");
+  },
+});
+```
+
+Start Storybook.
+
+```sh
+npx storybook dev --port 6006
+```
+
+Open **Terminal → Status → Ready**. The preview shows `API ready` inside a
+rounded border. Storybook runs the `play` function after it renders the story.
+
+## Step through an animation
+
+Create `src/animation.stories.ts`. Set `terminalPlayback` to `"animation"`
+to show the **Playback** panel. Pass the story ID to the component so it can
+receive commands for that story. The component starts paused and advances one
+frame each time it receives `"step"`.
+
+```typescript check file=src/animation.stories.ts
+import { BoxPreview } from "@effect-boxes/storybook";
+import {
+  reportPlaybackStatus,
+  sendPlaybackCommand,
+  usePlaybackCommands,
+} from "@effect-boxes/storybook/playback";
+import * as Box from "effect-boxes/Box";
+import { createElement, type ReactElement, useEffect, useState } from "react";
+import { expect, waitFor } from "storybook/test";
+import preview from "../.storybook/preview";
+
+const nextFrame = (frame: number): number => (frame + 1) % 3;
+
+function Animation({ storyId }: { storyId: string }): ReactElement {
+  const [frame, setFrame] = useState(0);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => setFrame(nextFrame), 500);
+    return () => clearInterval(timer);
+  }, [running]);
+
+  useEffect(() => {
+    reportPlaybackStatus(storyId, running);
+  }, [storyId, running]);
+
+  usePlaybackCommands(storyId, (command) => {
+    switch (command) {
+      case "get-status":
+        reportPlaybackStatus(storyId, running);
+        break;
+      case "step":
+        if (!running) setFrame(nextFrame);
+        break;
+      case "toggle":
+        setRunning(!running);
+        break;
+      case "reset":
+        setRunning(false);
+        setFrame(0);
+        break;
+    }
+  });
+
+  return createElement(BoxPreview, {
+    box: Box.text(`Frame ${frame + 1} of 3`),
+    label: "Animation frame",
+  });
+}
+
+const meta = preview.meta({
+  title: "Terminal/Animation",
+  parameters: { terminalPlayback: "animation" },
+  render: (_, { id }) => createElement(Animation, { storyId: id }),
+});
+
+export const SteppedFrames = meta.story({
+  play: async ({ canvas, id }) => {
+    const terminal = canvas.getByRole("region", { name: "Animation frame" });
+    await expect(terminal).toHaveTextContent("Frame 1 of 3");
+    sendPlaybackCommand(id, "step");
+    await waitFor(() => expect(terminal).toHaveTextContent("Frame 2 of 3"));
+    sendPlaybackCommand(id, "reset");
+    await waitFor(() => expect(terminal).toHaveTextContent("Frame 1 of 3"));
+  },
+});
+```
+
+Open **Terminal → Animation → Stepped Frames**. The story test steps once and
+resets the frame. Open **Playback** to try **Step**, **Play**, **Pause**, and
+**Reset**. Report the running state when it changes and when the panel sends
+`"get-status"`, which happens when you open the panel.
+
+## Run stories in CI
+
+Install the Vitest addon and the Chromium browser provider.
+
+```sh
+npm install -D "@storybook/addon-vitest@~11.0.2" \
+  vitest@5.0.3 @vitest/browser-playwright@5.0.3 playwright@1.65.0
+```
+
+Add `addons: ["@storybook/addon-vitest"]` to `.storybook/main.ts`. If the
+file already has an `addons` array, append `"@storybook/addon-vitest"`.
+Create `vitest.config.ts` in the project root.
+
+```typescript check
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
+import { playwright } from "@vitest/browser-playwright";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  plugins: [storybookTest()],
+  test: {
+    browser: {
+      enabled: true,
+      headless: true,
+      provider: playwright(),
+      instances: [{ browser: "chromium" }],
+    },
+  },
+});
+```
+
+Install Chromium and run the tests.
+
+```sh
+npx playwright install chromium
+npx vitest run
+```
+
+On a Linux CI runner, use `npx playwright install --with-deps chromium` to
+install the browser and its system dependencies. Vitest renders each story
+and runs its `play` function in Chromium. Run `npx storybook build` to produce
+a static Storybook site.
+
+If your project already has Vitest tests, add a Storybook project to your
+existing config to keep your existing test environment.
+[Storybook Vitest addon guide](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon/)
+
+## Run terminal input in a story
+
+Use a browser terminal adapter when the program reads input or writes cursor
+commands. Provide Effect’s `Terminal` service from the adapter and render the
+program’s output in a terminal emulator. Keep the Node terminal layer in the
+CLI entry point.
+
+For a prompt, set `terminalPlayback` to `"prompt"` and handle `"restart"` by
+starting a fresh prompt session. In the story test, send keys to the terminal
+input and check the displayed selection or result.
+[Select prompt](/tutorials/select-prompt)
+
+For a program that redraws after a pause, give the story a way to release one
+pause per **Step**. Check the rendered rows in the `play` function before
+advancing the next frame. [Using Cmd](/guides/using-cmd)

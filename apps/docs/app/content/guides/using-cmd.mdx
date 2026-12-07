@@ -136,7 +136,7 @@ cursor movement or line clearing.
 
 <AnsiTerminal input={outProgressFinal} title="Final frame" />
 
-```typescript check showLineNumbers
+```typescript check showLineNumbers storybook=progress:program
 import { Effect, Terminal } from "effect";
 import { NodeRuntime, NodeTerminal } from "@effect/platform-node";
 import * as Box from "effect-boxes/Box";
@@ -189,7 +189,7 @@ screen restores the main screen's previous contents.
 
 <AnsiTerminal input={outScreen} title="Alternate screen during the session" />
 
-```typescript check showLineNumbers
+```typescript check showLineNumbers storybook=alternate:app
 import { Effect, Terminal } from "effect";
 import { NodeRuntime, NodeTerminal } from "@effect/platform-node";
 import * as Box from "effect-boxes/Box";

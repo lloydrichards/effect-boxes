@@ -32,6 +32,7 @@ export function sendPlaybackCommand(
 
 /**
  * Updates the Playback panel with the story's current animation state.
+ * Pass `false` for `canStep` when the story has no frames left to advance.
  *
  * @category playback
  * @example
@@ -41,8 +42,12 @@ export function sendPlaybackCommand(
  * const reportPaused = (storyId: string) => reportPlaybackStatus(storyId, false);
  * ```
  */
-export function reportPlaybackStatus(storyId: string, running: boolean): void {
-  addons.getChannel().emit(playbackStatusEvent, storyId, running);
+export function reportPlaybackStatus(
+  storyId: string,
+  running: boolean,
+  canStep = !running
+): void {
+  addons.getChannel().emit(playbackStatusEvent, storyId, running, canStep);
 }
 
 /**

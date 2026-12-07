@@ -131,7 +131,7 @@ to `Box.render`. `Effect.runSync` executes this renderer and returns an HTML str
   style={{ height: "180px" }}
 />
 
-```typescript check preview=outBasic result=output showLineNumbers
+```typescript check preview=outBasic result=output showLineNumbers storybook=semantic:output
 import * as Box from "effect-boxes/Box";
 import * as Html from "effect-boxes/Html";
 import * as Renderer from "effect-boxes/Renderer";
@@ -162,7 +162,7 @@ The renderer escapes attribute values, including the ampersand in this link's ti
 
 <AnsiTerminal input={outAttributes} title="Link and container markup" />
 
-```typescript check preview=outAttributes result=output showLineNumbers
+```typescript check preview=outAttributes result=output showLineNumbers storybook=attributes:output
 import * as Box from "effect-boxes/Box";
 import * as Html from "effect-boxes/Html";
 import * as Renderer from "effect-boxes/Renderer";
@@ -208,7 +208,7 @@ navigation links side by side.
   style={{ height: "180px" }}
 />
 
-```typescript check preview=outComposed result=output showLineNumbers
+```typescript check preview=outComposed result=output showLineNumbers storybook=composition:output
 import * as Box from "effect-boxes/Box";
 import * as Html from "effect-boxes/Html";
 import * as Renderer from "effect-boxes/Renderer";
@@ -264,7 +264,7 @@ Neither layer minifies HTML.
 
 <AnsiTerminal input={outFormatting} title="Default and pretty markup" />
 
-```typescript check preview=outFormatting result=output showLineNumbers
+```typescript check preview=outFormatting result=output showLineNumbers storybook=formatting:output
 import * as Box from "effect-boxes/Box";
 import * as Html from "effect-boxes/Html";
 import * as Renderer from "effect-boxes/Renderer";
@@ -308,7 +308,7 @@ In this preview, the script-like text appears as text.
   style={{ height: "180px" }}
 />
 
-```typescript check preview=outEscaped result=output showLineNumbers
+```typescript check preview=outEscaped result=output showLineNumbers storybook=escaped:output
 import * as Box from "effect-boxes/Box";
 import * as Html from "effect-boxes/Html";
 import * as Renderer from "effect-boxes/Renderer";
@@ -336,7 +336,7 @@ For text inserted into HTML outside this renderer, use `Html.escapeHtml`:
 
 <AnsiTerminal input={outEscapeUtility} title="Escaped string" />
 
-```typescript check preview=outEscapeUtility result=output showLineNumbers
+```typescript check preview=outEscapeUtility result=output showLineNumbers storybook=escapedString:output
 import * as Html from "effect-boxes/Html";
 
 const userInput = "<hello & world>";
@@ -356,7 +356,7 @@ the text and does not emit that element.
 
 <AnsiTerminal input={outVoid} title="Horizontal rule markup" />
 
-```typescript check preview=outVoid result=output showLineNumbers
+```typescript check preview=outVoid result=output showLineNumbers storybook=empty:output
 import * as Box from "effect-boxes/Box";
 import * as Html from "effect-boxes/Html";
 import * as Renderer from "effect-boxes/Renderer";
