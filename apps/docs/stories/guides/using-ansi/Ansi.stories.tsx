@@ -1,4 +1,5 @@
-import { BoxPreview, type Meta, type StoryObj } from "@effect-boxes/storybook";
+import { BoxPreview } from "@effect-boxes/storybook";
+import preview from "../../../.storybook/preview";
 import backgrounds from "../../../app/content/guides/using-ansi.mdx?storybook-example=background-colors&as=box";
 import combined from "../../../app/content/guides/using-ansi.mdx?storybook-example=combined-styles&as=box";
 import hex from "../../../app/content/guides/using-ansi.mdx?storybook-example=hex-colors&as=box";
@@ -7,20 +8,16 @@ import parent from "../../../app/content/guides/using-ansi.mdx?storybook-example
 import rgbColors from "../../../app/content/guides/using-ansi.mdx?storybook-example=rgb-colors&as=box";
 import standard from "../../../app/content/guides/using-ansi.mdx?storybook-example=standard-colors&as=box";
 import styledAndPlain from "../../../app/content/guides/using-ansi.mdx?storybook-example=styled-and-plain&as=text";
-import preview from "../../../app/content/guides/using-ansi.mdx?storybook-example=text-effects&as=box";
+import textEffects from "../../../app/content/guides/using-ansi.mdx?storybook-example=text-effects&as=box";
 import { contrastRatio, rgb } from "../../support/color-contrast";
 import { AnsiPreview } from "../../support/StaticPreviews";
 import "./nested-ansi.css";
 import { expect, within } from "storybook/test";
 
-const meta = {
+const meta = preview.meta({
   id: "docs-ansi-styles",
   title: "Guides/Using ANSI/ANSI preview",
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 async function expectReadableColors(
   terminal: HTMLElement,
@@ -49,7 +46,7 @@ async function expectReadableColors(
   }
 }
 
-export const StandardForegrounds: Story = {
+export const StandardForegrounds = meta.story({
   render: () => (
     <BoxPreview box={standard} label={"Standard foreground colors"} />
   ),
@@ -59,9 +56,9 @@ export const StandardForegrounds: Story = {
     );
     await expect(new Set(colors).size).toBe(6);
   },
-};
+});
 
-export const BackgroundLabels: Story = {
+export const BackgroundLabels = meta.story({
   render: () => (
     <BoxPreview box={backgrounds} label={"ANSI background labels"} />
   ),
@@ -76,9 +73,9 @@ export const BackgroundLabels: Story = {
       ["Warning", "Error", "Info"]
     );
   },
-};
+});
 
-export const IndexedColors: Story = {
+export const IndexedColors = meta.story({
   render: () => (
     <BoxPreview box={indexed} label={"Indexed foreground and background"} />
   ),
@@ -94,9 +91,9 @@ export const IndexedColors: Story = {
       ["Purple foreground: 129", "Teal background: 30"]
     );
   },
-};
+});
 
-export const RgbColors: Story = {
+export const RgbColors = meta.story({
   render: () => (
     <BoxPreview box={rgbColors} label={"RGB foreground and background"} />
   ),
@@ -112,9 +109,9 @@ export const RgbColors: Story = {
       ["Orange text", "Custom teal", "Purple background"]
     );
   },
-};
+});
 
-export const HexColors: Story = {
+export const HexColors = meta.story({
   render: () => (
     <BoxPreview box={hex} label={"Hex foreground and background"} />
   ),
@@ -130,10 +127,10 @@ export const HexColors: Story = {
       ["Hex foreground", "Hex background"]
     );
   },
-};
+});
 
-export const TextEffects: StoryObj<typeof meta> = {
-  render: () => <BoxPreview box={preview} label={"ANSI text effects"} />,
+export const TextEffects = meta.story({
+  render: () => <BoxPreview box={textEffects} label={"ANSI text effects"} />,
   play: async ({ canvas }) => {
     const terminal = canvas.getByRole("region", { name: "ANSI text effects" });
     const bold = getComputedStyle(canvas.getByText("Bold text"));
@@ -153,11 +150,11 @@ export const TextEffects: StoryObj<typeof meta> = {
       getComputedStyle(canvas.getByText("Strike")).textDecorationLine
     ).toBe("line-through");
   },
-};
+});
 
 const modes = ["Light", "Dark"] as const;
 
-export const CombinedStyles: StoryObj<typeof meta> = {
+export const CombinedStyles = meta.story({
   render: () => <BoxPreview box={combined} label="Combined ANSI styles" />,
   play: async ({ canvas }) => {
     const pending = getComputedStyle(canvas.getByText("PENDING"));
@@ -171,7 +168,7 @@ export const CombinedStyles: StoryObj<typeof meta> = {
       ["CRITICAL", "SUCCESS", "PENDING", "Last foreground wins: green"]
     );
   },
-};
+});
 
 function schemes() {
   return (
@@ -186,7 +183,7 @@ function schemes() {
   );
 }
 
-export const RestoreParentStyle: StoryObj<typeof meta> = {
+export const RestoreParentStyle = meta.story({
   render: schemes,
   play: async ({ canvas, step }) => {
     for (const mode of modes) {
@@ -228,10 +225,10 @@ export const RestoreParentStyle: StoryObj<typeof meta> = {
       });
     }
   },
-};
+});
 
-export const StyledAndPlain: StoryObj<typeof meta> = {
+export const StyledAndPlain = meta.story({
   render: () => (
     <AnsiPreview input={styledAndPlain} label="Styled and plain output" />
   ),
-};
+});

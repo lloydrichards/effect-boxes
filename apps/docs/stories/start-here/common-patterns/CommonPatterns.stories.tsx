@@ -1,6 +1,7 @@
-import { BoxPreview, type Meta, type StoryObj } from "@effect-boxes/storybook";
+import { BoxPreview } from "@effect-boxes/storybook";
 import * as Box from "effect-boxes/Box";
 import { expect, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import dashboard from "../../../app/content/guides/common-patterns.mdx?storybook-example=activity-dashboard&as=box";
 import components from "../../../app/content/guides/common-patterns.mdx?storybook-example=component-styles&as=text";
 import conditional from "../../../app/content/guides/common-patterns.mdx?storybook-example=conditional-styles&as=text";
@@ -12,30 +13,26 @@ import table from "../../../app/content/guides/common-patterns.mdx?storybook-exa
 import transformed from "../../../app/content/guides/common-patterns.mdx?storybook-example=transformations&as=box";
 import { AnsiPreview, PlainPreview } from "../../support/StaticPreviews";
 
-const meta = {
+const meta = preview.meta({
   id: "start-here-common-patterns-terminal-layouts",
   title: "Start here/Common patterns/Terminal patterns",
-} satisfies Meta;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const ComposeTransformations: Story = {
+export const ComposeTransformations = meta.story({
   render: () => (
     <BoxPreview box={transformed} label="Composed transformations" />
   ),
-};
+});
 
-export const CompareBoxes: Story = {
+export const CompareBoxes = meta.story({
   render: () => <PlainPreview input={equality} label="Box equality" />,
-};
+});
 
-export const StatusIndicators: Story = {
+export const StatusIndicators = meta.story({
   render: () => <BoxPreview box={statuses} label="Status indicators" />,
-};
+});
 
-export const DataTable: Story = {
+export const DataTable = meta.story({
   render: () => <BoxPreview box={table} label="People and statuses" />,
   play: async ({ canvas }) => {
     await canvas.getByRole("region", { name: "People and statuses" })
@@ -53,30 +50,30 @@ export const DataTable: Story = {
       await expect(left).toBeCloseTo(first ?? 0, 0);
     }
   },
-};
+});
 
-export const KeyValuePanel: Story = {
+export const KeyValuePanel = meta.story({
   render: () => <BoxPreview box={keyValue} label="Host status" />,
-};
+});
 
-export const ReuseComponentStyles: Story = {
+export const ReuseComponentStyles = meta.story({
   render: () => <AnsiPreview input={components} label="Deployment badge" />,
-};
+});
 
-export const ActivityDashboard: Story = {
+export const ActivityDashboard = meta.story({
   render: () => <BoxPreview box={dashboard} label="Activity dashboard" />,
-};
+});
 
-export const StyleFromStatus: Story = {
+export const StyleFromStatus = meta.story({
   render: () => <AnsiPreview input={conditional} label="Status by service" />,
-};
+});
 
 interface ProgressArgs {
   readonly value: number;
   readonly width: number;
 }
 
-export const DownloadProgress: StoryObj<ProgressArgs> = {
+export const DownloadProgress = meta.type<{ args: ProgressArgs }>().story({
   args: { value: 70, width: 50 },
   argTypes: {
     value: { control: { type: "range", min: 0, max: 100, step: 1 } },
@@ -88,13 +85,12 @@ export const DownloadProgress: StoryObj<ProgressArgs> = {
       label="Progress bar"
     />
   ),
-};
+});
 
-export const CompactProgress: StoryObj<ProgressArgs> = {
-  ...DownloadProgress,
+export const CompactProgress = DownloadProgress.extend({
   args: { value: 25, width: 12 },
   play: async ({ canvas }) => {
     const bar = canvas.getByRole("region", { name: "Progress bar" });
     await expect(bar).toHaveTextContent("███░░░░░░░░░ 25%");
   },
-};
+});

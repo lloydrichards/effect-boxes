@@ -1,13 +1,13 @@
-import type { Meta, StoryObj } from "@effect-boxes/storybook";
 import {
   playbackParameter,
   sendPlaybackCommand,
 } from "@effect-boxes/storybook/playback";
 import { expect, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import program from "../../../app/content/tutorials/select-prompt.mdx?storybook-example=program&as=program";
 import { TerminalExample } from "../../TerminalExample";
 
-const meta = {
+const meta = preview.meta({
   id: "docs-select-prompt",
   title: "Tutorials/Select prompt/Terminal prompt",
   parameters: { [playbackParameter]: "prompt" },
@@ -21,11 +21,9 @@ const meta = {
       program={program}
     />
   ),
-} satisfies Meta;
+});
 
-export default meta;
-
-export const SelectAFramework: StoryObj<typeof meta> = {
+export const SelectAFramework = meta.story({
   play: async ({ canvas, id, step, userEvent }) => {
     const region = canvas.getByRole("region", { name: "Select a framework" });
     const terminal = within(region);
@@ -80,4 +78,4 @@ export const SelectAFramework: StoryObj<typeof meta> = {
       await expect(input).not.toHaveFocus();
     });
   },
-};
+});

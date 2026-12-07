@@ -1,6 +1,7 @@
-import { BoxPreview, type Meta, type StoryObj } from "@effect-boxes/storybook";
+import { BoxPreview } from "@effect-boxes/storybook";
 import { useState } from "react";
 import { expect, fireEvent, waitFor } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import makeGrid from "../../../app/content/guides/using-layout.mdx?storybook-example=autoGrid&as=number-to-box";
 import centeredContent from "../../../app/content/guides/using-layout.mdx?storybook-example=centeredContent&as=box";
 import clippedContent from "../../../app/content/guides/using-layout.mdx?storybook-example=clippedContent&as=box";
@@ -13,51 +14,49 @@ import proportionalSplit from "../../../app/content/guides/using-layout.mdx?stor
 import verticalSpace from "../../../app/content/guides/using-layout.mdx?storybook-example=verticalSpace&as=box";
 import widthAwareContent from "../../../app/content/guides/using-layout.mdx?storybook-example=widthAwareContent&as=box";
 
-const meta = {
+const meta = preview.meta({
   id: "guides-using-layout-dashboard",
   title: "Guides/Using Layout/Layout preview",
-} satisfies Meta;
+});
 
-export default meta;
-
-export const NavbarSpacer: StoryObj<typeof meta> = {
+export const NavbarSpacer = meta.story({
   render: () => <BoxPreview box={navbar} label="Navbar spacer" />,
-};
+});
 
-export const ProportionalSplit: StoryObj<typeof meta> = {
+export const ProportionalSplit = meta.story({
   render: () => (
     <BoxPreview box={proportionalSplit} label="Proportional split" />
   ),
-};
+});
 
-export const WidthAwareContent: StoryObj<typeof meta> = {
+export const WidthAwareContent = meta.story({
   render: () => (
     <BoxPreview
       box={widthAwareContent}
       label="Content sized to allocated width"
     />
   ),
-};
+});
 
-export const VerticalSpace: StoryObj<typeof meta> = {
+export const VerticalSpace = meta.story({
   render: () => (
     <BoxPreview box={verticalSpace} label="Vertical space allocation" />
   ),
-};
+});
 
-export const PaddedContent: StoryObj<typeof meta> = {
+export const PaddedContent = meta.story({
   render: () => <BoxPreview box={paddedContent} label="Padded content" />,
-};
+});
 
-export const NestedStatusPanel: StoryObj<typeof meta> = {
+export const NestedStatusPanel = meta.story({
   render: () => (
     <BoxPreview box={nestedStatusPanel} label="Nested status panel" />
   ),
-};
+});
 
-export const FixedCards: StoryObj<typeof meta> = {
+export const FixedCards = meta.story({
   render: () => <BoxPreview box={fixedGrid} label="Fixed card grid" />,
-};
+});
 
 function AutoGridPreview() {
   const [width, setWidth] = useState(50);
@@ -80,7 +79,7 @@ function AutoGridPreview() {
   );
 }
 
-export const AutoFitCards: StoryObj<typeof meta> = {
+export const AutoFitCards = meta.story({
   render: () => <AutoGridPreview />,
   play: async ({ canvas, step }) => {
     const grid = canvas.getByRole("region", { name: "Auto-fit card grid" });
@@ -113,23 +112,23 @@ export const AutoFitCards: StoryObj<typeof meta> = {
 
     await fireEvent.change(availableWidth, { target: { value: "50" } });
   },
-};
+});
 
-export const CenteredContent: StoryObj<typeof meta> = {
+export const CenteredContent = meta.story({
   render: () => <BoxPreview box={centeredContent} label="Centered content" />,
-};
+});
 
-export const ClippedContent: StoryObj<typeof meta> = {
+export const ClippedContent = meta.story({
   render: () => (
     <BoxPreview box={clippedContent} label="Content clipped on both axes" />
   ),
-};
+});
 
-export const FullWidth: StoryObj<typeof meta> = {
+export const FullWidth = meta.story({
   render: () => <BoxPreview box={dashboard} label="Dashboard" />,
-};
+});
 
-export const NarrowCanvas: StoryObj<typeof meta> = {
+export const NarrowCanvas = meta.story({
   render: () => (
     <div style={{ maxInlineSize: "20rem" }}>
       <BoxPreview box={dashboard} label="Dashboard" />
@@ -153,4 +152,4 @@ export const NarrowCanvas: StoryObj<typeof meta> = {
       }
     );
   },
-};
+});

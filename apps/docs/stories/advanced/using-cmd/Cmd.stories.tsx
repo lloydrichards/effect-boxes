@@ -1,22 +1,20 @@
-import type { Meta, StoryObj } from "@effect-boxes/storybook";
 import {
   playbackParameter,
   sendPlaybackCommand,
 } from "@effect-boxes/storybook/playback";
+import preview from "../../../.storybook/preview";
 import screenProgram from "../../../app/content/guides/using-cmd.mdx?storybook-example=alternate&as=program";
 import program from "../../../app/content/guides/using-cmd.mdx?storybook-example=progress&as=program";
 import { expectTerminalRows } from "../../support/terminal-rows";
 import { TerminalExample } from "../../TerminalExample";
 
-const meta = {
+const meta = preview.meta({
   id: "docs-cmd-progress",
   title: "Advanced/Using Cmd/Terminal",
   parameters: { [playbackParameter]: "animation" },
-} satisfies Meta;
+});
 
-export default meta;
-
-export const RedrawProgress: StoryObj<typeof meta> = {
+export const RedrawProgress = meta.story({
   render: (_, { id }) => (
     <TerminalExample
       key={id}
@@ -46,12 +44,12 @@ export const RedrawProgress: StoryObj<typeof meta> = {
       await expectTerminalRows(terminal, initial);
     });
   },
-};
+});
 
 const label = "Alternate screen terminal";
 const mainScreen = "Main screen contents";
 
-export const RestoreTheMainScreen: StoryObj<typeof meta> = {
+export const RestoreTheMainScreen = meta.story({
   render: (_, { id }) => (
     <TerminalExample
       key={id}
@@ -81,4 +79,4 @@ export const RestoreTheMainScreen: StoryObj<typeof meta> = {
       await expectTerminalRows(terminal, ["Status: running"]);
     });
   },
-};
+});

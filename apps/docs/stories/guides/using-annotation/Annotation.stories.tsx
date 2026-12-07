@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@effect-boxes/storybook";
 import { expect, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import metadata from "../../../app/content/guides/using-annotation.mdx?storybook-example=application-metadata&as=text";
 import original from "../../../app/content/guides/using-annotation.mdx?storybook-example=attach-style&as=text";
 import nested from "../../../app/content/guides/using-annotation.mdx?storybook-example=nest-styles&as=text";
@@ -8,14 +8,12 @@ import replaced from "../../../app/content/guides/using-annotation.mdx?storybook
 import transformed from "../../../app/content/guides/using-annotation.mdx?storybook-example=transform-metadata&as=text";
 import { AnsiPreview, PlainPreview } from "../../support/StaticPreviews";
 
-const meta = {
+const meta = preview.meta({
   id: "guides-using-annotation",
   title: "Guides/Using Annotation/Annotations",
-} satisfies Meta;
+});
 
-export default meta;
-
-export const CompareStyles: StoryObj<typeof meta> = {
+export const CompareStyles = meta.story({
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
       {(
@@ -52,9 +50,9 @@ export const CompareStyles: StoryObj<typeof meta> = {
       Number(plain.fontWeight)
     );
   },
-};
+});
 
-export const ApplicationMetadata: StoryObj<typeof meta> = {
+export const ApplicationMetadata = meta.story({
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
       {(
@@ -70,4 +68,4 @@ export const ApplicationMetadata: StoryObj<typeof meta> = {
       ))}
     </div>
   ),
-};
+});

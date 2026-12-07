@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@effect-boxes/storybook";
 import { expect, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import ansiWhitespace from "../../../app/content/guides/rendering.mdx?storybook-example=ansi-whitespace&as=text";
 import plainWhitespace from "../../../app/content/guides/rendering.mdx?storybook-example=plain-whitespace&as=text";
 import outputs from "../../../app/content/guides/rendering.mdx?storybook-example=renderer-comparison&as=renderer-outputs";
@@ -9,13 +9,12 @@ import {
   PlainPreview,
 } from "../../support/StaticPreviews";
 
-const meta = {
+const meta = preview.meta({
   id: "guides-rendering",
   title: "Guides/Rendering/Renderer comparison",
-} satisfies Meta;
-export default meta;
+});
 
-export const CompareRenderers: StoryObj<typeof meta> = {
+export const CompareRenderers = meta.story({
   render: () => (
     <div style={{ display: "grid", gap: "1rem" }}>
       <figure style={{ margin: 0 }}>
@@ -52,9 +51,9 @@ export const CompareRenderers: StoryObj<typeof meta> = {
       ).toHaveTextContent("Hello world!");
     });
   },
-};
+});
 
-export const TrailingWhitespace: StoryObj<typeof meta> = {
+export const TrailingWhitespace = meta.story({
   render: () => (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
       {(
@@ -70,4 +69,4 @@ export const TrailingWhitespace: StoryObj<typeof meta> = {
       ))}
     </div>
   ),
-};
+});

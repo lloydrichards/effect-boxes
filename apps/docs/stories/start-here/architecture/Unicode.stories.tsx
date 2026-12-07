@@ -1,15 +1,14 @@
-import { BoxPreview, type Meta, type StoryObj } from "@effect-boxes/storybook";
+import { BoxPreview } from "@effect-boxes/storybook";
 import { expect, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import unicodeCells from "../../../app/content/architecture.mdx?storybook-example=unicodeCells&as=box";
 
-const meta = {
+const meta = preview.meta({
   id: "start-here-architecture-unicode",
   title: "Start here/Architecture/Cell widths",
-} satisfies Meta;
+});
 
-export default meta;
-
-export const TerminalCellWidths: StoryObj<typeof meta> = {
+export const TerminalCellWidths = meta.story({
   render: () => <BoxPreview box={unicodeCells} label="Terminal cell widths" />,
   play: async ({ canvas, step }) => {
     const preview = canvas.getByRole("region", {
@@ -46,4 +45,4 @@ export const TerminalCellWidths: StoryObj<typeof meta> = {
       }
     );
   },
-};
+});

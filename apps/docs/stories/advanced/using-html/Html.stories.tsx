@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@effect-boxes/storybook";
 import { expect, waitFor, within } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import attributes from "../../../app/content/guides/using-html.mdx?storybook-example=attributes&as=text";
 import composition from "../../../app/content/guides/using-html.mdx?storybook-example=composition&as=text";
 import empty from "../../../app/content/guides/using-html.mdx?storybook-example=empty&as=text";
@@ -9,14 +9,10 @@ import formatting from "../../../app/content/guides/using-html.mdx?storybook-exa
 import semantic from "../../../app/content/guides/using-html.mdx?storybook-example=semantic&as=text";
 import { HtmlPreview, PlainPreview } from "../../support/StaticPreviews";
 
-const meta = {
+const meta = preview.meta({
   id: "advanced-using-html",
   title: "Advanced/Using HTML/HTML preview",
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 function renderedBody(frame: HTMLElement): HTMLElement {
   if (!(frame instanceof HTMLIFrameElement) || !frame.contentDocument?.body) {
@@ -25,7 +21,7 @@ function renderedBody(frame: HTMLElement): HTMLElement {
   return frame.contentDocument.body;
 }
 
-export const SemanticContentAndAttributes: Story = {
+export const SemanticContentAndAttributes = meta.story({
   render: () => (
     <>
       <HtmlPreview input={semantic} label="Heading and paragraph" />
@@ -49,11 +45,11 @@ export const SemanticContentAndAttributes: Story = {
       await expect(link).toHaveAttribute("title", "Examples & guides");
     });
   },
-};
+});
 
 const docsOrigin = "https://effect-boxes.lloydrichards.dev/";
 
-export const StyledComposition: Story = {
+export const StyledComposition = meta.story({
   render: () => (
     <HtmlPreview
       input={`<base href="${docsOrigin}">${composition}`}
@@ -87,9 +83,9 @@ export const StyledComposition: Story = {
       ).toBeVisible();
     });
   },
-};
+});
 
-export const EscapedTextAndAttributes: Story = {
+export const EscapedTextAndAttributes = meta.story({
   render: () => (
     <>
       <HtmlPreview input={escaped} label="Escaped text in the browser" />
@@ -110,19 +106,19 @@ export const EscapedTextAndAttributes: Story = {
       await expect(body.querySelector("script")).toBeNull();
     });
   },
-};
+});
 
-export const OutputFormatting: Story = {
+export const OutputFormatting = meta.story({
   render: () => (
     <PlainPreview input={formatting} label="Default and pretty markup" />
   ),
-};
+});
 
-export const EmptyElements: Story = {
+export const EmptyElements = meta.story({
   render: () => (
     <>
       <HtmlPreview input={empty} label="Rendered horizontal rule" />
       <PlainPreview input={empty} label="Horizontal rule markup" />
     </>
   ),
-};
+});

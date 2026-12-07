@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@effect-boxes/storybook";
 import {
   playbackParameter,
   sendPlaybackCommand,
 } from "@effect-boxes/storybook/playback";
+import preview from "../../../.storybook/preview";
 import after from "../../../app/content/guides/using-reactive.mdx?storybook-example=after&as=text";
 import before from "../../../app/content/guides/using-reactive.mdx?storybook-example=before&as=text";
 import bounds from "../../../app/content/guides/using-reactive.mdx?storybook-example=bounds&as=text";
@@ -12,37 +12,33 @@ import { AnsiPreview } from "../../support/StaticPreviews";
 import { expectTerminalRows } from "../../support/terminal-rows";
 import { TerminalExample } from "../../TerminalExample";
 
-const meta = {
+const meta = preview.meta({
   id: "advanced-using-reactive",
   title: "Advanced/Using Reactive/Tracked regions",
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const menuLabel = "Targeted update terminal";
 const mainScreen = "Main screen contents";
 
-export const TrackAStyledRegion: Story = {
+export const TrackAStyledRegion = meta.story({
   render: () => (
     <>
       <AnsiPreview input={styled} label="Tracked status" />
       <AnsiPreview input={bounds} label="Status bounds after layout" />
     </>
   ),
-};
+});
 
-export const CompareMenuFrames: Story = {
+export const CompareMenuFrames = meta.story({
   render: () => (
     <>
       <AnsiPreview input={before} label="Menu before selection" />
       <AnsiPreview input={after} label="Menu after selecting Edit" />
     </>
   ),
-};
+});
 
-export const UpdateOnlyTheEditRow: Story = {
+export const UpdateOnlyTheEditRow = meta.story({
   parameters: { [playbackParameter]: "animation" },
   render: (_, { id }) => (
     <TerminalExample
@@ -73,4 +69,4 @@ export const UpdateOnlyTheEditRow: Story = {
       await expectTerminalRows(terminal, initial);
     });
   },
-};
+});

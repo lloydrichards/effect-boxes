@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@effect-boxes/storybook";
 import { expect } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import centered from "../../../app/content/guides/stacking-boxes.mdx?storybook-example=centered&as=text";
 import clipped from "../../../app/content/guides/stacking-boxes.mdx?storybook-example=clipped&as=text";
 import encodings from "../../../app/content/guides/stacking-boxes.mdx?storybook-example=encodings&as=text";
@@ -9,29 +9,25 @@ import positions from "../../../app/content/guides/stacking-boxes.mdx?storybook-
 import threeBoxes from "../../../app/content/guides/stacking-boxes.mdx?storybook-example=threeBoxes&as=text";
 import { AnsiPreview } from "../../support/StaticPreviews";
 
-const meta = {
+const meta = preview.meta({
   id: "advanced-render-overlapping-boxes",
   title: "Advanced/Render overlapping boxes/Stack preview",
   component: AnsiPreview,
-} satisfies Meta<typeof AnsiPreview>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const ThreeBorderedBoxes: Story = {
+export const ThreeBorderedBoxes = meta.story({
   args: { input: threeBoxes, label: "Boxes side by side and overlapping" },
-};
+});
 
-export const ChangeLayerOrder: Story = {
+export const ChangeLayerOrder = meta.story({
   args: { input: layerOrder, label: "A and B in front" },
-};
+});
 
-export const CenteredPopup: Story = {
+export const CenteredPopup = meta.story({
   args: { input: centered, label: "Centered popup over the viewport" },
-};
+});
 
-export const OpaquePopup: Story = {
+export const OpaquePopup = meta.story({
   args: { input: opaque, label: "Opaque popup over the viewport" },
   play: async ({ canvas }) => {
     const preview = canvas.getByRole("region", {
@@ -52,9 +48,9 @@ export const OpaquePopup: Story = {
       "rgb(21, 94, 85)"
     );
   },
-};
+});
 
-export const ClippedAtTheViewportEdge: Story = {
+export const ClippedAtTheViewportEdge = meta.story({
   args: { input: clipped, label: "Popup clipped at the right edge" },
   play: async ({ canvas }) => {
     const preview = canvas.getByRole("region", {
@@ -66,12 +62,12 @@ export const ClippedAtTheViewportEdge: Story = {
     ]);
     await expect(rows?.[2]).toBe("··············│Right edg");
   },
-};
+});
 
-export const QueryAResolvedRegion: Story = {
+export const QueryAResolvedRegion = meta.story({
   args: { input: positions, label: "Visible fragments and hit tests" },
-};
+});
 
-export const EncodeOneSnapshot: Story = {
+export const EncodeOneSnapshot = meta.story({
   args: { input: encodings, label: "Plain and ANSI encodings of one frame" },
-};
+});

@@ -250,6 +250,7 @@ not currently a dependency.
 Put Storybook examples under `apps/docs/stories/` in the section and guide
 they belong to. Use one story file per guide with a `Section/Guide/Component`
 title so its examples appear under one component in the sidebar.
+Import the shared `apps/docs/.storybook/preview.ts` and use its CSF 4 factories.
 Import checked code fences with `storybook=<key>:<binding>` metadata. The key identifies the fence within the page. The binding names the
 value provided to the story. Match the import's `as` suffix to that value's
 type. Use browser input events and single-step animation controls in `play`
