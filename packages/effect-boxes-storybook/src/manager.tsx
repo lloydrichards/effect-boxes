@@ -8,8 +8,10 @@ import {
   useStorybookState,
 } from "storybook/manager-api";
 import {
+  advanceTimeEvent,
   type PlaybackCommand,
   type PlaybackKind,
+  type PlaybackTime,
   playbackCommandEvent,
   playbackParameter,
   playbackStatusEvent,
@@ -22,16 +24,25 @@ function AnimationControls({ storyId }: { storyId: string }) {
   const [status, setStatus] = React.useState<{
     running: boolean;
     canStep: boolean;
+    time?: PlaybackTime;
   }>();
+  const [duration, setDuration] = React.useState("500");
+  const milliseconds = Number(duration);
+  const validDuration =
+    duration !== "" &&
+    Number.isSafeInteger(milliseconds) &&
+    milliseconds > 0 &&
+    milliseconds <= Number.MAX_SAFE_INTEGER - (status?.time?.elapsed ?? 0);
   const emit = useChannel(
     {
       [playbackStatusEvent]: (
         target: string,
         running: boolean,
-        canStep = !running
+        canStep = !running,
+        time?: PlaybackTime
       ) => {
         if (target === storyId)
-          setStatus({ running, canStep: !running && canStep });
+          setStatus({ running, canStep: !running && canStep, time });
       },
     },
     [storyId]
@@ -44,29 +55,69 @@ function AnimationControls({ storyId }: { storyId: string }) {
     emit(playbackCommandEvent, storyId, command);
 
   return (
-    <>
-      <Button
-        ariaLabel={false}
-        disabled={status === undefined}
-        onClick={() => send("toggle")}
-      >
-        {status?.running ? "Pause" : "Play"}
-      </Button>
-      <Button
-        ariaLabel={false}
-        disabled={!status?.canStep}
-        onClick={() => send("step")}
-      >
-        Step
-      </Button>
-      <Button
-        ariaLabel={false}
-        disabled={status === undefined}
-        onClick={() => send("reset")}
-      >
-        Reset
-      </Button>
-    </>
+    <div style={{ display: "grid", gap: 8 }}>
+      <div style={{ display: "flex", gap: 4 }}>
+        <Button
+          ariaLabel={false}
+          disabled={status === undefined || status.time?.advancing}
+          onClick={() => send("toggle")}
+        >
+          {status?.running ? "Pause" : "Play"}
+        </Button>
+        <Button
+          ariaLabel={false}
+          disabled={!status?.canStep}
+          onClick={() => send("step")}
+        >
+          Step
+        </Button>
+        <Button
+          ariaLabel={false}
+          disabled={status === undefined}
+          onClick={() => send("reset")}
+        >
+          Reset
+        </Button>
+      </div>
+      {status?.time && (
+        <>
+          <span>
+            {status.running
+              ? "Clock running"
+              : `Virtual time ${status.time.elapsed} ms`}
+          </span>
+          <form
+            style={{ display: "flex", alignItems: "center", gap: 4 }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (validDuration && status.time?.canAdvance)
+                emit(advanceTimeEvent, storyId, milliseconds);
+            }}
+          >
+            <label>
+              Advance by{" "}
+              <input
+                type="number"
+                min="1"
+                step="1"
+                required
+                style={{ width: "7ch" }}
+                value={duration}
+                onChange={(event) => setDuration(event.currentTarget.value)}
+              />{" "}
+              ms
+            </label>
+            <Button
+              ariaLabel={false}
+              type="submit"
+              disabled={!status.time.canAdvance || !validDuration}
+            >
+              Advance
+            </Button>
+          </form>
+        </>
+      )}
+    </div>
   );
 }
 

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { addons } from "storybook/preview-api";
 import {
   type PlaybackCommand,
+  type PlaybackTime,
   playbackCommandEvent,
   playbackStatusEvent,
 } from "./internal/playback-events.js";
@@ -9,6 +10,7 @@ import {
 export {
   type PlaybackCommand,
   type PlaybackKind,
+  type PlaybackTime,
   playbackParameter,
 } from "./internal/playback-events.js";
 
@@ -45,9 +47,12 @@ export function sendPlaybackCommand(
 export function reportPlaybackStatus(
   storyId: string,
   running: boolean,
-  canStep = !running
+  canStep = !running,
+  time?: PlaybackTime
 ): void {
-  addons.getChannel().emit(playbackStatusEvent, storyId, running, canStep);
+  addons
+    .getChannel()
+    .emit(playbackStatusEvent, storyId, running, canStep, time);
 }
 
 /**

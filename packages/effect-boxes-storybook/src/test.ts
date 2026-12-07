@@ -19,6 +19,8 @@ export interface TerminalDriver {
   /** Resize the live grid in cells, or follow the preview canvas again. */
   resize(size: TerminalSizing): Promise<void>;
   restart(): Promise<void>;
+  /** Advance the paused animation clock by a whole number of milliseconds. */
+  advanceBy(milliseconds: number): Promise<void>;
   step(): Promise<void>;
   expectText(text: string | RegExp): Promise<void>;
   expectRows(
@@ -119,6 +121,11 @@ export async function terminalFor(
         if (current(false) === previous)
           throw new Error("Waiting for a fresh terminal");
       });
+    },
+    async advanceBy(milliseconds) {
+      const { playback } = current();
+      if (!playback) throw new Error("Advance requires animation playback");
+      await playback.advanceBy(milliseconds);
     },
     async step() {
       const { playback } = current();

@@ -86,8 +86,10 @@ export const Greeting = meta.story({
 
 Set `parameters.terminal.playback` to `"animation"` for programs that call `Effect.sleep`. Call
 `await terminal.step()` to release the next pending sleep and then assert
-the new frame. `await terminal.restart()` starts a fresh session. Playback
-controls affect sleeps. Clock reads use the live clock.
+the new frame. `await terminal.restart()` starts a fresh session. Use `await terminal.advanceBy(500)` to move a paused animation forward by 500 ms.
+Effect clock reads, sleeps, and schedules share a timeline starting at zero.
+Play runs that clock at normal speed, Pause freezes it, and Reset returns to zero.
+The Terminal toolbar shows the paused time and accepts the same increment in milliseconds.
 
 Open **Terminal** in the canvas toolbar to see the size in cells, switch between **Fit canvas** and a fixed grid, or use playback. The grid follows Storybook’s viewport selector. Call `await terminal.resize({ columns: 32, rows: 8 })` in a play test and `await terminal.resize("canvas")` to follow the canvas again. The running Effect receives updates through `Terminal.size`.
 

@@ -182,28 +182,48 @@ story. Open **Terminal** in the top toolbar to restart a prompt.
 Define the greeting with `Effect.fnUntraced` and pass it directly as `render: greeting`.
 Storybook supplies the current args, and the terminal runner executes the returned Effect.
 Set `parameters.terminal.playback` to `"animation"`. Edit the prompt in
-**Controls** to start a fresh session. Enter a name, then press **Step** to
-display each message in order.
+**Controls** to start a fresh session. Enter a name, open **Terminal**, and click
+**Advance** twice with the default 500 ms increment. The first greeting appears at
+1,000 ms. Advance another 1,000 ms for the farewell. Each message shows elapsed
+time since the name was submitted.
 
 ```typescript check storybook=greeting
-import { Effect, Terminal } from "effect";
+import { Clock, Effect, Terminal } from "effect";
 
 const greeting = Effect.fnUntraced(function* ({ prompt }: { prompt: string }) {
   const terminal = yield* Terminal.Terminal;
   yield* terminal.display(`${prompt} `);
   const name = yield* terminal.readLine;
+  const start = yield* Clock.currentTimeMillis;
+  const display = Effect.fnUntraced(function* (message: string) {
+    const elapsed = (yield* Clock.currentTimeMillis) - start;
+    yield* terminal.display(`[${elapsed} ms] ${message}`);
+  });
   yield* Effect.all(
     [
       Effect.sleep("2 seconds").pipe(
-        Effect.andThen(terminal.display("Goodbye!"))
+        Effect.andThen(display("Goodbye!"))
       ),
       Effect.sleep("1 second").pipe(
-        Effect.andThen(terminal.display(`Hello, ${name}!\r\n`))
+        Effect.andThen(display(`Hello, ${name}!\r\n`))
       ),
     ],
     { concurrency: "unbounded" }
   );
 });
+```
+
+In a play test, `advanceBy` moves the paused clock by a relative number of
+milliseconds. It runs due sleeps in deadline order, including new sleeps scheduled
+by the work they wake. Clock reads and schedules use the same timeline, starting
+at zero on reset. **Play** runs it at normal speed and **Pause** freezes it.
+
+```typescript
+await terminal.press("Ada{Enter}");
+await terminal.advanceBy(999);
+await terminal.expectRows(["Name: Ada"]);
+await terminal.advanceBy(1);
+await terminal.expectText("[1000 ms] Hello, Ada!");
 ```
 
 ### Resize a running terminal
