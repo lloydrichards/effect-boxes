@@ -20,6 +20,7 @@ import {
   advanceTimeEvent,
   type TerminalSizing,
 } from "./internal/playback-events.js";
+import { playRuns } from "./internal/playback-lifecycle.js";
 import { connectInput } from "./internal/terminal-input.js";
 import { sessions } from "./internal/terminal-session.js";
 import { connectSize } from "./internal/terminal-size.js";
@@ -50,6 +51,7 @@ export interface TerminalOptions {
 /** @internal */
 export function ProgramTerminal({
   storyId,
+  canvasElement,
   kind,
   label,
   instructions,
@@ -59,6 +61,7 @@ export function ProgramTerminal({
   rows = 7,
 }: TerminalOptions & {
   storyId: string;
+  canvasElement: Element;
   kind: PlaybackKind;
   program: TerminalProgram;
 }): ReactElement {
@@ -66,7 +69,7 @@ export function ProgramTerminal({
   const sizing = useRef<TerminalSizing>("canvas");
   const receive = useRef<(command: PlaybackCommand) => void>(() => {});
   const instructionsId = useId();
-  const [session, setSession] = useState({ playing: false });
+  const [session, setSession] = useState<{ playing?: boolean }>({});
   const [sessionLock] = useState(() => Semaphore.makeUnsafe(1));
   const [error, setError] = useState<string>();
   usePlaybackCommands(storyId, (command) => receive.current(command));
@@ -168,10 +171,11 @@ export function ProgramTerminal({
     );
     let finished = false;
     let active = true;
+    const playRun = playRuns.get(canvasElement);
     const playback =
       kind === "animation"
         ? playbackClock(
-            session.playing,
+            session.playing ?? !playRun,
             (running, canStep, time) => {
               if (active) reportPlaybackStatus(storyId, running, canStep, time);
             },
@@ -183,6 +187,8 @@ export function ProgramTerminal({
                 : undefined
           )
         : undefined;
+    if (playRun && playback && session.playing === undefined)
+      playRun.resume.add(playback.play);
     const channel = addons.getChannel();
     const advance = (target: string, milliseconds: number) => {
       if (target === storyId && playback) {
@@ -198,9 +204,13 @@ export function ProgramTerminal({
       }
     };
     if (playback) channel.on(advanceTimeEvent, advance);
-    const restart = () => setSession({ playing: false });
+    const restart = () => setSession({});
     receive.current = (command) => {
-      if (command === "reset" || command === "restart") restart();
+      if (command === "toggle" && playback)
+        playRun?.resume.delete(playback.play);
+      if (command === "reset" && playback)
+        setSession({ playing: playback.isRunning() });
+      else if (command === "restart" || command === "reset") restart();
       else if (playback && command === "toggle" && finished)
         setSession({ playing: true });
       else playback?.command(command);
@@ -229,6 +239,7 @@ export function ProgramTerminal({
 
     return () => {
       active = false;
+      if (playRun && playback) playRun.resume.delete(playback.play);
       if (playback) channel.off(advanceTimeEvent, advance);
       onDrain?.();
       sizeControl.dispose();
@@ -252,6 +263,7 @@ export function ProgramTerminal({
       );
     };
   }, [
+    canvasElement,
     columns,
     rows,
     initialOutput,

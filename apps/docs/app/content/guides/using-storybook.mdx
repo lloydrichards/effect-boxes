@@ -86,8 +86,9 @@ rounded border. Storybook runs the `play` function after it renders the story.
 ## Step through an animation
 
 Create `src/animation.stories.ts`. Supply an Effect program and set
-`playback` to `"animation"` to start paused. Each **Step** releases the
-next scheduled sleep. Use `terminalFor` in the play test to read the screen.
+`playback` to `"animation"` to run at normal speed. Storybook holds the clock during a
+`play` test so each **Step** releases the next scheduled sleep. After the test, a running
+program resumes automatically. A completed program keeps its final frame.
 
 ```typescript check file=src/animation.stories.ts
 import { terminalFor } from "@effect-boxes/storybook/test";
@@ -122,7 +123,7 @@ export const SteppedFrames = meta.story({
 ```
 
 Open **Terminal → Animation → Stepped Frames**. The test leaves the terminal
-showing `Done!`. Open **Terminal** in the top toolbar and click **Reset** to try the download
+showing `Done!`. Open **Terminal** in the top toolbar and click **Run again** to try the download
 yourself. Edit `message` in **Controls** to run the program with a new first frame.
 
 ## Run stories in CI
@@ -182,10 +183,10 @@ story. Open **Terminal** in the top toolbar to restart a prompt.
 Define the greeting with `Effect.fnUntraced` and pass it directly as `render: greeting`.
 Storybook supplies the current args, and the terminal runner executes the returned Effect.
 Set `parameters.terminal.playback` to `"animation"`. Edit the prompt in
-**Controls** to start a fresh session. Enter a name, open **Terminal**, and click
-**Advance** twice with the default 500 ms increment. The first greeting appears at
-1,000 ms. Advance another 1,000 ms for the farewell. Each message shows elapsed
-time since the name was submitted.
+**Controls** to start a fresh session. Enter a name and press Enter. The greeting appears
+after one second and the farewell after two. Each message shows elapsed time since submission.
+The toolbar then reads **Finished**. Choose **Terminal → Run again** for another name.
+To inspect the deadlines, pause before submitting a name and advance by 500 ms at a time.
 
 ```typescript check storybook=greeting
 import { Clock, Effect, Terminal } from "effect";
@@ -216,7 +217,7 @@ const greeting = Effect.fnUntraced(function* ({ prompt }: { prompt: string }) {
 In a play test, `advanceBy` moves the paused clock by a relative number of
 milliseconds. It runs due sleeps in deadline order, including new sleeps scheduled
 by the work they wake. Clock reads and schedules use the same timeline, starting
-at zero on reset. **Play** runs it at normal speed and **Pause** freezes it.
+at zero on reset. **Pause** freezes the clock and **Play** resumes it.
 
 ```typescript
 await terminal.press("Ada{Enter}");

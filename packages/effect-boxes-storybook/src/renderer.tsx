@@ -67,6 +67,7 @@ function ProgramCanvas(props: {
     <Suspense fallback={null}>
       <ProgramTerminal
         {...options}
+        canvasElement={context.canvasElement}
         label={options?.label ?? context.name}
         program={last.program}
         storyId={context.id}
