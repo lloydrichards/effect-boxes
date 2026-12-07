@@ -1,0 +1,78 @@
+{
+  "name": "@effect-boxes/storybook",
+  "version": "0.0.0",
+  "description": "Storybook framework for effect-boxes terminal layouts and interaction tests",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./ansi": {
+      "types": "./dist/ansi.d.ts",
+      "bun": "./src/ansi.ts",
+      "import": "./dist/ansi.js"
+    },
+    "./styles.css": "./styles.css",
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./preset": {
+      "types": "./dist/preset.d.ts",
+      "default": "./dist/preset.js"
+    },
+    "./preview": {
+      "types": "./dist/preview.d.ts",
+      "default": "./dist/preview.js"
+    },
+    "./playback": {
+      "types": "./dist/playback.d.ts",
+      "default": "./dist/playback.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src/ansi.ts",
+    "styles.css",
+    "preview.css"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "lint": "biome lint .",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fancy-ansi": "^0.2.3",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@storybook/react-vite": "11.0.2"
+  },
+  "peerDependencies": {
+    "effect": "^4.0.0",
+    "effect-boxes": "^0.18.1",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "storybook": "~11.0.2",
+    "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "@repo/config-typescript": "workspace:*",
+    "@types/react": "^19.3.0",
+    "effect": "4.1.2",
+    "effect-boxes": "workspace:*",
+    "react": "^19.3.1",
+    "@types/node": "^24.19.2",
+    "react-dom": "^19.3.1",
+    "storybook": "11.0.2",
+    "vite": "^8.3.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lloydrichards/effect-boxes.git",
+    "directory": "packages/effect-boxes-storybook"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

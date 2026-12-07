@@ -1,0 +1,12 @@
+{
+  "extends": "@repo/config-typescript/library.json",
+  "compilerOptions": {
+    "emitDeclarationOnly": false,
+    "jsx": "react-jsx",
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "lib": ["ES2022", "DOM"],
+    "types": ["vite/client", "node"]
+  },
+  "include": ["src"]
+}
