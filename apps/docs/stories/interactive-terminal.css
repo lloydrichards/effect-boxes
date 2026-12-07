@@ -1,0 +1,26 @@
+.interactive-terminal {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+.interactive-terminal p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.interactive-terminal-emulator {
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid light-dark(#d3dae3, #354050);
+  background: light-dark(#f4f6f8, #171d26);
+}
+
+.interactive-terminal-emulator:focus-within {
+  outline: 2px solid light-dark(#0d6365, #73d2d0);
+  outline-offset: 2px;
+}

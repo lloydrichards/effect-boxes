@@ -11,6 +11,10 @@
 - **Lint & format:** `bun run lint` / `bun run format`
 - **Validate docs:** `bun run docs:check`
 - **Validate docs pages and examples:** `bun run --cwd apps/docs docs:check`
+- **Run Storybook:** `bun run --cwd apps/docs storybook`
+- **Run Storybook with local MCP:** `STORYBOOK_MCP=1 bun run --cwd apps/docs storybook`
+- **Test Storybook stories:** `bun run --cwd apps/docs test-storybook`
+- **Build Storybook:** `bun run --cwd apps/docs build-storybook`
 - **Run scratchpad:** `bun run --cwd apps/scratchpad dev`
 - **Test a single file:** `bun run --cwd packages/effect-boxes test tests/box.test.ts`
 - **Search code:** `rg "pattern"`
@@ -241,6 +245,11 @@ describe("Box rendering", () => {
 If future tests need managed fibers, scopes, or a test clock, choose a compatible
 Effect test runner and document its setup when adding it. `@effect/vitest` is
 not currently a dependency.
+
+Storybook examples live in `apps/docs/stories/`. Use browser input events and
+single-step animation controls in `play` tests so the tests can assert individual
+terminal frames. The keyboard story supplies Effect's `Terminal` service with
+xterm.js and a local input queue.
 
 ### Testing Pure Functions
 

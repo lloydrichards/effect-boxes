@@ -1,6 +1,6 @@
 "use client";
 
-import { renderTerminalPreview } from "~/lib/terminal-preview";
+import { renderTerminalPreview } from "@effect-boxes/storybook/ansi";
 import { cn } from "~/lib/utils";
 
 const vscodePalette = {

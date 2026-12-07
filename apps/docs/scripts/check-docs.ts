@@ -5,15 +5,15 @@ import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
+import {
+  prepareTerminalPreview,
+  renderTerminalPreview,
+} from "@effect-boxes/storybook/ansi";
 import { createProcessor } from "@mdx-js/mdx";
 import { stripAnsi } from "fancy-ansi";
 import remarkGfm from "remark-gfm";
 import * as ts from "typescript-6";
 import { visit } from "unist-util-visit";
-import {
-  prepareTerminalPreview,
-  renderTerminalPreview,
-} from "../app/lib/terminal-preview";
 import { pages } from "../app/nav.config";
 import { checkCmdExamples } from "./check-cmd-examples";
 import { checkSelectPrompt } from "./check-select-prompt";

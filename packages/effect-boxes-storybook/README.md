@@ -67,6 +67,10 @@ command the panel uses. Assert the displayed frame before advancing again.
 Use Storybook's browser input events to exercise keyboard behavior in the
 terminal.
 
+The repository has complete [keyboard input](https://github.com/lloydrichards/effect-boxes/tree/main/apps/docs/stories/InteractiveSelect.stories.tsx)
+and [tick animation](https://github.com/lloydrichards/effect-boxes/tree/main/apps/docs/stories/TickAnimation.stories.tsx) examples.
+From the repository root, run `bun run --cwd apps/docs storybook` to try them.
+
 ## Render a box in a React app
 
 Import `BoxPreview` and load `@effect-boxes/storybook/styles.css` once in the
