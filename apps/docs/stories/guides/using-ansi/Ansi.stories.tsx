@@ -47,9 +47,7 @@ async function expectReadableColors(
 }
 
 export const StandardForegrounds = meta.story({
-  render: () => (
-    <BoxPreview box={standard} label={"Standard foreground colors"} />
-  ),
+  render: () => standard,
   play: async ({ canvas }) => {
     const colors = ["Red", "Green", "Blue", "Yellow", "Magenta", "Cyan"].map(
       (name) => getComputedStyle(canvas.getByText(`${name} text`)).color
@@ -59,80 +57,74 @@ export const StandardForegrounds = meta.story({
 });
 
 export const BackgroundLabels = meta.story({
-  render: () => (
-    <BoxPreview box={backgrounds} label={"ANSI background labels"} />
-  ),
-  play: async ({ canvas }) => {
+  render: () => backgrounds,
+  play: async ({ canvas, name }) => {
     const colors = ["Warning", "Error", "Info"].map(
       (name) => getComputedStyle(canvas.getByText(name)).backgroundColor
     );
     await expect(new Set(colors).size).toBe(3);
     await expect(colors).not.toContain("rgba(0, 0, 0, 0)");
-    await expectReadableColors(
-      canvas.getByRole("region", { name: "ANSI background labels" }),
-      ["Warning", "Error", "Info"]
-    );
+    await expectReadableColors(canvas.getByRole("region", { name }), [
+      "Warning",
+      "Error",
+      "Info",
+    ]);
   },
 });
 
 export const IndexedColors = meta.story({
-  render: () => (
-    <BoxPreview box={indexed} label={"Indexed foreground and background"} />
-  ),
-  play: async ({ canvas }) => {
+  render: () => indexed,
+  play: async ({ canvas, name }) => {
     await expect(
       getComputedStyle(canvas.getByText("Purple foreground: 129")).color
     ).toBe("rgb(175, 0, 255)");
     await expect(
       getComputedStyle(canvas.getByText("Teal background: 30")).backgroundColor
     ).toBe("rgb(0, 135, 135)");
-    await expectReadableColors(
-      canvas.getByRole("region", { name: "Indexed foreground and background" }),
-      ["Purple foreground: 129", "Teal background: 30"]
-    );
+    await expectReadableColors(canvas.getByRole("region", { name }), [
+      "Purple foreground: 129",
+      "Teal background: 30",
+    ]);
   },
 });
 
 export const RgbColors = meta.story({
-  render: () => (
-    <BoxPreview box={rgbColors} label={"RGB foreground and background"} />
-  ),
-  play: async ({ canvas }) => {
+  render: () => rgbColors,
+  play: async ({ canvas, name }) => {
     await expect(getComputedStyle(canvas.getByText("Orange text")).color).toBe(
       "rgb(255, 165, 0)"
     );
     await expect(
       getComputedStyle(canvas.getByText("Purple background")).backgroundColor
     ).toBe("rgb(80, 40, 120)");
-    await expectReadableColors(
-      canvas.getByRole("region", { name: "RGB foreground and background" }),
-      ["Orange text", "Custom teal", "Purple background"]
-    );
+    await expectReadableColors(canvas.getByRole("region", { name }), [
+      "Orange text",
+      "Custom teal",
+      "Purple background",
+    ]);
   },
 });
 
 export const HexColors = meta.story({
-  render: () => (
-    <BoxPreview box={hex} label={"Hex foreground and background"} />
-  ),
-  play: async ({ canvas }) => {
+  render: () => hex,
+  play: async ({ canvas, name }) => {
     await expect(
       getComputedStyle(canvas.getByText("Hex foreground")).color
     ).toBe("rgb(255, 102, 0)");
     await expect(
       getComputedStyle(canvas.getByText("Hex background")).backgroundColor
     ).toBe("rgb(51, 51, 51)");
-    await expectReadableColors(
-      canvas.getByRole("region", { name: "Hex foreground and background" }),
-      ["Hex foreground", "Hex background"]
-    );
+    await expectReadableColors(canvas.getByRole("region", { name }), [
+      "Hex foreground",
+      "Hex background",
+    ]);
   },
 });
 
 export const TextEffects = meta.story({
-  render: () => <BoxPreview box={textEffects} label={"ANSI text effects"} />,
-  play: async ({ canvas }) => {
-    const terminal = canvas.getByRole("region", { name: "ANSI text effects" });
+  render: () => textEffects,
+  play: async ({ canvas, name }) => {
+    const terminal = canvas.getByRole("region", { name });
     const bold = getComputedStyle(canvas.getByText("Bold text"));
     await expect(Number(bold.fontWeight)).toBeGreaterThan(
       Number(getComputedStyle(terminal).fontWeight)
@@ -155,18 +147,20 @@ export const TextEffects = meta.story({
 const modes = ["Light", "Dark"] as const;
 
 export const CombinedStyles = meta.story({
-  render: () => <BoxPreview box={combined} label="Combined ANSI styles" />,
-  play: async ({ canvas }) => {
+  render: () => combined,
+  play: async ({ canvas, name }) => {
     const pending = getComputedStyle(canvas.getByText("PENDING"));
     await expect(pending.textDecorationLine).toBe("underline");
     const [red, green, blue] = rgb(
       getComputedStyle(canvas.getByText("Last foreground wins: green")).color
     );
     await expect(green).toBeGreaterThan(Math.max(red, blue));
-    await expectReadableColors(
-      canvas.getByRole("region", { name: "Combined ANSI styles" }),
-      ["CRITICAL", "SUCCESS", "PENDING", "Last foreground wins: green"]
-    );
+    await expectReadableColors(canvas.getByRole("region", { name }), [
+      "CRITICAL",
+      "SUCCESS",
+      "PENDING",
+      "Last foreground wins: green",
+    ]);
   },
 });
 

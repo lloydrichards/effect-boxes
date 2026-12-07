@@ -1,4 +1,3 @@
-import { BoxPreview } from "@effect-boxes/storybook";
 import { expect, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import connectors from "../../../app/content/tutorials/directory-tree.mdx?storybook-example=connectors&as=box";
@@ -11,22 +10,16 @@ const meta = preview.meta({
   title: "Tutorials/Directory tree/Tree preview",
 });
 
-export const TopLevelNames = meta.story({
-  render: () => <BoxPreview box={flat} label="Top-level names" />,
-});
+export const TopLevelNames = meta.story(() => flat);
 
-export const AddConnectors = meta.story({
-  render: () => <BoxPreview box={connectors} label="Tree with connectors" />,
-});
+export const AddConnectors = meta.story(() => connectors);
 
-export const NestedEntries = meta.story({
-  render: () => <BoxPreview box={recursive} label="Recursive directory tree" />,
-});
+export const NestedEntries = meta.story(() => recursive);
 
 export const StyledNames = meta.story({
-  render: () => <BoxPreview box={styled} label="Styled directory tree" />,
-  play: async ({ canvas }) => {
-    const tree = canvas.getByRole("region", { name: "Styled directory tree" });
+  render: () => styled,
+  play: async ({ canvas, name }) => {
+    const tree = canvas.getByRole("region", { name });
     await expect(tree).toHaveTextContent(/│\s+└──\s+d\s+utils/);
     await expect(tree).toHaveTextContent(/└──\s+f\s+package\.json/);
     const content = within(tree);

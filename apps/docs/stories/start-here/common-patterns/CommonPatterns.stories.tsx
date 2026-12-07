@@ -1,4 +1,3 @@
-import { BoxPreview } from "@effect-boxes/storybook";
 import * as Box from "effect-boxes/Box";
 import { expect, within } from "storybook/test";
 import preview from "../../../.storybook/preview";
@@ -18,28 +17,19 @@ const meta = preview.meta({
   title: "Start here/Common patterns/Terminal patterns",
 });
 
-export const ComposeTransformations = meta.story({
-  render: () => (
-    <BoxPreview box={transformed} label="Composed transformations" />
-  ),
-});
+export const ComposeTransformations = meta.story(() => transformed);
 
 export const CompareBoxes = meta.story({
   render: () => <PlainPreview input={equality} label="Box equality" />,
 });
 
-export const StatusIndicators = meta.story({
-  render: () => <BoxPreview box={statuses} label="Status indicators" />,
-});
+export const StatusIndicators = meta.story(() => statuses);
 
 export const DataTable = meta.story({
-  render: () => <BoxPreview box={table} label="People and statuses" />,
-  play: async ({ canvas }) => {
-    await canvas.getByRole("region", { name: "People and statuses" })
-      .ownerDocument.fonts.ready;
-    const preview = within(
-      canvas.getByRole("region", { name: "People and statuses" })
-    );
+  render: () => table,
+  play: async ({ canvas, name }) => {
+    await canvas.getByRole("region", { name }).ownerDocument.fonts.ready;
+    const preview = within(canvas.getByRole("region", { name }));
     const badges = ["Active", "Away", "Offline"].map((status) =>
       preview.getByText(status, { exact: true })
     );
@@ -52,17 +42,13 @@ export const DataTable = meta.story({
   },
 });
 
-export const KeyValuePanel = meta.story({
-  render: () => <BoxPreview box={keyValue} label="Host status" />,
-});
+export const KeyValuePanel = meta.story(() => keyValue);
 
 export const ReuseComponentStyles = meta.story({
   render: () => <AnsiPreview input={components} label="Deployment badge" />,
 });
 
-export const ActivityDashboard = meta.story({
-  render: () => <BoxPreview box={dashboard} label="Activity dashboard" />,
-});
+export const ActivityDashboard = meta.story(() => dashboard);
 
 export const StyleFromStatus = meta.story({
   render: () => <AnsiPreview input={conditional} label="Status by service" />,
@@ -79,18 +65,17 @@ export const DownloadProgress = meta.type<{ args: ProgressArgs }>().story({
     value: { control: { type: "range", min: 0, max: 100, step: 1 } },
     width: { control: { type: "range", min: 0, max: 60, step: 1 } },
   },
-  render: ({ value, width }) => (
-    <BoxPreview
-      box={progressBar(value, 100, width).pipe(Box.border("rounded"))}
-      label="Progress bar"
-    />
-  ),
+  render: ({ value, width }) =>
+    progressBar(value, 100, width).pipe(Box.border("rounded")),
 });
 
 export const CompactProgress = DownloadProgress.extend({
   args: { value: 25, width: 12 },
-  play: async ({ canvas }) => {
-    const bar = canvas.getByRole("region", { name: "Progress bar" });
-    await expect(bar).toHaveTextContent("███░░░░░░░░░ 25%");
+  play: async ({ args, canvas, name }) => {
+    const bar = canvas.getByRole("region", { name });
+    const filled = Math.round((args.value / 100) * args.width);
+    await expect(bar).toHaveTextContent(
+      `${"█".repeat(filled)}${"░".repeat(args.width - filled)} ${args.value}%`.trim()
+    );
   },
 });

@@ -1,6 +1,5 @@
 import { BoxPreview } from "@effect-boxes/storybook";
-import { useState } from "react";
-import { expect, fireEvent, waitFor } from "storybook/test";
+import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview";
 import makeGrid from "../../../app/content/guides/using-layout.mdx?storybook-example=autoGrid&as=number-to-box";
 import centeredContent from "../../../app/content/guides/using-layout.mdx?storybook-example=centeredContent&as=box";
@@ -19,114 +18,56 @@ const meta = preview.meta({
   title: "Guides/Using Layout/Layout preview",
 });
 
-export const NavbarSpacer = meta.story({
-  render: () => <BoxPreview box={navbar} label="Navbar spacer" />,
-});
+export const NavbarSpacer = meta.story(() => navbar);
 
-export const ProportionalSplit = meta.story({
-  render: () => (
-    <BoxPreview box={proportionalSplit} label="Proportional split" />
-  ),
-});
+export const ProportionalSplit = meta.story(() => proportionalSplit);
 
-export const WidthAwareContent = meta.story({
-  render: () => (
-    <BoxPreview
-      box={widthAwareContent}
-      label="Content sized to allocated width"
-    />
-  ),
-});
+export const WidthAwareContent = meta.story(() => widthAwareContent);
 
-export const VerticalSpace = meta.story({
-  render: () => (
-    <BoxPreview box={verticalSpace} label="Vertical space allocation" />
-  ),
-});
+export const VerticalSpace = meta.story(() => verticalSpace);
 
-export const PaddedContent = meta.story({
-  render: () => <BoxPreview box={paddedContent} label="Padded content" />,
-});
+export const PaddedContent = meta.story(() => paddedContent);
 
-export const NestedStatusPanel = meta.story({
-  render: () => (
-    <BoxPreview box={nestedStatusPanel} label="Nested status panel" />
-  ),
-});
+export const NestedStatusPanel = meta.story(() => nestedStatusPanel);
 
-export const FixedCards = meta.story({
-  render: () => <BoxPreview box={fixedGrid} label="Fixed card grid" />,
-});
+export const FixedCards = meta.story(() => fixedGrid);
 
-function AutoGridPreview() {
-  const [width, setWidth] = useState(50);
+const cardRows = {
+  30: ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta"],
+  50: ["Alpha Beta", "Gamma Delta", "Epsilon Zeta"],
+  65: ["Alpha Beta Gamma", "Delta Epsilon Zeta"],
+};
 
-  return (
-    <div style={{ display: "grid", gap: "1rem", justifyItems: "start" }}>
-      <label style={{ display: "grid", gap: "0.25rem" }}>
-        Available width
-        <select
-          value={width}
-          onChange={(event) => setWidth(Number(event.currentTarget.value))}
-        >
-          <option value={30}>30 columns</option>
-          <option value={50}>50 columns</option>
-          <option value={65}>65 columns</option>
-        </select>
-      </label>
-      <BoxPreview box={makeGrid(width)} label="Auto-fit card grid" />
-    </div>
-  );
-}
+export const AutoFitCards = meta
+  .type<{ args: { width: keyof typeof cardRows } }>()
+  .story({
+    args: { width: 50 },
+    argTypes: {
+      width: {
+        name: "Available width",
+        options: [30, 50, 65],
+        control: "select",
+      },
+    },
+    render: ({ width }) => makeGrid(width),
+    play: async ({ args, canvas, name }) => {
+      const grid = canvas.getByRole("region", { name });
+      const rows = grid.textContent
+        ?.split("\n")
+        .filter((row) => row.includes("■"));
+      await expect(
+        rows?.map((row) =>
+          [...row.matchAll(/■ (\w+)/g)].map((match) => match[1]).join(" ")
+        )
+      ).toEqual(cardRows[args.width]);
+    },
+  });
 
-export const AutoFitCards = meta.story({
-  render: () => <AutoGridPreview />,
-  play: async ({ canvas, step }) => {
-    const grid = canvas.getByRole("region", { name: "Auto-fit card grid" });
-    const availableWidth = canvas.getByRole("combobox", {
-      name: "Available width",
-    });
-    const rowWith = (name: string) =>
-      grid.textContent?.split("\n").find((line) => line.includes(name));
+export const CenteredContent = meta.story(() => centeredContent);
 
-    await step("Lay out two cards across 50 columns", async () => {
-      await expect(rowWith("Alpha")).toContain("Beta");
-      await expect(rowWith("Gamma")).toContain("Delta");
-    });
+export const ClippedContent = meta.story(() => clippedContent);
 
-    await step("Reflow to three cards across 65 columns", async () => {
-      await fireEvent.change(availableWidth, { target: { value: "65" } });
-      await waitFor(async () => {
-        await expect(rowWith("Alpha")).toContain("Gamma");
-        await expect(rowWith("Delta")).toContain("Zeta");
-      });
-    });
-
-    await step("Stack the cards at 30 columns", async () => {
-      await fireEvent.change(availableWidth, { target: { value: "30" } });
-      await waitFor(async () => {
-        await expect(rowWith("Alpha")).not.toContain("Beta");
-        await expect(rowWith("Beta")).toBeDefined();
-      });
-    });
-
-    await fireEvent.change(availableWidth, { target: { value: "50" } });
-  },
-});
-
-export const CenteredContent = meta.story({
-  render: () => <BoxPreview box={centeredContent} label="Centered content" />,
-});
-
-export const ClippedContent = meta.story({
-  render: () => (
-    <BoxPreview box={clippedContent} label="Content clipped on both axes" />
-  ),
-});
-
-export const FullWidth = meta.story({
-  render: () => <BoxPreview box={dashboard} label="Dashboard" />,
-});
+export const FullWidth = meta.story(() => dashboard);
 
 export const NarrowCanvas = meta.story({
   render: () => (

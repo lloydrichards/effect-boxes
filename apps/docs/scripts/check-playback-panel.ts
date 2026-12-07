@@ -142,6 +142,26 @@ try {
         ),
         `${name} keeps focus in the sidebar when opened with Enter`
       );
+      if (name === "Auto Fit Cards") {
+        await controlsTab.click();
+        const width = page.getByRole("combobox", {
+          name: "width",
+          exact: true,
+        });
+        const grid = page
+          .frameLocator("#storybook-preview-iframe")
+          .getByRole("region", { name });
+        await width.selectOption({ label: "65" });
+        await grid
+          .locator("pre")
+          .filter({ hasText: /Alpha[^\n]*Beta[^\n]*Gamma/ })
+          .waitFor();
+        await width.selectOption({ label: "30" });
+        await grid
+          .locator("pre")
+          .filter({ hasText: "Zeta", hasNotText: /Alpha[^\n]*Beta/ })
+          .waitFor();
+      }
     }
     const dashboard = page
       .frameLocator("#storybook-preview-iframe")
