@@ -94,13 +94,16 @@ import { terminalFor } from "@effect-boxes/storybook/test";
 import { Effect, Terminal } from "effect";
 import preview from "../.storybook/preview";
 
-const progress = ({ message }: { message: string }) =>
-  Effect.gen(function* () {
-    const terminal = yield* Terminal.Terminal;
-    yield* terminal.display(message);
-    yield* Effect.sleep("500 millis");
-    yield* terminal.display("\r\x1b[2KDone!");
-  });
+const progress = Effect.fnUntraced(function* ({
+  message,
+}: {
+  message: string;
+}) {
+  const terminal = yield* Terminal.Terminal;
+  yield* terminal.display(message);
+  yield* Effect.sleep("500 millis");
+  yield* terminal.display("\r\x1b[2KDone!");
+});
 
 const meta = preview.meta({
   title: "Terminal/Animation",
@@ -176,31 +179,31 @@ supplies Effect's `Terminal`, a scope, a no-op filesystem, and `Path`.
 Provide any other required services on the program before passing it to the
 story. Set `parameters.terminal` to an empty object to enable **Restart prompt** in the Playback panel.
 
-The Timed Greeting story passes its args to the program with `render: greeting` and
-sets `parameters.terminal.playback` to `"animation"`. Edit the prompt in
+Define the greeting with `Effect.fnUntraced` and pass it directly as `render: greeting`.
+Storybook supplies the current args, and the terminal runner executes the returned Effect.
+Set `parameters.terminal.playback` to `"animation"`. Edit the prompt in
 **Controls** to start a fresh session. Enter a name, then press **Step** to
 display each message in order.
 
 ```typescript check storybook=greeting
 import { Effect, Terminal } from "effect";
 
-const greeting = ({ prompt }: { prompt: string }) =>
-  Effect.gen(function* () {
-    const terminal = yield* Terminal.Terminal;
-    yield* terminal.display(`${prompt} `);
-    const name = yield* terminal.readLine;
-    yield* Effect.all(
-      [
-        Effect.sleep("2 seconds").pipe(
-          Effect.andThen(terminal.display("Goodbye!"))
-        ),
-        Effect.sleep("1 second").pipe(
-          Effect.andThen(terminal.display(`Hello, ${name}!\r\n`))
-        ),
-      ],
-      { concurrency: "unbounded" }
-    );
-  });
+const greeting = Effect.fnUntraced(function* ({ prompt }: { prompt: string }) {
+  const terminal = yield* Terminal.Terminal;
+  yield* terminal.display(`${prompt} `);
+  const name = yield* terminal.readLine;
+  yield* Effect.all(
+    [
+      Effect.sleep("2 seconds").pipe(
+        Effect.andThen(terminal.display("Goodbye!"))
+      ),
+      Effect.sleep("1 second").pipe(
+        Effect.andThen(terminal.display(`Hello, ${name}!\r\n`))
+      ),
+    ],
+    { concurrency: "unbounded" }
+  );
+});
 ```
 
 The driver focuses the terminal before `press` and `paste`. It accepts

@@ -255,7 +255,8 @@ Import checked code fences with `storybook=<key>:<binding>` metadata. The key id
 value provided to the story. Match the import's `as` suffix to that value's
 type. Use browser input events and single-step animation controls in `play`
 tests to assert terminal frames. Return a Box, an Effect terminal program, or JSX directly from `render`.
-Configure the program with `parameters.terminal`. Use `terminalFor` from
+Define configurable terminal programs with `Effect.fnUntraced(function* (args) { ... })`
+and pass the function directly as `render`. Configure the program with `parameters.terminal`. Use `terminalFor` from
 `@effect-boxes/storybook/test` for browser input and screen assertions. CI also runs the Playback panel test against
 the static Storybook build.
 
