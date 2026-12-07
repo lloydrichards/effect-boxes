@@ -20,6 +20,7 @@ jobs:
         with:
           bun-version: "1.4.4"
       - run: bun install --frozen-lockfile
+      - run: bun run docs:check
       - run: bun run build
       - run: bun run lint
       - run: bun run test
@@ -28,4 +29,3 @@ jobs:
       - run: bun run --cwd apps/docs build-storybook
       - run: bun run --cwd apps/docs test-storybook:playback
       - run: bun run type-check
-      - run: bun run docs:check

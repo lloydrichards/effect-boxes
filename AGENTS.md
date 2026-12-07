@@ -573,6 +573,8 @@ Closes #123
 ### Documentation site validation
 
 `bun run docs:check` checks public JSDoc examples and the documentation site.
+Run it after installing dependencies. The site checker resolves the core
+package from workspace source so it can run before a build.
 The site check parses every TypeScript code fence, checks page titles against
 the page registry, and compares selected runnable examples with live previews.
 Use `typescript check` as the fence language and metadata for a complete
