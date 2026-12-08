@@ -95,6 +95,8 @@ export function playbackClock(
   // followed immediately by another sleep at the same virtual instant.
   const settle = async () => {
     while (!closed) {
+      // Cross a task boundary so queued Promise continuations can register sleeps.
+      await new Promise<void>((resolve) => base.setImmediate(resolve));
       const work =
         batches > 0
           ? new Promise<void>((resolve) => {
@@ -122,16 +124,10 @@ export function playbackClock(
       const target = elapsed + milliseconds;
       await settle();
       let next = nextDeadline();
-      let yieldAt = performance.now() + 16;
       while (!closed && next <= target) {
         elapsed = Math.max(elapsed, next);
         wakeThrough(next);
         await settle();
-        // Keep Reset and navigation responsive during long sequences of ticks.
-        if (performance.now() >= yieldAt) {
-          await new Promise<void>((resolve) => setTimeout(resolve, 0));
-          yieldAt = performance.now() + 16;
-        }
         next = nextDeadline();
       }
       if (closed) throw new Error("The terminal session ended during advance");

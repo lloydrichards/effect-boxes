@@ -40,6 +40,31 @@ describe("animation playback", () => {
     expect(playback.clock.currentTimeMillisUnsafe()).toBe(650);
   });
 
+  it("keeps Promise continuations at the deadline that woke them", async () => {
+    const playback = paused();
+    const ticks: number[] = [];
+    const fiber = Effect.runFork(
+      Effect.gen(function* () {
+        yield* Effect.sleep(100);
+        yield* Effect.promise(async () => {
+          await Promise.resolve();
+        });
+        ticks.push(yield* Clock.currentTimeMillis);
+        yield* Effect.sleep(100);
+        ticks.push(yield* Clock.currentTimeMillis);
+      }).pipe(
+        Effect.provideService(Clock.Clock, playback.clock),
+        Effect.provideService(Scheduler.Scheduler, playback.scheduler)
+      )
+    );
+    try {
+      await playback.advanceBy(200);
+      expect(ticks).toEqual([100, 200]);
+    } finally {
+      await Effect.runPromise(Fiber.interrupt(fiber));
+    }
+  });
+
   it("lets a session close while an awakened fiber is still yielding", async () => {
     const playback = paused();
     let started = false;
