@@ -49,6 +49,11 @@ export const EditAtRightMargin = meta.story({
     await terminal.press("{Backspace}");
     await terminal.expectRows(["Name: abcdefghijklm"]);
 
+    await terminal.paste("界");
+    await terminal.press("{Backspace}X");
+    await terminal.expectRows(["Name: abcdefghijklmX"]);
+    await terminal.press("{Backspace}");
+
     await terminal.paste("no界");
     await terminal.expectRows(["Name: abcdefghijklmn", "o界"]);
     await terminal.press("{Backspace}{Backspace}{Backspace}");

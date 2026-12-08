@@ -81,12 +81,39 @@ export function connectInput(
         if (last) {
           line = line.slice(0, last.index);
           // Reverse wrap lets BS reach the pending last column and cross soft wraps.
-          const erase = "\b\x1b[X".repeat(Box.char(last.segment).cols);
-          emulator.write(
-            emulator.modes.reverseWraparoundMode
-              ? erase
-              : `\x1b[?45h${erase}\x1b[?45l`
-          );
+          const width = Box.char(last.segment).cols;
+          const erase = "\b\x1b[X".repeat(width);
+          const sequence = emulator.modes.reverseWraparoundMode
+            ? erase
+            : `\x1b[?45h${erase}\x1b[?45l`;
+          if (width === 2) {
+            yield* Effect.callback<void>((resume) => {
+              emulator.write(sequence, () => {
+                const buffer = emulator.buffer.active;
+                const row = buffer.baseY + buffer.cursorY;
+                const margin = buffer
+                  .getLine(row - 1)
+                  ?.getCell(emulator.cols - 1);
+                if (
+                  buffer.cursorX === 0 &&
+                  buffer.cursorY > 0 &&
+                  buffer.getLine(row)?.isWrapped &&
+                  margin?.getWidth() === 1 &&
+                  margin.getChars() === ""
+                ) {
+                  // A wide character wrapped one cell early. Reverse-wrap and
+                  // move past the preceding character into that free cell.
+                  const back = "\b\x1b[C";
+                  emulator.write(
+                    emulator.modes.reverseWraparoundMode
+                      ? back
+                      : `\x1b[?45h${back}\x1b[?45l`
+                  );
+                }
+                resume(Effect.void);
+              });
+            });
+          } else emulator.write(sequence);
         }
       } else if (Option.isSome(event.input)) {
         line += event.input.value;
