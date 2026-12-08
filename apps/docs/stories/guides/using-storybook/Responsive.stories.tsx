@@ -28,6 +28,7 @@ const meta = preview.meta({
 export const JobStatus = meta.story({
   render: () => dashboard,
   parameters: {
+    layout: "centered",
     terminal: {
       label: "Job status",
       rows: 24,

@@ -11,6 +11,7 @@ export function connectSize(
   storyId: string,
   emulator: Emulator,
   mount: HTMLElement,
+  resizeGrid: (columns: number, rows: number) => Promise<void>,
   sizing: { current: TerminalSizing },
   preferredRows: number,
   preferredColumns?: number
@@ -39,12 +40,12 @@ export function connectSize(
     );
     const available = fit.proposeDimensions();
     if (available)
-      emulator.resize(
+      return resizeGrid(
         Math.min(available.cols, preferredColumns ?? available.cols),
         Math.min(available.rows, preferredRows)
       );
   };
-  const resize = (size: TerminalSizing) => {
+  const resize = async (size: TerminalSizing) => {
     if (
       size !== "canvas" &&
       (!Number.isSafeInteger(size.columns) ||
@@ -58,9 +59,10 @@ export function connectSize(
     }
     sizing.current = size;
     mount.dataset.sizing = size === "canvas" ? "canvas" : "fixed";
-    if (size === "canvas") fitCanvas();
-    else emulator.resize(size.columns, size.rows);
+    const resized =
+      size === "canvas" ? fitCanvas() : resizeGrid(size.columns, size.rows);
     report();
+    return resized;
   };
   const receive = (target: string, command: TerminalSizing | "get-size") => {
     if (target !== storyId) return;

@@ -284,12 +284,22 @@ async function checkNarrowPreviews(page: Page, url: string): Promise<void> {
 
   const responsiveId =
     "guides-building-with-storybook-responsive-terminal--job-status";
+  await page.setViewportSize({ width: 1024, height: 720 });
   await page.goto(
     new URL(`iframe.html?id=${responsiveId}&viewMode=story`, url).href
   );
   await waitForStoryPlay(page, responsiveId);
   const dimensions = page.locator(".xterm-rows > div").first();
   await dimensions.filter({ hasText: / × 24/ }).waitFor();
+  const jobs = page.locator(".xterm-rows > div");
+  await jobs.filter({ hasText: /Build: passed\s+Tests: running/ }).waitFor();
+  await page.setViewportSize({ width: 320, height: 720 });
+  await jobs.filter({ hasText: /^Tests: running\s*$/ }).waitFor();
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  );
   const fullHeight = await dimensions.textContent();
   await page.setViewportSize({ width: 320, height: 210 });
   await page.waitForFunction(

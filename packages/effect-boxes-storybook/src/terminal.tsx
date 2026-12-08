@@ -97,10 +97,13 @@ export function ProgramTerminal({
     });
     const mount = element.appendChild(document.createElement("div"));
     emulator.open(mount);
+    const input = Effect.runSync(Queue.make<Terminal.UserInput, Cause.Done>());
+    const { readLine, resizeGrid } = connectInput(emulator, input);
     const sizeControl = connectSize(
       storyId,
       emulator,
       mount,
+      resizeGrid,
       sizing,
       rows,
       columns
@@ -112,8 +115,6 @@ export function ProgramTerminal({
     };
     scheme.addEventListener("change", updateTheme);
 
-    const input = Effect.runSync(Queue.make<Terminal.UserInput, Cause.Done>());
-    const readLine = connectInput(emulator, input);
     const terminal = Terminal.make({
       columns: Effect.sync(() => emulator.cols),
       rows: Effect.sync(() => emulator.rows),

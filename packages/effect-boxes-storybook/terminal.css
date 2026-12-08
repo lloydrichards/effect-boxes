@@ -21,6 +21,12 @@
   background: light-dark(#f4f6f8, #171d26);
 }
 
+.sb-main-centered
+  #storybook-root:has(.effect-boxes-program [data-sizing="canvas"]) {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
 .effect-boxes-program:has([data-sizing="canvas"]) {
   display: flex;
   flex-direction: column;
