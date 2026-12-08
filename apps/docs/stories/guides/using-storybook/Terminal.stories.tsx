@@ -44,10 +44,30 @@ export const TimedGreeting = meta.story({
   },
 });
 
+export const ResizeWhileEditing = meta.story({
+  tags: ["!dev", "!manifest"],
+  play: async (context) => {
+    const terminal = await terminalFor(context);
+    await terminal.resize({ columns: 40, rows: 6 });
+    await terminal.paste("abcdefghijklmnopq");
+    await terminal.resize({ columns: 12, rows: 6 });
+    await terminal.expectRows(["Name: abcdef", "ghijklmnopq"]);
+    await terminal.press("{Backspace}XY");
+    await terminal.expectRows(["Name: abcdef", "ghijklmnopXY"]);
+    await terminal.resize({ columns: 24, rows: 6 });
+    await terminal.press("Z");
+    await terminal.expectRows(["Name: abcdefghijklmnopXY", "Z"]);
+    await terminal.press("{Enter}");
+    await terminal.step();
+    await terminal.expectText("Hello, abcdefghijklmnopX\nYZ!");
+  },
+});
+
 export const EditAtRightMargin = meta.story({
   tags: ["!dev", "!manifest"],
   play: async (context) => {
     const terminal = await terminalFor(context);
+    await terminal.resize({ columns: 20, rows: 4 });
     await terminal.paste("abcdefghijklmn");
     await terminal.press("{Backspace}");
     await terminal.expectRows(["Name: abcdefghijklm"]);

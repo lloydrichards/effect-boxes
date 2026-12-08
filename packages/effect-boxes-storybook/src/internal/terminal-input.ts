@@ -21,7 +21,10 @@ const names = new Map([
 export function connectInput(
   emulator: Emulator,
   input: Queue.Queue<Terminal.UserInput, Cause.Done>
-): Terminal.Terminal["readLine"] {
+): {
+  readLine: Terminal.Terminal["readLine"];
+  resizeGrid: (columns: number, rows: number) => Promise<void>;
+} {
   emulator.attachCustomKeyEventHandler((event) => {
     if (event.key === "Tab") return false;
     if (event.type !== "keydown" || event.isComposing || event.keyCode === 229)
@@ -65,15 +68,59 @@ export function connectInput(
       });
     }
   });
+  let writes = 0;
+  const echo = (text: string, parsed?: () => void) => {
+    writes++;
+    emulator.write(text, () => {
+      writes--;
+      parsed?.();
+    });
+  };
+  const resizeGrid = async (columns: number, rows: number) => {
+    // Reflow only after xterm has parsed the input being edited, including pastes.
+    while (writes > 0)
+      await new Promise<void>((resolve) => emulator.write("", resolve));
+    emulator.resize(columns, rows);
+  };
   const segmenter = new Intl.Segmenter();
-  return Effect.gen(function* () {
+  const readLine = Effect.gen(function* () {
+    const previousReflow = emulator.options.reflowCursorLine;
+    // xterm normally leaves the cursor's logical line for the application to redraw.
+    emulator.options.reflowCursorLine = true;
+    let columns = emulator.cols;
+    const resize = emulator.onResize(({ cols }) => {
+      if (columns === cols) return;
+      columns = cols;
+      const buffer = emulator.buffer.active;
+      const row = buffer.getLine(buffer.baseY + buffer.cursorY);
+      if (!row) return;
+      for (let column = cols - 1; column >= 0; column--) {
+        const cell = row.getCell(column);
+        if (!cell?.getChars()) continue;
+        const end = column + cell.getWidth();
+        // Printing the final glyph restores a pending wrap when the row is full.
+        echo(
+          end === cols
+            ? `\x1b[${column + 1}G${cell.getChars()}`
+            : `\x1b[${end + 1}G`
+        );
+        return;
+      }
+      echo("\r");
+    });
+    yield* Effect.addFinalizer(() =>
+      Effect.sync(() => {
+        resize.dispose();
+        emulator.options.reflowCursorLine = previousReflow;
+      })
+    );
     let line = "";
     while (true) {
       const event = yield* Queue.take(input).pipe(
         Effect.mapError(() => new Terminal.QuitError({}))
       );
       if (event.key.name === "return") {
-        emulator.write("\r\n");
+        echo("\r\n");
         return line;
       }
       if (event.key.name === "backspace") {
@@ -88,7 +135,7 @@ export function connectInput(
             : `\x1b[?45h${erase}\x1b[?45l`;
           if (width === 2) {
             yield* Effect.callback<void>((resume) => {
-              emulator.write(sequence, () => {
+              echo(sequence, () => {
                 const buffer = emulator.buffer.active;
                 const row = buffer.baseY + buffer.cursorY;
                 const margin = buffer
@@ -104,7 +151,7 @@ export function connectInput(
                   // A wide character wrapped one cell early. Reverse-wrap and
                   // move past the preceding character into that free cell.
                   const back = "\b\x1b[C";
-                  emulator.write(
+                  echo(
                     emulator.modes.reverseWraparoundMode
                       ? back
                       : `\x1b[?45h${back}\x1b[?45l`
@@ -113,12 +160,13 @@ export function connectInput(
                 resume(Effect.void);
               });
             });
-          } else emulator.write(sequence);
+          } else echo(sequence);
         }
       } else if (Option.isSome(event.input)) {
         line += event.input.value;
-        emulator.write(event.input.value);
+        echo(event.input.value);
       }
     }
   });
+  return { readLine: Effect.scoped(readLine), resizeGrid };
 }

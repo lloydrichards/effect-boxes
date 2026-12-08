@@ -110,7 +110,7 @@ export async function terminalFor(
       await userEvent.paste(text);
     },
     async resize(size) {
-      current().resize(size);
+      await current().resize(size);
     },
     async restart() {
       const previous = current(false);
