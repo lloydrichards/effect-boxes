@@ -20,7 +20,7 @@ jobs:
           node-version: "24.x"
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: "1.4.4"
+          bun-version: "1.5.0"
       - run: bun install --frozen-lockfile
       - run: bun run docs:check
       - run: bun run build

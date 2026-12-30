@@ -145,6 +145,11 @@ vhs media/demo.tape
 This project uses [changesets](https://github.com/changesets/changesets) for
 versioning and publishing.
 
+Versioning only rewrites internal dependency ranges declared with `workspace:`.
+Published peer ranges remain compatibility contracts. Change them only after
+checking the supported versions. If a release no longer fits an existing peer
+range, make that compatibility change explicitly.
+
 ### Adding a Changeset
 
 When making a noteworthy change, add a changeset:
