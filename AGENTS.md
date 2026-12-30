@@ -5,7 +5,7 @@
 
 ## 🚦 Quick Reference
 
-- **Effect development baseline:** 4.2.2 across workspaces and platform packages.
+- **Effect development baseline:** 4.2.3 across workspaces and platform packages.
 - **Run scratchpad fixtures:** `bun run test --filter=@repo/scratchpad`
 - **Run Swiss Rail:** `bun run apps/scratchpad/14-swiss-rail.ts` or `cd apps/scratchpad && node --import tsx 14-swiss-rail.ts` after building the workspace
 - **Search current departures:** `bun run apps/scratchpad/14-swiss-rail.ts --live` (network required). The default and Storybook replay a recorded journey offline.
@@ -368,7 +368,7 @@ Vitest through the package scripts; do not substitute Bun's native `bun test`.
 This project uses **Bun** as the runtime and **Oxlint** for TypeScript lint.
 Biome formats sources and checks CSS.
 
-The package manager and CI use Bun 1.4.4. The library workspace resolves
+The package manager and CI use Bun 1.5.0. The library workspace resolves
 `typescript` to the TypeScript 6 compatibility package for docgen's compiler API
 and peer requirements; root and docs CLI tooling retain TypeScript 7. Custom
 documentation scripts continue to import the explicit `typescript-6` alias.

@@ -10,7 +10,8 @@
       "outputs": ["dist/**", "build/**"]
     },
     "test": {
-      "dependsOn": ["build"]
+      "dependsOn": ["build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.changeset/config.json"]
     },
     "type-check": {
       "dependsOn": ["^build"]

@@ -49,11 +49,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
     "@storybook/react-vite": "11.0.2",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
-    "fancy-ansi": "^0.2.3"
+    "fancy-ansi": "^0.3.0"
   },
   "peerDependencies": {
     "effect": "^4.0.0",
@@ -65,15 +65,15 @@
   },
   "devDependencies": {
     "@repo/config-typescript": "workspace:*",
-    "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
-    "effect": "4.2.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "effect": "4.2.3",
     "effect-boxes": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "storybook": "11.0.2",
-    "vite": "^8.3.7",
-    "vitest": "5.0.3"
+    "vite": "^8.4.6",
+    "vitest": "5.1.2"
   },
   "repository": {
     "type": "git",

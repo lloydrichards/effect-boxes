@@ -22,15 +22,15 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "effect": "4.2.2",
+    "effect": "4.2.3",
     "effect-boxes": "0.18.2"
   },
   "devDependencies": {
     "@repo/config-typescript": "workspace:*",
-    "@types/node": "^24.19.2",
-    "effect": "4.2.2",
+    "@types/node": "^26.6.12",
+    "effect": "4.2.3",
     "effect-boxes": "workspace:*",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   },
   "repository": {
     "type": "git",

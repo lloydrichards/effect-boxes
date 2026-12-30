@@ -24,18 +24,18 @@
     "lint:prune": "bun tools/oxlint/check.mjs --prune"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.6",
-    "@changesets/changelog-github": "^1.0.1",
-    "@changesets/cli": "^3.0.3",
-    "@effect/tsgo": "^0.67.5",
-    "effect": "4.2.2",
-    "turbo": "^2.11.10",
-    "typescript": "^7.0.2",
+    "@biomejs/biome": "2.6.12",
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.2.0",
+    "@effect/tsgo": "0.67.5",
+    "effect": "4.2.3",
+    "turbo": "^2.11.18",
+    "typescript": "7.0.2",
     "oxlint": "1.92.0",
     "oxlint-tsgolint": "7.0.2006",
     "@oxlint/plugins": "1.92.0",
     "typescript-6": "npm:@typescript/typescript6@6.0.2",
-    "@types/node": "24.19.2"
+    "@types/node": "26.6.12"
   },
-  "packageManager": "bun@1.4.4"
+  "packageManager": "bun@1.5.0"
 }

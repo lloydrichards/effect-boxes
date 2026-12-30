@@ -88,18 +88,18 @@
     "effect": ">=4.0.0"
   },
   "devDependencies": {
-    "@effect/docgen": "^4.2.2",
-    "@effect/platform-bun": "4.2.2",
+    "@effect/docgen": "^4.2.3",
+    "@effect/platform-bun": "4.2.3",
     "@microsoft/tsdoc": "^0.17.1",
     "@microsoft/tsdoc-config": "^0.18.3",
     "@repo/config-typescript": "workspace:*",
-    "@types/bun": "^1.4.4",
-    "@vitest/coverage-v8": "5.1.0",
-    "tinybench": "^6.2.3",
+    "@types/bun": "^1.5.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "tinybench": "^6.2.6",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-6": "npm:@typescript/typescript6@^6.0.2",
-    "tsdown": "^0.23.7",
-    "tsx": "^4.23.15",
-    "vitest": "^5.1.0"
+    "tsdown": "^0.23.13",
+    "tsx": "^4.23.18",
+    "vitest": "^5.1.2"
   }
 }

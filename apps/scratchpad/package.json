@@ -12,14 +12,14 @@
   "dependencies": {
     "@effect-boxes/ui": "workspace:*",
     "effect-boxes": "workspace:*",
-    "effect": "4.2.2"
+    "effect": "4.2.3"
   },
   "devDependencies": {
-    "@effect/platform-node": "4.2.2",
-    "tsx": "^4.23.15",
-    "vitest": "5.1.0",
-    "@effect/platform-bun": "4.2.2",
+    "@effect/platform-node": "4.2.3",
+    "tsx": "^4.23.18",
+    "vitest": "5.1.2",
+    "@effect/platform-bun": "4.2.3",
     "@repo/config-typescript": "workspace:*",
-    "@types/bun": "^1.4.4"
+    "@types/bun": "^1.5.0"
   }
 }
