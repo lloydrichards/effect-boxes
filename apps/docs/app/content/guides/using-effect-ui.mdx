@@ -44,7 +44,7 @@ Import `BoxesTest` from `@effect-boxes/ui/testing`. It ships with the host.
    a key handler.
 3. Translate keys to messages with `.on("key", …)`. Change the selection in
    `update`. Emit the selected ID when the user confirms it.
-4. Pass the layout to [`BoxesHost.run`](/api/boxeshost). Return `Option.some`
+4. Pass the component to [`BoxesHost.run`](/api/boxeshost). Return `Option.some`
    for the event that ends the session. Return `Option.none()` for events that
    keep it open.
 
@@ -127,8 +127,10 @@ After the host restores the screen, the terminal prints `Selected Interlaken Ost
 - If several panes use one feed, subscribe in their parent. Give the host
   exclusive access to the terminal during the session.
 - To test a resize, mount the program with [`BoxesTest.mount`](/api/boxestest)
-  inside `Effect.scoped`. Read `nextFrame` before sending the next key or
-  size change. The host can skip intermediate frames if a paint is in progress.
+  inside `Effect.scoped`. Wait for `nextFrame` after each visible change.
+  A key that leaves the display unchanged may produce no frame. After
+  confirmation, use `join` to wait for cleanup and read the result. Set a
+  timeout on the test so a missing frame fails the test.
 
 For a row whose children carry different annotations, follow
 [Style a typed layout](/guides/typed-layouts).
@@ -174,6 +176,23 @@ The planner opens at Zürich HB at 18:30 CET on 29 December 2026.
 4. Press **Enter** to see intermediate stops on the final ride.
    Press **Escape** to return to the itinerary. Use **Up** and **Down**
    to select rides. The selection skips walking sections.
+
+The menu above uses `NodeTerminal.layer`, which ends input on **Escape**,
+**Ctrl+C** or **Ctrl+D**. To let the focused pane handle **Escape**, the
+planner supplies a quit predicate that only accepts **Ctrl+C** and **Ctrl+D**.
+
+```typescript check
+import { NodeTerminal } from "@effect/platform-node"
+
+const makeTerminal = NodeTerminal.make(
+	({ key }) => key.ctrl && (key.name === "c" || key.name === "d")
+)
+```
+
+Inside `Effect.scoped`, acquire the terminal with `yield* makeTerminal`.
+Use `Effect.provideService` to supply it to the host as `Terminal.Terminal`.
+If a parent needs to act on the key, the pane must emit an event.
+Ignoring a key does not forward it to the parent.
 
 **Escape** closes one detail at a time. **Q** quits and **Ctrl+C** cancels.
 Both restore the terminal.

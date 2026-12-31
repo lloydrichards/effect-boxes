@@ -90,7 +90,7 @@ function MobileTOC({
           className={cn("h-4 w-4 transition-transform", open && "rotate-90")}
         />
       </CollapsibleTrigger>
-      <CollapsibleContent className="pt-2">
+      <CollapsibleContent className={open ? "pt-2" : "hidden"}>
         <nav aria-label="On this page">
           {search}
           <TOCList
@@ -148,13 +148,19 @@ function TOCList({
 }) {
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const heading = document.getElementById(id);
+      if (!heading) return;
       e.preventDefault();
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ block: "start", behavior: "smooth" });
-        history.replaceState(history.state, "", `#${id}`);
-      }
       onClick?.();
+      // The mobile contents list occupies space above the destination.
+      requestAnimationFrame(() => {
+        if (!heading.isConnected) return;
+        history.replaceState(history.state, "", `#${id}`);
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView({ block: "start" });
+      });
     },
     [onClick]
   );
@@ -195,7 +201,9 @@ function TOCNodeItem({
         onClick={(e) => onClickLink(e, item.id)}
         className={cn(
           "flex items-center min-h-11 xl:min-h-0 py-1 transition-colors duration-150 hover:text-foreground",
-          isActive ? "text-primary font-medium" : "text-muted-foreground"
+          isActive
+            ? "text-foreground underline underline-offset-4 font-medium"
+            : "text-muted-foreground"
         )}
       >
         {item.value}

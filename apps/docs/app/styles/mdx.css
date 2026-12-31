@@ -62,7 +62,7 @@ html.dark code[data-theme] span {
 }
 
 .syntax-code-block [data-line] {
-  @apply block border-l-2 border-l-transparent pl-3.5 pr-14;
+  @apply block border-l-2 border-l-transparent pl-3.5 pr-4;
   min-height: 1.5em;
 }
 
@@ -147,16 +147,4 @@ h6:hover > .subheading-anchor,
 
 .subheading-anchor:focus-visible {
   @apply outline-2 outline-offset-2 outline-ring;
-}
-
-/* Touch users can copy without a hover state; keyboard focus reveals the control. */
-@media (hover: hover) and (pointer: fine) {
-  .code-copy {
-    opacity: 0;
-  }
-
-  .group:hover > .code-copy,
-  .group:focus-within > .code-copy {
-    opacity: 1;
-  }
 }
