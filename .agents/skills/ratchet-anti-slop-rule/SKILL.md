@@ -15,7 +15,7 @@ Read [the root lint config](../../../.oxlintrc.json), [coverage](../../../tools/
 
 ## Fix and promote
 
-- Start with a coherent group of findings. Preserve caller-visible types, error causes, cleanup, and rendering order. Add a regression test for behavior changes.
+- Start with a coherent group of findings. Preserve caller-visible types, error causes, cleanup, and rendering order. Use [test selection guidance](../package-test-design/SKILL.md) to preserve changed behavior with the smallest relevant example.
 - For a false positive, supply paired fixtures and correct the matcher. Keep a subjective preference advisory until reviewers can state what it protects.
 - Inspect [the baseline](../../../tools/oxlint/baseline.json) after `bun run lint:prune`. Keep only removals of fixed findings. Avoid new suppressions, broad ignore patterns, casts, or changes that move debt between files.
 - In the coverage table, move a rule from advisory to the list of clean areas. Once all applicable areas are clean, remove the restriction for full enforcement. Verify that previously enforced areas remain covered.

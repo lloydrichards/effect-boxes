@@ -13,4 +13,6 @@ Start with [the docs preview](../../../apps/docs/.storybook/preview.ts), [the st
 4. For playback, verify the control's role, name, enabled state, and visible terminal output. Check narrow and wide dimensions for clipping. Confirm that loading a static example removes controls that apply only to animations.
 5. Run `bun run --cwd apps/docs test-storybook`. For toolbar, playback, or packaging changes, run `bun run --cwd apps/docs build-storybook` before `bun run --cwd apps/docs test-storybook:playback`. The playback check starts a local preview of the built site and uses Chromium.
 
+Use the [test selection guidance](../package-test-design/SKILL.md) before adding a parallel replay. Let the story teach the interaction. Keep headless tests for distinct cases such as an interrupted request.
+
 For an audit, report the story ID, what a user sees, and the smallest correction. Prioritize broken controls, misleading output, and examples readers cannot run.
