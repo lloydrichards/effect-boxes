@@ -7,7 +7,7 @@
     ".storybook/*.ts",
     "stories/**/*",
     "scripts/check-terminal-toolbar.ts",
-    "vitest.config.ts"
+    "*.config.ts"
   ],
   "compilerOptions": {
     "rootDirs": [".", "./.react-router/types"],
