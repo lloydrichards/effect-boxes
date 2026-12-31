@@ -69,6 +69,11 @@ export const navigation: NavSection[] = [
         href: "/guides/using-layout",
         description: "Build rows, columns, grids, and tables.",
       },
+      {
+        label: "Using Effect UI",
+        href: "/guides/using-effect-ui",
+        description: "Run stateful terminal components with a Box layout.",
+      },
     ],
   },
   {

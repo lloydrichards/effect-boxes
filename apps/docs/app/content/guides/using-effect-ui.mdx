@@ -1,0 +1,128 @@
+# Using Effect UI
+
+Use `Prompt` for a single question or a short sequence of inputs. Choose
+`@effect-boxes/ui` when several panes keep their own state, share a feed,
+or need to cancel work as the user changes selection. Both run with an
+Effect terminal service.
+
+## Start with a counter
+
+From the repository root, run `bun install --frozen-lockfile` and
+`bun run build`. Save the counter below as `apps/scratchpad/counter.ts`
+and run `bun run apps/scratchpad/counter.ts`. The scratchpad resolves
+`@effect-boxes/ui` from this workspace. Press **A** to increment
+and **Q** to return the count. The view mixes plain text and a Box leaf.
+
+```typescript check
+import { Boxes, BoxesHost } from "@effect-boxes/ui";
+import { Option, Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import * as Box from "effect-boxes/Box";
+
+const Msg = UiSchema.TaggedEnum({ Add: {}, Finish: {}, Ignore: {} });
+const Events = UiSchema.TaggedEnum({ Submitted: { count: Schema.Finite } });
+const Counter = Boxes.component({
+  name: "Counter",
+  model: Schema.Struct({ count: Schema.Finite }),
+  message: Msg,
+  events: Events,
+}).make({
+  init: () => ({ count: 0 }),
+  update: {
+    Add: ($) => $.evolve({ count: $.model.count + 1 }),
+    Finish: ($) => $.emit(Events.Submitted($.model)),
+    Ignore: ($) => $.evolve({}),
+  },
+  view: (h, model) =>
+    h.row
+      .focused(true)
+      .on("key", ({ key }) =>
+        key.name === "q" ? Msg.Finish() : key.name === "a" ? Msg.Add() : Msg.Ignore()
+      )
+      .children("Count ", h.box.value(Box.text(String(model.count)))),
+});
+
+const program = BoxesHost.run(Counter, () => ({}), (event) =>
+  Option.some(event.count)
+);
+
+import { NodeRuntime, NodeTerminal } from "@effect/platform-node";
+import { Effect } from "effect";
+
+NodeRuntime.runMain(program.pipe(Effect.provide(NodeTerminal.layer)));
+```
+
+`BoxesHost.run` takes a root component, a function from terminal size to
+props, and a function from emitted events to an optional result. Return
+`Option.none()` to keep running. Give the session exclusive access to
+the terminal until it restores the screen.
+
+## Move a Prompt view into a component
+
+1. Keep the function that lays out the content as a Box. Pass the result to
+   `h.box.value` and leave ANSI encoding and cursor movement to the host.
+2. Move the initial state to `init`. Translate keys into messages with
+   `.on("key", …)` and update the model in `update`. Keep focus in the model.
+   Use `h.text.value` when adjacent strings must occupy separate cells.
+3. Give each child a stable key. Put a shared stream subscription on the
+   parent so switching panes keeps one reader. Emit an event to finish.
+4. Test with `BoxesTest.mount` from `@effect-boxes/ui/testing` inside
+   `Effect.scoped`. Wait for `nextFrame` after each visible change. The
+   writer can skip intermediate paints when the terminal is busy.
+
+## Compare journeys from Zürich HB to Grindelwald
+
+How much later will you arrive if you give yourself one extra minute to
+change trains? Demo 14 starts offline with departures from 18:30 CET on
+29 December 2026. After building the workspace, run it from the repository
+root with Bun or Node.
+
+```bash
+bun run apps/scratchpad/14-swiss-rail.ts
+# Or use Node from the scratchpad workspace
+(cd apps/scratchpad && node --import tsx 14-swiss-rail.ts)
+```
+
+In Storybook, open **Guides → Using Effect UI → Swiss Rail**. **Explorer**
+fits the canvas. **Walkthrough** replays the same recorded journey at fixed
+terminal sizes, then returns to the canvas. Both run offline.
+
+1. Press **P** to pin the 18:32 departure as A. It arrives at 21:10 after
+   six-minute changes in Bern and Interlaken Ost. Press **→** to raise the
+   minimum from six to seven minutes. The first result now leaves at 19:02
+   and arrives at 22:40. The shared time axis shows where those 90 minutes
+   went. You leave 30 minutes later and spend an extra hour on the journey.
+2. Press **↑** to select A, then **B** to inspect the train on platform 32.
+   Six of the 16 coaches have second-class seats and bicycle facilities,
+   four in sector D and two in B. These markings describe equipment and
+   do not guarantee space. Use **1** or **2** to change class, **B** to
+   toggle the bike filter and **↑** or **↓** to move between sectors.
+3. Press **Escape** to return to A, then **Enter** and **↓** to select
+   Interlaken Ost. You arrive on platform 5 at 20:28 and leave from 2B
+   at 20:34. In **Explorer**, choose **32 × 8** from the terminal toolbar.
+   Platform 2B stays visible. **Walkthrough** resizes automatically from
+   96 × 28 to 40 × 24 and then 40 × 10. You can try those sizes in the CLI.
+4. Press **Enter** to see intermediate stops on the final ride. Press
+   **Escape** to return to the itinerary. Use **↑** and **↓** to select
+   any ride, skipping walks. The itinerary opens on the ride after the
+   first transfer, so **↑** from there selects the first ride.
+
+**Escape** closes one detail at a time. **Q** quits and **Ctrl+C** cancels.
+Both restore the terminal. In Storybook, **Tab** moves focus out of the
+terminal and **Restart prompt** starts the recording again.
+
+### Try current departures
+
+For a live search on the same route, run
+`bun run apps/scratchpad/14-swiss-rail.ts --live` or append `--live` to
+the Node command. This standalone option needs a network connection and
+requires no API key. Use **←** or **→** to edit the minimum, **Enter** to
+submit it or **Escape** to discard the draft. Searches use the same departure
+time until you press **R** to refresh. After a failed request, use **R** to
+retry. Coach information may be unavailable for some departures.
+
+The scratchpad uses data from [opentransportdata.swiss](https://opentransportdata.swiss/)
+via the [Transport API](https://transport.opendata.ch/docs.html). The recorded
+searches and coach details were captured between 18:23 and 18:24 CET on
+29 December 2026. The planner and its data stay in the scratchpad, outside
+the `@effect-boxes/ui` package.
