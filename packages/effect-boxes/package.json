@@ -78,7 +78,6 @@
   "scripts": {
     "clean": "git clean -xdf dist node_modules .cache .turbo docs tsconfig.tsbuildinfo",
     "build": "tsdown && tsc --project tsconfig.build.json && tsc --project compatibility/node-next/tsconfig.json",
-    "lint": "biome lint .",
     "test": "vitest run",
     "type-check": "tsc --noEmit",
     "docs:check": "bun run scripts/check-tsdoc.ts && bun run scripts/extract-examples.ts && tsc --noEmit -p docs/examples/tsconfig.json",

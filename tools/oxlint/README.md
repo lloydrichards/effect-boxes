@@ -1,0 +1,43 @@
+# Keep new code clean
+
+Run `bun run lint` from the repository root. It checks source files, tests, and
+examples, including untracked TypeScript files. It rebuilds library declarations
+and generates React Router types so a clean checkout works. The root command
+runs outside Turbo because its result depends on Git history.
+
+| Command | Use it to |
+| --- | --- |
+| `bun run lint:audit --details` | See the full Oxlint report, including advice and inherited findings. |
+| `bun run lint:rules` | Check the custom plugins, expected diagnostics, boundaries, and policy. |
+| `bun run lint:prune` | Remove resolved findings after a fix. New findings block the write. |
+
+## Fix a failure
+
+Read the file, location, rule, and message. Fix the code. If the same rule
+fires on valid code, add a valid fixture and narrow the rule. Never add a new
+baseline entry. On a rename, clear inherited findings in the moved file.
+After a fix, commit the smaller baseline with the change.
+
+The baseline records each inherited rule, path, and source span. Repeating
+a line consumes another entry. Inserting unrelated lines leaves the match
+intact. Changing a line requires fixing any finding on it. A deletion cannot
+pay for a new violation elsewhere. The UI package has no inherited entries.
+
+## Expand coverage
+
+The [Oxlint configuration](../../.oxlintrc.json) defines the complete audit.
+The [coverage file](coverage.json) lists only exceptions. A missing rule runs
+everywhere. An array enforces a rule in the named areas. The value `audit`
+keeps a check visible without blocking a PR. Remove the entry to enforce the
+rule everywhere. Run the audit first and fix the affected code before expanding
+coverage. Test policy changes against the immediate parent commit with
+`LINT_BASE=<full SHA> bun run lint`.
+
+Keep library source independent of terminal adapters and runtime packages.
+Place environment access in the executable. A typed fixture may use
+`@ts-expect-error` with a reason. Suppressions cannot replace normal validation.
+The compiler owns the allowlist for experimental Effect APIs.
+
+See [plugin sources](anti-slop/UPSTREAM.md) for licenses and local changes.
+Plugin TypeScript has a dedicated strict compiler project and rule fixtures.
+Biome formats project sources and checks CSS. Oxlint checks TypeScript and JSX.

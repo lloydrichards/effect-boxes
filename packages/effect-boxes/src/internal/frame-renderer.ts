@@ -34,7 +34,7 @@ export const resolve: <A>(
 const decodeLines = Schema.decodeUnknownEffect(Schema.Array(Schema.String));
 
 const decodeRow = Schema.decodeUnknownEffect(
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: Reject row-changing terminal controls after removing SGR.
+  // Reject row-changing terminal controls after removing SGR.
   Schema.String.check(Schema.isPattern(/^[^\u0000-\u001f\u007f-\u009f]*$/u))
 );
 
@@ -79,7 +79,7 @@ export const encode = dual<
     for (const line of encoded) {
       // SGR changes style without moving the cursor. Other controls can
       // invalidate ownership even when a width calculator strips them.
-      // biome-ignore lint/suspicious/noControlCharactersInRegex: Accept only geometry-neutral SGR escapes.
+      // Accept only geometry-neutral SGR escapes.
       const visible = line.replace(/(?:\u001b\[|\u009b)[0-9;:]*m/g, "");
       const row = yield* decodeRow(visible).pipe(
         Effect.mapError(

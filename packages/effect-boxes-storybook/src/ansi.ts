@@ -67,7 +67,7 @@ export function renderTerminalPreview(input: string): string {
  * @category utilities
  */
 export function prepareTerminalPreview(input: string): string {
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: SGR starts with the ESC control character.
+  // SGR starts with the ESC control character.
   return input.replace(/\u001b\[([\d;]*)m/g, (sequence, parameters: string) => {
     const codes = parameters.split(";");
     if (

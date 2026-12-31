@@ -9,7 +9,7 @@ interface PreviewProps {
 
 export function AnsiPreview({ input, label }: PreviewProps): ReactElement {
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable frame must be reachable by keyboard.
+    // The scrollable frame must be reachable by keyboard.
     <section className="effect-boxes-preview" aria-label={label} tabIndex={0}>
       <pre dangerouslySetInnerHTML={{ __html: renderTerminalPreview(input) }} />
     </section>
@@ -18,7 +18,7 @@ export function AnsiPreview({ input, label }: PreviewProps): ReactElement {
 
 export function PlainPreview({ input, label }: PreviewProps): ReactElement {
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable output must be reachable by keyboard.
+    // The scrollable output must be reachable by keyboard.
     <section className="effect-boxes-preview" aria-label={label} tabIndex={0}>
       <pre>{input}</pre>
     </section>

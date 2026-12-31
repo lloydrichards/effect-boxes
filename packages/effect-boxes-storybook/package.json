@@ -45,7 +45,6 @@
   ],
   "scripts": {
     "build": "tsc",
-    "lint": "biome lint .",
     "type-check": "tsc --noEmit",
     "test": "vitest run"
   },

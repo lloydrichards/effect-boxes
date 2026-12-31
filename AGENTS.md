@@ -56,7 +56,11 @@ are needed, not when you anticipate they might be useful in the future.
 ## Lint and package skills
 
 Use the local skills under `.agents/skills` for Effect development, test design,
-benchmarks, JSDoc and Storybook.
+benchmarks, JSDoc and Storybook. For rule maintenance, use `maintain-anti-slop`.
+Use `ratchet-anti-slop-rule` when expanding coverage. See
+[the lint guide](tools/oxlint/README.md) for the enforcement policy.
+After a fix, run `bun run lint:prune` and commit only baseline removals.
+Never add a new entry to the baseline.
 
 ## 🧱 Project Structure & Library Architecture
 
@@ -344,7 +348,8 @@ bench(
 
 Run commands from the repository root unless stated otherwise. Tests use
 Vitest through the package scripts; do not substitute Bun's native `bun test`.
-This project uses **Bun** as the runtime and **Biome** for linting/formatting:
+This project uses **Bun** as the runtime and **Oxlint** for TypeScript lint.
+Biome formats sources and checks CSS.
 
 The package manager and CI use Bun 1.4.4. The library workspace resolves
 `typescript` to the TypeScript 6 compatibility package for docgen's compiler API

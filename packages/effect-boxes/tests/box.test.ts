@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/suspicious/noExplicitAny: Testing runtime rather than build */
 import { pipe, String } from "effect";
 import * as Equal from "effect/Equal";
 import * as Hash from "effect/Hash";

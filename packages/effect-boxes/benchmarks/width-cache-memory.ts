@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/suspicious/noConsole: Standalone memory measurement. */
 import * as Box from "../src/Box";
 import * as Width from "../src/internal/width";
 

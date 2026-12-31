@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/suspicious/noConsole: Testing files */
 import { Array, pipe } from "effect";
 import { describe, test } from "vitest";
 import * as Ansi from "../src/Ansi";

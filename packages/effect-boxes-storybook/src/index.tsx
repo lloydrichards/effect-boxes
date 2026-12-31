@@ -35,7 +35,7 @@ export function BoxPreview({
     )
   );
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: The scrollable preview must be reachable by keyboard.
+    // The scrollable preview must be reachable by keyboard.
     <section className="effect-boxes-preview" aria-label={label} tabIndex={0}>
       <pre
         style={{
