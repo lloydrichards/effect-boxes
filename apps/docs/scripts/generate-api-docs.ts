@@ -3,7 +3,7 @@
 /**
  * generate-api-docs.ts
  *
- * Runs @effect/docgen on the effect-boxes package, then transforms the output
+ * Runs @effect/docgen on the core and UI packages, then transforms the output
  * into MDX files for the docs app at apps/docs/app/content/api/.
  *
  * Intended to run as a prebuild step in apps/docs.
@@ -13,12 +13,15 @@ import { BunRuntime, BunServices } from "@effect/platform-bun";
 import { createProcessor } from "@mdx-js/mdx";
 import {
   Array as Arr,
+  Config,
   Console,
+  Data,
   Effect,
   FileSystem,
   Path,
   pipe,
-  String as Str,
+  Schema,
+  Stream,
 } from "effect";
 import { format } from "prettier";
 import remarkGfm from "remark-gfm";
@@ -26,6 +29,8 @@ import {
   escapeLineForMdx,
   finalizeApiContent,
   normalizeExampleFences,
+  prepareUiReference,
+  uiPages,
   validateModuleFiles,
 } from "./api-docs-generation";
 import { publishApi } from "./api-docs-publication";
@@ -67,7 +72,7 @@ const bumpHeadings = (content: string): string =>
 const promoteFirstHeading = (content: string): string =>
   content.replace(/^#{2,6} /m, "# ");
 
-const transformContent = (content: string): string =>
+const transformContent = (content: string, title: string): string =>
   pipe(
     content,
     stripFrontmatter,
@@ -75,56 +80,100 @@ const transformContent = (content: string): string =>
     stripInlineToc,
     bumpHeadings,
     promoteFirstHeading,
-    (text) => text.replace(/^# (\w+)\.ts overview$/m, "# $1"),
+    (text) => text.replace(/^# (\w+)\.ts overview$/m, `# ${title}`),
     escapeMdxUnsafe,
     finalizeApiContent
   );
 
-const toOutputName = (file: string): string =>
-  pipe(
-    file,
-    Str.replace(/\.ts\.md$/, ""),
-    Str.toLowerCase,
-    (name) => `${name}.mdx`
-  );
+class DocgenError extends Data.TaggedError("DocgenError")<{
+  readonly message: string;
+  readonly cause?: unknown;
+}> {}
 
-// --- Main program ---
+const readJson = Schema.decodeEffect(Schema.fromJsonString(Schema.JsonObject));
 
-const program = Effect.gen(function* () {
+const mdxParser = createProcessor({ remarkPlugins: [remarkGfm] });
+const stagePage = Effect.fn("Docgen.stagePage")(function* (
+  directory: string,
+  file: string,
+  content: string
+) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-
-  const root = path.resolve(import.meta.dirname, "../../..");
-  const pkg = path.join(root, "packages/effect-boxes");
-  const apiDir = path.join(root, "apps/docs/app/content/api");
-  const staging = yield* fs.makeTempDirectoryScoped({
-    directory: pkg,
-    prefix: ".docgen-",
+  const mdx = yield* Effect.tryPromise({
+    try: async () => {
+      const formatted = await format(content, { parser: "mdx" });
+      mdxParser.parse(formatted);
+      return formatted;
+    },
+    catch: (cause) =>
+      new DocgenError({ message: `Cannot prepare ${file}`, cause }),
   });
+  yield* fs.writeFileString(path.join(directory, file), mdx);
+});
+
+// Core and UI have separate docgen projects for source links and examples.
+const generatePackage = Effect.fn("Docgen.generatePackage")(function* (
+  name: "effect-boxes" | "effect-boxes-ui",
+  root: string,
+  work: string,
+  stagedApi: string
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const pkg = path.join(root, "packages", name);
+  const core = path.join(root, "packages/effect-boxes");
+  const ui = name === "effect-boxes-ui";
+  const staging = path.join(work, name);
+  yield* fs.makeDirectory(staging);
   const sourceDir = path.join(staging, "src");
   const docgenOut = path.join(staging, "output/modules");
-  const stagedApi = path.join(staging, "api");
-  const config = JSON.parse(
-    yield* fs.readFileString(path.join(pkg, "docgen.json"))
+  const config = yield* readJson(
+    yield* fs.readFileString(path.join(core, "docgen.json"))
   );
-  yield* fs.copyFile(
-    path.join(pkg, "package.json"),
-    path.join(staging, "package.json")
+  const manifest = yield* readJson(
+    yield* fs.readFileString(path.join(pkg, "package.json"))
   );
+  yield* fs.writeFileString(
+    path.join(staging, "package.json"),
+    JSON.stringify({
+      homepage: "https://github.com/lloydrichards/effect-boxes",
+      ...manifest,
+    })
+  );
+  const coreSources = path.join(core, "src/*");
+  if (ui) {
+    yield* fs.writeFileString(
+      path.join(staging, "tsconfig.json"),
+      JSON.stringify({
+        extends: "../../tsconfig.docgen.json",
+        compilerOptions: {
+          strict: true,
+          paths: { "effect-boxes/*": [coreSources] },
+        },
+      })
+    );
+  }
   yield* fs.writeFileString(
     path.join(staging, "docgen.json"),
     JSON.stringify({
       ...config,
       srcDir: "src",
       outDir: "output",
-      parseCompilerOptions: "../tsconfig.docgen.json",
+      parseCompilerOptions: ui ? "tsconfig.json" : "../../tsconfig.docgen.json",
       examplesCompilerOptions: {
         strict: true,
         skipLibCheck: true,
         target: "ES2022",
         module: "ESNext",
         moduleResolution: "Bundler",
-        paths: { "effect-boxes/*": ["../../src/*"] },
+        paths: ui
+          ? {
+              "effect-boxes/*": [coreSources],
+              "@effect-boxes/ui": ["../../src/index.ts"],
+              "@effect-boxes/ui/testing": ["../../src/testing.ts"],
+            }
+          : { "effect-boxes/*": ["../../src/*"] },
       },
     })
   );
@@ -146,21 +195,21 @@ const program = Effect.gen(function* () {
 
   // Run docgen in the staged package; explicit CLI source links avoid docgen's
   // homepage-derived links (this version ignores srcLink in docgen.json).
-  yield* Console.log("Running @effect/docgen...");
+  yield* Console.log(`Running @effect/docgen for ${name}...`);
 
   const pathEnv = [
-    path.join(pkg, "node_modules/.bin"),
+    path.join(core, "node_modules/.bin"),
     path.join(root, "node_modules/.bin"),
-    process.env.PATH ?? "",
+    yield* Config.String("PATH").pipe(Config.withDefault("")),
   ].join(":");
 
   const result = yield* Effect.tryPromise({
-    try: () => {
+    try: async () => {
       const proc = Bun.spawn(
         [
           "docgen",
           "--srcLink",
-          "https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/",
+          `https://github.com/lloydrichards/effect-boxes/blob/main/packages/${name}/src/`,
         ],
         {
           cwd: staging,
@@ -169,48 +218,82 @@ const program = Effect.gen(function* () {
           stderr: "pipe",
         }
       );
-      return proc.exited.then(async (code) => ({
-        code,
-        stdout: await new Response(proc.stdout).text(),
-        stderr: await new Response(proc.stderr).text(),
-      }));
+      const [code, stdout, stderr] = await Promise.all([
+        proc.exited,
+        new Response(proc.stdout).text(),
+        new Response(proc.stderr).text(),
+      ]);
+      return { code, stdout, stderr };
     },
-    catch: (e) => ({ _tag: "DocgenSpawnError" as const, cause: e }),
+    catch: (cause) =>
+      new DocgenError({ message: `Cannot run docgen for ${name}`, cause }),
   });
 
   if (result.stdout) yield* Console.log(result.stdout);
   if (result.stderr) yield* Console.error(result.stderr);
   if (result.code !== 0) {
-    return yield* Effect.fail(
-      new Error(
-        `Docgen failed with exit code ${result.code}; existing API pages were preserved.`
-      )
-    );
+    return yield* new DocgenError({
+      message: `Docgen failed with exit code ${result.code} for ${name}. Existing API pages were preserved.`,
+    });
   }
 
   const allFiles = yield* fs.readDirectory(docgenOut);
-  yield* Effect.try(() => validateModuleFiles(allFiles));
+  yield* Effect.try({
+    try: () =>
+      validateModuleFiles(
+        allFiles,
+        ui ? Array.from(uiPages.keys()) : undefined
+      ),
+    catch: (cause) =>
+      new DocgenError({ message: `Invalid API modules for ${name}`, cause }),
+  });
   const mdFiles = allFiles.filter((file) => file.endsWith(".ts.md"));
-  yield* fs.makeDirectory(stagedApi);
-  const mdxParser = createProcessor({ remarkPlugins: [remarkGfm] });
   yield* Effect.forEach(
     mdFiles,
     (file) =>
       Effect.gen(function* () {
-        const content = yield* fs.readFileString(path.join(docgenOut, file));
-        const outputName = toOutputName(file);
-        const mdx = yield* Effect.tryPromise(() =>
-          format(transformContent(content), { parser: "mdx" })
+        const content = yield* fs
+          .stream(path.join(docgenOut, file))
+          .pipe(Stream.decodeText(), Stream.mkString);
+        const moduleName = file.replace(/\.ts\.md$/, "");
+        const page = ui ? uiPages.get(moduleName) : undefined;
+        const outputName = `${page?.slug ?? moduleName.toLowerCase()}.mdx`;
+        yield* stagePage(
+          stagedApi,
+          outputName,
+          transformContent(
+            ui ? prepareUiReference(content) : content,
+            page?.title ?? moduleName
+          )
         );
-        yield* Effect.try(() => mdxParser.parse(mdx));
-        yield* fs.writeFileString(path.join(stagedApi, outputName), mdx);
       }),
     { discard: true }
   );
 
-  // Publish the complete directory only after every module has been generated.
+  return mdFiles.length;
+});
+
+const program = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const root = path.resolve(import.meta.dirname, "../../..");
+  const apiDir = path.join(root, "apps/docs/app/content/api");
+  const staging = yield* fs.makeTempDirectoryScoped({
+    directory: path.join(root, "packages/effect-boxes"),
+    prefix: ".docgen-",
+  });
+  const stagedApi = path.join(staging, "api");
+  yield* fs.makeDirectory(stagedApi);
+  const core = yield* generatePackage("effect-boxes", root, staging, stagedApi);
+  const ui = yield* generatePackage(
+    "effect-boxes-ui",
+    root,
+    staging,
+    stagedApi
+  );
+
   yield* publishApi(fs, stagedApi, apiDir, path.join(staging, "previous-api"));
-  yield* Console.log(`Published ${mdFiles.length} API pages.`);
+  yield* Console.log(`Published ${core + ui} API pages.`);
 
   yield* Console.log("API docs generation complete.");
 }).pipe(Effect.scoped, Effect.provide(BunServices.layer));

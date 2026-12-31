@@ -17,6 +17,7 @@ import {
   escapeLineForMdx,
   finalizeApiContent,
   normalizeExampleFences,
+  prepareUiReference,
   validateModuleFiles,
 } from "../../../apps/docs/scripts/api-docs-generation";
 import { publishApi } from "../../../apps/docs/scripts/api-docs-publication";
@@ -70,6 +71,19 @@ describe("API documentation generation", () => {
     expect(normalizeExampleFences(normalized)).toBe(normalized);
   });
 
+  it("checks UI examples without inventing constructors for incomplete class signatures", () => {
+    const example = "**Example**\n\n```ts\nnew HostError({ cause })\n```";
+    const incomplete = "**Signature**\n\n```ts\ndeclare class HostError\n```";
+    const complete =
+      "**Signature**\n\n```ts\ndeclare class Host { run(): void }\n```";
+    const generated = prepareUiReference(
+      [example, incomplete, complete].join("\n\n")
+    );
+    expect(generated).toContain("```ts check\nnew HostError({ cause })");
+    expect(generated).not.toContain("declare class HostError");
+    expect(generated).toContain(complete);
+  });
+
   it("rejects missing modules and unexpected internal modules", () => {
     const files = [
       "Annotation",
@@ -102,6 +116,17 @@ describe("API publication", () => {
       "Incomplete API output",
     ],
     [
+      "a missing UI module after core generation succeeds",
+      `mkdir -p output/modules
+      if [ "$(basename "$PWD")" = effect-boxes-ui ]; then
+        modules="Boxes BoxesHost Types"
+      else
+        modules="Annotation Ansi Box Cmd FrameEncoder Html Layout Reactive Renderer"
+      fi
+      for module in $modules; do printf '# %s.ts overview\n' "$module" > output/modules/$module.ts.md; done`,
+      "Missing: testing.ts.md",
+    ],
+    [
       "invalid MDX in a complete output set",
       "mkdir -p output/modules; for module in Annotation Ansi Box Cmd FrameEncoder Html Layout Reactive Renderer; do printf '# Module\\nUnclosed <Tag' > output/modules/$module.ts.md; done",
       "Unexpected end of file",
@@ -116,6 +141,9 @@ describe("API publication", () => {
       mkdirSync(scripts, { recursive: true });
       mkdirSync(join(pkg, "src"), { recursive: true });
       mkdirSync(join(pkg, "node_modules/.bin"), { recursive: true });
+      const ui = join(root, "packages/effect-boxes-ui");
+      mkdirSync(join(ui, "src"), { recursive: true });
+      writeFileSync(join(ui, "package.json"), '{"name":"@effect-boxes/ui"}');
       mkdirSync(api, { recursive: true });
       symlinkSync(
         join(repository, "node_modules"),

@@ -6,7 +6,8 @@ All layout operations return new boxes without changing the originals.
 
 ## Render your first box
 
-Install the library and its Effect 4 peer dependency:
+For text layouts, install the library and its Effect 4 peer dependency.
+For a stateful terminal app, [preview the Effect UI host](/guides/using-effect-ui).
 
 ```bash
 npm install effect-boxes "effect@^4"
@@ -31,6 +32,9 @@ For styled terminal output, use `Box.renderPrettySync`.
 - **Build an interactive terminal tool.** After [Rendering](/guides/rendering),
   read [Using Cmd](/guides/using-cmd) and build the [Select prompt](/tutorials/select-prompt).
   [Using Reactive](/guides/using-reactive) explains position tracking.
+- **Keep state across key presses and resizes.** [Build a ticket counter](/tutorials/ticket-counter)
+  with Effect UI. [Using Effect UI](/guides/using-effect-ui) shows how to move
+  a Prompt view into a component and run the Swiss Rail demo.
 - **Render HTML.** Start with [Using Box](/guides/using-box) and
   [Using Annotation](/guides/using-annotation), then follow [Using Html](/guides/using-html).
   [Rendering](/guides/rendering) explains how renderer layers select the output target.

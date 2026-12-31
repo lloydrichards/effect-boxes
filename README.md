@@ -28,12 +28,15 @@ Effect Boxes is a TypeScript library inspired by Haskell's
 
 ## Installation
 
+For a stateful terminal app, follow the [Effect UI installation guide](https://effect-boxes.lloydrichards.dev/guides/using-effect-ui#install-the-terminal-host).
+For text layouts, install effect-boxes and Effect 4.
+
 ```bash
-npm install effect-boxes
+npm install effect-boxes "effect@^4"
 # or
-bun add effect-boxes
+bun add effect-boxes "effect@^4"
 # or
-pnpm add effect-boxes
+pnpm add effect-boxes "effect@^4"
 ```
 
 ## Quick Example
@@ -62,6 +65,9 @@ Full documentation, guides, and API reference are available at
 For library-specific details (modules, usage guides, common patterns), see the
 [package README](./packages/effect-boxes/README.md).
 
+For a stateful terminal app, [build a ticket counter](https://effect-boxes.lloydrichards.dev/tutorials/ticket-counter)
+or [run the Swiss Rail demo](https://effect-boxes.lloydrichards.dev/guides/using-effect-ui#compare-journeys-from-zürich-hb-to-grindelwald).
+
 ## Repository Structure
 
 This project is organized as a monorepo:
@@ -69,6 +75,7 @@ This project is organized as a monorepo:
 | Path                                               | Description                     |
 | -------------------------------------------------- | ------------------------------- |
 | [`packages/effect-boxes`](./packages/effect-boxes) | Core library (published to npm) |
+| [`@effect-boxes/ui`](./packages/effect-boxes-ui) | Terminal host for Effect UI components and headless tests |
 | [`@effect-boxes/storybook`](./packages/effect-boxes-storybook) | Storybook framework for terminal previews and interaction tests |
 | [`apps/docs`](./apps/docs)                         | Documentation website           |
 | [`apps/scratchpad`](./apps/scratchpad)             | Development playground          |

@@ -1,0 +1,43 @@
+# UI types
+
+[Install `@effect-boxes/ui`](/guides/using-effect-ui#install-the-terminal-host)
+
+`import type { Content, Snapshot } from "@effect-boxes/ui"`
+
+The [terminal host](/api/boxeshost) commits a layout before it encodes the terminal output.
+The annotation parameter `A` defaults to `unknown`. A typed value can carry a union
+such as `Route | Platform`. The renderer still checks the data when it paints the frame.
+
+---
+
+## models
+
+### Content (type alias)
+
+Represents one Box or a flat stack of layers with annotation type `A`.
+
+**Signature**
+
+```ts
+type Content<A = unknown> = Box.Box<A> | Layout.Stack<A>;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-ui/src/Types.ts#L19)
+
+### Snapshot (interface)
+
+Records a committed layout and the terminal dimensions at commit time.
+The host increments `revision` for each commit. The writer can skip revisions
+when a newer frame replaces a pending one.
+
+**Signature**
+
+```ts
+export interface Snapshot<A = unknown> {
+  readonly revision: number;
+  readonly size: Terminal.Size;
+  readonly content: Content<A>;
+}
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-ui/src/Types.ts#L27)

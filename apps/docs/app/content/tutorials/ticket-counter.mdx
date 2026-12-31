@@ -1,0 +1,200 @@
+# Build a ticket counter
+
+Build a terminal app that asks how many people will travel from Zürich to
+Grindelwald. We'll change the count with the arrow keys, resize the terminal,
+and return the count to the caller. The app runs offline and makes no booking.
+
+```text
+Zürich HB → Grindelwald    Passengers  1
+↑ Add   ↓ Remove   Enter Confirm
+```
+
+## Create a Node.js project
+
+> **Prerelease** — `@effect-boxes/ui` is not on npm yet. The setup commands
+> below will work after the first release.
+
+Use Node.js 24 and npm. Create a directory for the counter and enable ES modules.
+
+```sh
+mkdir ticket-counter
+cd ticket-counter
+npm init -y
+npm pkg set type=module
+```
+
+Install the terminal host and its peer dependencies. The Node adapter
+gives the app access to your terminal.
+
+```sh
+npm install --save-exact @effect-boxes/ui@0.1.0 effect-boxes@0.18.2 \
+  effect@4.2.2 @effect/platform-node@4.2.2
+```
+
+Save `counter.ts`, `main.ts`, and `check.ts` next to `package.json`.
+Node.js 24 runs these TypeScript files directly.
+
+## Lay out the counter
+
+Save this component in `counter.ts`. The model starts with one passenger.
+The view reads the width from its props. When the terminal has fewer than
+48 columns, the view moves the count to its own line.
+
+```typescript check file=counter.ts storybook=counter:program
+import { Boxes, BoxesHost } from "@effect-boxes/ui"
+import { Effect, Option, Schema, Terminal } from "effect"
+import { UiSchema } from "effect/ui"
+import * as Box from "effect-boxes/Box"
+
+const Msg = UiSchema.TaggedEnum({ Add: {}, Remove: {}, Confirm: {} })
+const Events = UiSchema.TaggedEnum({ Book: { count: Schema.Finite } })
+
+const Counter = Boxes.component({
+	name: "TicketCounter",
+	props: Schema.Struct({ columns: Schema.Finite }),
+	model: Schema.Struct({ count: Schema.Finite }),
+	message: Msg,
+	events: Events,
+}).make({
+	init: () => ({ count: 1 }),
+	update: {
+		Add: ($) => $.evolve({ count: $.model.count + 1 }),
+		Remove: ($) => $.evolve({ count: Math.max(1, $.model.count - 1) }),
+		Confirm: ($) => $.emit(Events.Book($.model)),
+	},
+	view: (h, model) => {
+		const route = h.text.value("Zürich HB → Grindelwald")
+		const count = h.box.value(Box.text(`Passengers  ${model.count}`))
+		const compact = h.props.columns < 48
+		return h.column
+			.on("key", ({ key }) => {
+				if (key.name === "up") return Msg.Add()
+				if (key.name === "down") return Msg.Remove()
+				if (key.name === "enter" || key.name === "return") return Msg.Confirm()
+			})
+			.children(
+				compact ? h.column.children(route, count) : h.row.children(route, "    ", count),
+				compact ? "↑ ↓ Change   Enter Confirm" : "↑ Add   ↓ Remove   Enter Confirm"
+			)
+	},
+})
+
+export const tickets = BoxesHost.run(
+	Counter,
+	({ columns }) => ({ columns }),
+	(event) => Option.some(event.count)
+)
+
+export const program = Effect.gen(function* () {
+	const terminal = yield* Terminal.Terminal
+	const count = yield* tickets
+	yield* terminal.display(`Confirmed for ${count}\n`)
+})
+```
+
+Pressing **Enter** sends `Confirm` to the component. The component emits
+`Book` with the current count. `Option.some(event.count)` ends the session.
+The program prints the count after the host restores your shell.
+
+## Run the app
+
+Save the terminal adapter in `main.ts`.
+
+```typescript check file=main.ts
+import { NodeRuntime, NodeTerminal } from "@effect/platform-node"
+import { Effect } from "effect"
+import { program } from "./counter.ts"
+
+NodeRuntime.runMain(program.pipe(Effect.provide(NodeTerminal.layer)))
+```
+
+Open a terminal at least 48 columns wide. Run the app.
+
+```sh
+node main.ts
+```
+
+1. Press **↓**. The count stays at one.
+2. Press **↑** twice. The count changes to three.
+3. Narrow the terminal to 32 columns. The count stays at three.
+
+```text
+Zürich HB → Grindelwald
+Passengers  3
+↑ ↓ Change   Enter Confirm
+```
+
+Press **↓** once, then press **Enter**. The terminal returns to your shell
+and prints `Confirmed for 2`.
+
+## Replay the trip without a terminal
+
+Save this test in `check.ts`. Mount `tickets` directly to inspect its return
+value. Wait for a frame after each visible change. The host can skip
+intermediate frames if you send several keys before it paints.
+
+```typescript check file=check.ts
+import { BoxesTest } from "@effect-boxes/ui/testing"
+import { Effect } from "effect"
+import { tickets } from "./counter.ts"
+
+const check = Effect.gen(function* () {
+	const app = yield* BoxesTest.mount(tickets, { columns: 60, rows: 4 })
+	const first = yield* app.nextFrame
+	if (!first.includes("Passengers  1")) throw new Error("Missing initial count")
+
+	yield* app.press("up")
+	const next = yield* app.nextFrame
+	if (!next.includes("Passengers  2")) throw new Error("Missing second passenger")
+
+	yield* app.resize({ columns: 32, rows: 4 })
+	const compact = yield* app.nextFrame
+	if (!compact.includes("Passengers  2") || !compact.includes("↑ ↓ Change")) {
+		throw new Error("Resize changed the count or kept the wide layout")
+	}
+
+	yield* app.press("enter")
+	return yield* app.join
+})
+
+const count = await Effect.runPromise(check.pipe(Effect.scoped, Effect.timeout("5 seconds")))
+if (count !== 2) throw new Error("Unexpected passenger count")
+console.log(`Confirmed for ${count}`)
+```
+
+Run the test in the same directory.
+
+```sh
+node check.ts
+```
+
+The test prints `Confirmed for 2` without opening a full-screen session.
+
+## Try the counter in Storybook
+
+To run the same counter in a browser, [install and configure Storybook](/guides/using-storybook#install-and-configure-storybook)
+in `ticket-counter`. Keep the versions of Effect and effect-boxes you installed above.
+
+Create `src/counter.stories.ts`. Import `program` from `counter.ts` so Storybook
+can supply its own terminal.
+
+```typescript check file=src/counter.stories.ts
+import type { StoryObj } from "@effect-boxes/storybook"
+import { program } from "../counter.ts"
+
+export default { title: "Terminal/Ticket counter" }
+export const Interactive: StoryObj = { render: () => program }
+```
+
+Run `npx storybook dev --port 6006`. Open **Terminal → Ticket counter → Interactive**.
+Click the terminal, press **↑**, then press **Enter**. The preview shows
+`Confirmed for 2`.
+
+## Extend the counter
+
+Follow [Using Effect UI](/guides/using-effect-ui) to compare journeys in
+the Swiss Rail demo. To style a group of annotated boxes, see
+[typed layouts](/guides/typed-layouts).
+
+The API pages cover [component builders](/api/boxes),
+[terminal sessions](/api/boxeshost), and [headless tests](/api/boxestest).

@@ -1,4 +1,30 @@
-/** Full-screen terminal sessions for Effect UI. */
+/**
+ * [Install `@effect-boxes/ui`](/guides/using-effect-ui#install-the-terminal-host)
+ *
+ * `import { BoxesHost } from "@effect-boxes/ui"`
+ *
+ * The host runs a [Boxes component](/api/boxes) on an Effect `Terminal`.
+ * It uses the alternate screen, hides the cursor, and disables automatic wrapping.
+ * Concurrent output can overwrite the display.
+ *
+ * ## Session lifetime
+ *
+ * ### Props and resizing
+ *
+ * `props(size)` receives the terminal dimensions at startup and on resize.
+ * The usable width is `Math.max(0, size.columns - 1)`. The height is `size.rows`.
+ * The host clips and pads each [frame](/api/ui-types) to this area.
+ * One write can run while one frame waits. A newer frame replaces the waiting frame.
+ *
+ * ### Completion and cleanup
+ *
+ * `onEmit(event)` returns `Option.none()` to continue or `Option.some(result)` to finish.
+ * The first result wins. Cleanup waits for the active write, restores the wrap mode,
+ * shows the cursor, and leaves the alternate screen. A blocked write can delay exit.
+ * A write or cleanup failure can still reach the caller after a component emits a result.
+ *
+ * The [headless terminal](/api/boxestest) runs the same program in a test.
+ */
 import { Data, Effect, type Option } from "effect";
 import type * as Terminal from "effect/Terminal";
 import { type Component, Renderer } from "effect/ui";

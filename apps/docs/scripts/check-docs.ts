@@ -347,6 +347,28 @@ try {
     previewModule(cmdDocument.module),
     findCode("guides/using-reactive.mdx", "NodeRuntime.runMain")
   );
+  // Run the exact tutorial files together so their relative imports resolve.
+  const tutorial = path.join(workDir, "tutorials/ticket-counter");
+  for (const name of ["counter.ts", "check.ts"]) {
+    const file = path.join(tutorial, name);
+    const example = pendingFiles.get(file);
+    assert.ok(
+      example && checked.includes(file),
+      `Missing checked example: ${name}`
+    );
+    await writeFile(file, example);
+  }
+  const ticket = await runFile(
+    process.execPath,
+    [
+      "--tsconfig-override",
+      "./scripts/tsconfig.check-docs.json",
+      path.join(tutorial, "check.ts"),
+    ],
+    { cwd: docsRoot, timeout: 15_000 }
+  );
+  assert.equal(ticket.stdout.trim(), "Confirmed for 2");
+
   const selectDocument = documents.get("tutorials/select-prompt.mdx");
   assert.ok(selectDocument, "Missing Select prompt tutorial");
   const completeSelect = selectDocument.code.at(-1);
