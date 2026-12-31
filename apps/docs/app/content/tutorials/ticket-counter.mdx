@@ -1,13 +1,20 @@
 # Build a ticket counter
 
-Build a terminal app that asks how many people will travel from Zürich to
-Grindelwald. We'll change the count with the arrow keys, resize the terminal,
-and return the count to the caller. The app runs offline and makes no booking.
+Choose how many people will travel from Zürich to Grindelwald.
+The counter runs offline and makes no booking.
 
-```text
-Zürich HB → Grindelwald    Passengers  1
-↑ Add   ↓ Remove   Enter Confirm
-```
+Press **↑** twice, then narrow the terminal. The count moves below
+the route and stays at three.
+
+export const wide = `Zürich HB → Grindelwald    Passengers  3
+↑ Add   ↓ Remove   Enter Confirm`;
+
+export const compact = `Zürich HB → Grindelwald
+Passengers  3
+↑ ↓ Change   Enter Confirm`;
+
+<AnsiTerminal title="60 columns · ↑ twice" input={wide} className="docs-frame" />
+<AnsiTerminal title="32 columns · resized" input={compact} className="docs-frame" />
 
 ## Create a Node.js project
 
@@ -36,9 +43,16 @@ Node.js 24 runs these TypeScript files directly.
 
 ## Lay out the counter
 
-Save this component in `counter.ts`. The model starts with one passenger.
-The view reads the width from its props. When the terminal has fewer than
-48 columns, the view moves the count to its own line.
+Save the component below in `counter.ts`. Follow one key through the file.
+
+1. Press **↑**. The key handler returns `Msg.Add()`.
+2. The `Add` handler calls `$.evolve` to increase `model.count`.
+3. The view uses the builder `h` to arrange the route and the count.
+   `h.box.value` embeds the passenger label as a Box.
+
+The host passes the terminal width to the view through `h.props.columns`.
+Below 48 columns the view switches from `h.row` to `h.column`.
+Resizing changes the props and leaves the model alone.
 
 ```typescript check file=counter.ts storybook=counter:program
 import { Boxes, BoxesHost } from "@effect-boxes/ui"
@@ -70,11 +84,17 @@ const Counter = Boxes.component({
 			.on("key", ({ key }) => {
 				if (key.name === "up") return Msg.Add()
 				if (key.name === "down") return Msg.Remove()
-				if (key.name === "enter" || key.name === "return") return Msg.Confirm()
+				if (key.name === "enter" || key.name === "return") {
+					return Msg.Confirm()
+				}
 			})
 			.children(
-				compact ? h.column.children(route, count) : h.row.children(route, "    ", count),
-				compact ? "↑ ↓ Change   Enter Confirm" : "↑ Add   ↓ Remove   Enter Confirm"
+				compact
+					? h.column.children(route, count)
+					: h.row.children(route, "    ", count),
+				compact
+					? "↑ ↓ Change   Enter Confirm"
+					: "↑ Add   ↓ Remove   Enter Confirm"
 			)
 	},
 })
@@ -118,12 +138,6 @@ node main.ts
 2. Press **↑** twice. The count changes to three.
 3. Narrow the terminal to 32 columns. The count stays at three.
 
-```text
-Zürich HB → Grindelwald
-Passengers  3
-↑ ↓ Change   Enter Confirm
-```
-
 Press **↓** once, then press **Enter**. The terminal returns to your shell
 and prints `Confirmed for 2`.
 
@@ -141,15 +155,22 @@ import { tickets } from "./counter.ts"
 const check = Effect.gen(function* () {
 	const app = yield* BoxesTest.mount(tickets, { columns: 60, rows: 4 })
 	const first = yield* app.nextFrame
-	if (!first.includes("Passengers  1")) throw new Error("Missing initial count")
+	if (!first.includes("Passengers  1")) {
+		throw new Error("Missing initial count")
+	}
 
 	yield* app.press("up")
 	const next = yield* app.nextFrame
-	if (!next.includes("Passengers  2")) throw new Error("Missing second passenger")
+	if (!next.includes("Passengers  2")) {
+		throw new Error("Missing second passenger")
+	}
 
 	yield* app.resize({ columns: 32, rows: 4 })
 	const compact = yield* app.nextFrame
-	if (!compact.includes("Passengers  2") || !compact.includes("↑ ↓ Change")) {
+	if (
+		!compact.includes("Passengers  2") ||
+		!compact.includes("↑ ↓ Change")
+	) {
 		throw new Error("Resize changed the count or kept the wide layout")
 	}
 
@@ -157,7 +178,9 @@ const check = Effect.gen(function* () {
 	return yield* app.join
 })
 
-const count = await Effect.runPromise(check.pipe(Effect.scoped, Effect.timeout("5 seconds")))
+const count = await Effect.runPromise(
+	check.pipe(Effect.scoped, Effect.timeout("5 seconds"))
+)
 if (count !== 2) throw new Error("Unexpected passenger count")
 console.log(`Confirmed for ${count}`)
 ```
@@ -168,12 +191,21 @@ Run the test in the same directory.
 node check.ts
 ```
 
-The test prints `Confirmed for 2` without opening a full-screen session.
+After **Enter**, `join` waits for the host to restore the terminal and return
+the count. The test prints its own `Confirmed for 2`. The app uses `program`
+to print the same message in a real terminal.
+
+**Try a change.** Limit the count to four with
+`Math.min(4, $.model.count + 1)` in the `Add` handler. Run `node main.ts`,
+press **↑** four times and confirm. Expect `Confirmed for 4`. If you replay
+this in a test, skip `nextFrame` after the last press. The display stays
+at four, so the host may have nothing to paint.
 
 ## Try the counter in Storybook
 
-To run the same counter in a browser, [install and configure Storybook](/guides/using-storybook#install-and-configure-storybook)
-in `ticket-counter`. Keep the versions of Effect and effect-boxes you installed above.
+This step is optional. To run the counter in a browser, [install and configure Storybook](/guides/using-storybook#install-and-configure-storybook)
+in `ticket-counter`. Keep your existing Effect and effect-boxes dependencies.
+Return here after creating `.storybook/preview.ts`.
 
 Create `src/counter.stories.ts`. Import `program` from `counter.ts` so Storybook
 can supply its own terminal.
@@ -192,9 +224,10 @@ Click the terminal, press **↑**, then press **Enter**. The preview shows
 
 ## Extend the counter
 
-Follow [Using Effect UI](/guides/using-effect-ui) to compare journeys in
-the Swiss Rail demo. To style a group of annotated boxes, see
-[typed layouts](/guides/typed-layouts).
+Next, [pin a Swiss Rail journey and compare transfer times](/guides/using-effect-ui#compare-journeys-from-zürich-hb-to-grindelwald).
+You’ll keep a journey in the model while a new search replaces the results.
+
+To style a group of annotated boxes, see [typed layouts](/guides/typed-layouts).
 
 The API pages cover [component builders](/api/boxes),
 [terminal sessions](/api/boxeshost), and [headless tests](/api/boxestest).

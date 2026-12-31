@@ -56,6 +56,7 @@ html.dark code[data-theme] span {
 }
 
 .syntax-code-block > code {
+  tab-size: 2;
   min-width: 100%;
   width: max-content;
   font: inherit;
@@ -118,6 +119,28 @@ code[data-line-numbers] > [data-line]::before {
 
 [data-rehype-pretty-code-title] {
   @apply bg-code-block text-code-block-foreground border border-code-block-border border-b-0 px-3 py-2 text-sm font-semibold;
+}
+
+/* Fit the 40-cell examples inside the article even on a narrow phone. */
+.docs-frame {
+  container-type: inline-size;
+}
+
+.docs-frame pre {
+  padding: min(1rem, 2cqi);
+  font-size: clamp(0.75rem, 3.9cqi, 0.875rem);
+  line-height: 1.5;
+}
+
+@media (max-width: 23rem) {
+  .docs-frame {
+    margin-inline: -1rem;
+  }
+}
+
+html:not(.dark) .docs-frame {
+  --preview-green: #006741;
+  --preview-yellow: #825400;
 }
 
 figure[data-rehype-pretty-code-figure]:has(> [data-rehype-pretty-code-title])
