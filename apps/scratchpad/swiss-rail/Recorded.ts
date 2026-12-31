@@ -11,6 +11,7 @@ import {
   journey,
   type Leg,
   type RailData,
+  RailError,
 } from "./Model.ts";
 
 const day = "2026-12-29";
@@ -209,7 +210,12 @@ export const recorded: RailData = {
   search: (minimum, anchor) =>
     anchor === recordedAnchor && (minimum === 6 || minimum === 7)
       ? Effect.succeed(minimum === 6 ? six : seven)
-      : Effect.fail("No recorded search for this time or minimum"),
+      : Effect.fail(
+          new RailError({
+            reason: "InvalidData",
+            message: "No recorded search for this time or minimum",
+          })
+        ),
   formation: (leg) =>
     Effect.succeed(
       boardingKey(leg) === boardingKey(zurichBern)

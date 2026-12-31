@@ -8,6 +8,7 @@
 - **Effect development baseline:** 4.2.2 across workspaces and platform packages.
 - **Run scratchpad fixtures:** `bun run test --filter=@repo/scratchpad`
 - **Run Swiss Rail:** `bun run apps/scratchpad/14-swiss-rail.ts` or `cd apps/scratchpad && node --import tsx 14-swiss-rail.ts` after building the workspace
+- **Search current departures:** `bun run apps/scratchpad/14-swiss-rail.ts --live` (network required). The default and Storybook replay a recorded journey offline.
 - **Test the Effect UI host:** `bun run --cwd packages/effect-boxes-ui test`
 - **Build the UI entry points:** `bun run --cwd packages/effect-boxes-ui build` after building core
 - **Install dependencies:** `bun install`
