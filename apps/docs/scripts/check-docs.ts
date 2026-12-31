@@ -21,6 +21,7 @@ import { checkSelectPrompt } from "./check-select-prompt";
 const docsRoot = path.resolve(import.meta.dirname, "..");
 const contentRoot = path.join(docsRoot, "app/content");
 const sourceRoot = path.resolve(docsRoot, "../../packages/effect-boxes/src");
+const uiRoot = path.resolve(docsRoot, "../../packages/effect-boxes-ui/src");
 const storybookSourceRoot = path.resolve(
   docsRoot,
   "../../packages/effect-boxes-storybook/src"
@@ -227,6 +228,8 @@ try {
     // Resolve Box from the same source in snippets and the Storybook framework.
     paths: {
       "effect-boxes/*": [path.join(sourceRoot, "*.ts")],
+      "@effect-boxes/ui": [path.join(uiRoot, "index.ts")],
+      "@effect-boxes/ui/*": [path.join(uiRoot, "*.ts")],
       "@effect-boxes/storybook": [path.join(storybookSourceRoot, "index.tsx")],
       "@effect-boxes/storybook/*": [
         path.join(storybookSourceRoot, "*.ts"),
@@ -245,8 +248,8 @@ try {
     )
   );
   const host = ts.createCompilerHost(options);
-  const read = host.readFile;
-  const exists = host.fileExists;
+  const read = host.readFile.bind(host);
+  const exists = host.fileExists.bind(host);
   host.readFile = (file) => pendingFiles.get(file) ?? read(file);
   host.fileExists = (file) => pendingFiles.has(file) || exists(file);
   const program = ts.createProgram(snippets, options, host);
@@ -328,12 +331,12 @@ try {
     );
     assert.ok(Array.isArray(printed), `${file}: no console output`);
     assert.equal(printed.length, 1);
-    assert.equal(
-      typeof printed[0],
-      "string",
+    const message: unknown = printed[0];
+    assert.ok(
+      typeof message === "string",
       `${file}: greeting must print a string`
     );
-    assert.ok(printed[0].includes("Hello, World!"));
+    assert.ok(message.includes("Hello, World!"));
   }
   const cmdDocument = documents.get("guides/using-cmd.mdx");
   assert.ok(cmdDocument, "Missing Cmd guide");
