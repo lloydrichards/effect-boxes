@@ -11,8 +11,17 @@ import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
+import type { ShikiTransformer } from "shiki";
 import { defineConfig } from "vite";
 import remarkTocExport from "./app/lib/remark-toc-export.ts";
+
+const filename: ShikiTransformer = {
+  name: "example-filename",
+  pre(node) {
+    const file = this.options.meta?.__raw?.match(/(?:^|\s)file=(\S+)/)?.[1];
+    if (file) node.properties["data-file"] = file;
+  },
+};
 
 export default defineConfig({
   plugins: [
@@ -36,11 +45,12 @@ export default defineConfig({
           {
             theme: {
               dark: "github-dark",
-              light: "github-light",
+              light: "github-light-high-contrast",
             },
             defaultColor: false,
             keepBackground: false,
             transformers: [
+              filename,
               transformerNotationDiff(),
               transformerNotationHighlight(),
               transformerNotationFocus(),

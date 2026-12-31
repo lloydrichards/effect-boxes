@@ -6,9 +6,17 @@ import { cn } from "~/lib/utils";
 
 interface CodeBlockProps extends React.HTMLAttributes<HTMLPreElement> {
   children: React.ReactNode;
+  "data-file"?: string;
+  "data-language"?: string;
 }
 
 export function CodeBlock({ className, children, ...props }: CodeBlockProps) {
+  const language = props["data-language"];
+  const output = language === "text" || language === "txt";
+  const file = props["data-file"];
+  const label =
+    file ??
+    (output ? "Output" : language === "sh" ? "Shell" : language || "Code");
   const preRef = useRef<HTMLPreElement>(null);
 
   const getValue = useCallback(() => {
@@ -17,7 +25,16 @@ export function CodeBlock({ className, children, ...props }: CodeBlockProps) {
   }, []);
 
   return (
-    <div className="group relative mb-4">
+    <div className="mb-4">
+      <div className="flex items-center gap-2 border border-b-0 border-code-block-border bg-code-block pl-4 text-xs text-code-block-foreground">
+        <span className="mr-auto break-all py-2 font-mono">{label}</span>
+        {!output && (
+          <CopyButton
+            getValue={getValue}
+            label={file ? `Copy ${file}` : "Copy code"}
+          />
+        )}
+      </div>
       <pre
         ref={preRef}
         className={cn(
@@ -28,7 +45,6 @@ export function CodeBlock({ className, children, ...props }: CodeBlockProps) {
       >
         {children}
       </pre>
-      <CopyButton getValue={getValue} className="code-copy bg-code-block/95" />
     </div>
   );
 }

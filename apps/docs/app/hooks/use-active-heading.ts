@@ -1,37 +1,48 @@
 import { useEffect, useState } from "react";
 
-/**
- * Tracks which heading is currently active using IntersectionObserver.
- * Returns the `id` of the heading currently in view.
- */
 export function useActiveHeading(ids: string[]): string {
   const [activeId, setActiveId] = useState("");
 
   useEffect(() => {
-    if (ids.length === 0) return;
+    const headings = ids.flatMap((id) => document.getElementById(id) ?? []);
+    headings.reverse();
+    const last = headings[0];
+    if (!last) return;
+    const offset = Number.parseFloat(getComputedStyle(last).scrollMarginTop);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-            break;
-          }
-        }
-      },
-      {
-        // Top offset accounts for sticky header; bottom margin ensures
-        // the heading near the top of the viewport is considered active
-        rootMargin: "-80px 0px -80% 0px",
+    const update = () => {
+      const bottom = document.documentElement.scrollHeight - window.innerHeight;
+      // Several section links can lead to the same final scroll position.
+      // Prefer the focused destination when it fits below the sticky header.
+      if (bottom > 0 && window.scrollY >= bottom - 1) {
+        const target = headings.find(
+          (heading) => heading === document.activeElement
+        );
+        setActiveId(
+          target && target.getBoundingClientRect().top >= offset - 1
+            ? target.id
+            : last.id
+        );
+        return;
       }
-    );
-
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-
-    return () => observer.disconnect();
+      const current = headings.find(
+        (heading) => heading.getBoundingClientRect().top <= offset + 1
+      );
+      setActiveId(current?.id ?? "");
+    };
+    const onFocus = (event: FocusEvent) => {
+      if (event.target instanceof HTMLElement && ids.includes(event.target.id))
+        update();
+    };
+    update();
+    document.addEventListener("focusin", onFocus);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      document.removeEventListener("focusin", onFocus);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [ids]);
 
   return activeId;
