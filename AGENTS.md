@@ -7,6 +7,7 @@
 
 - **Effect development baseline:** 4.2.2 across workspaces and platform packages.
 - **Run scratchpad fixtures:** `bun run test --filter=@repo/scratchpad`
+- **Run Swiss Rail:** `bun run apps/scratchpad/14-swiss-rail.ts` or `cd apps/scratchpad && node --import tsx 14-swiss-rail.ts` after building the workspace
 - **Test the Effect UI host:** `bun run --cwd packages/effect-boxes-ui test`
 - **Build the UI entry points:** `bun run --cwd packages/effect-boxes-ui build` after building core
 - **Install dependencies:** `bun install`
@@ -75,6 +76,7 @@ functional composition.
 ### Directory Structure
 
 ```txt
+packages/effect-boxes-ui/ # Effect UI terminal host and headless testing
 packages/effect-boxes/
 ├── src/           # Box, Annotation, Ansi, Cmd, Reactive, Renderer, Html, Layout
 ├── tests/         # Vitest suites
@@ -362,10 +364,11 @@ The package manager and CI use Bun 1.4.4. The library workspace resolves
 `typescript` to the TypeScript 6 compatibility package for docgen's compiler API
 and peer requirements; root and docs CLI tooling retain TypeScript 7. Custom
 documentation scripts continue to import the explicit `typescript-6` alias.
-The shared Effect plugin configuration permits only the specific unstable
-platform services and Bun entry points intentionally used by the Storybook runner, examples, tests,
-and documentation scripts; other unstable APIs still produce diagnostics. The UI host and its demos use the
-experimental `effect/ui` modules with the workspace Effect pin.
+The shared Effect plugin configuration allows specific unstable platform services
+and runtime entry points used by Storybook, examples, tests and documentation
+scripts. Swiss Rail uses the Node terminal and runtime entry points on Bun and
+Node. Other unstable APIs still produce diagnostics. The UI host and its demos
+use the experimental `effect/ui` modules with the workspace Effect pin.
 
 ```bash
 # Install dependencies

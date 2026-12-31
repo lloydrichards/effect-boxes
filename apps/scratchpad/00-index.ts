@@ -16,6 +16,7 @@ import { main as layoutDemo } from "./10-layout-demo";
 import { main as boidsDemo } from "./11-boids-flocking";
 import { main as froggerDemo } from "./12-frogger";
 import { main as wireServiceDemo } from "./13-wire-service";
+import { main as swissRailDemo } from "./14-swiss-rail";
 
 const demos = [
   {
@@ -63,8 +64,7 @@ const demos = [
   {
     title: "9. Log Viewer",
     value: "log-viewer",
-    description:
-      "Resize a live log viewport with Terminal.size and Place.make",
+    description: "Resize a live log viewport with Terminal.size and Place.make",
   },
   {
     title: "10. Layout Combinators",
@@ -81,13 +81,20 @@ const demos = [
   {
     title: "12. Frogger and Layer Diagram",
     value: "frogger",
-    description: "Dodge cars, resize the board view, and inspect how layers cover the frog",
+    description:
+      "Dodge cars, resize the board view, and inspect how layers cover the frog",
   },
   {
     title: "13. Wire-Service Reader",
     value: "wire-service",
     description:
       "Animate a split desk, three-column center spread, or streaming Markdown chat",
+  },
+  {
+    title: "14. Swiss Rail",
+    value: "swiss-rail",
+    description:
+      "Compare Swiss train journeys and find bicycle coaches with Effect UI",
   },
 ] as const;
 
@@ -117,6 +124,8 @@ const runDemo = (id: DemoId) => {
       return layoutDemo;
     case "frogger":
       return froggerDemo;
+    case "swiss-rail":
+      return swissRailDemo;
     case "wire-service":
       return wireServiceDemo;
     case "boids":
@@ -129,7 +138,7 @@ const root = Command.make(
   {
     run: Flag.Int("run").pipe(
       Flag.optional,
-      Flag.withDescription("Run a demo by number (1-13)")
+      Flag.withDescription("Run a demo by number (1-14)")
     ),
   },
   ({ run }) =>
