@@ -88,8 +88,8 @@
     "effect": ">=4.0.0"
   },
   "devDependencies": {
-    "@effect/docgen": "^4.1.2",
-    "@effect/platform-bun": "4.1.2",
+    "@effect/docgen": "^4.2.2",
+    "@effect/platform-bun": "4.2.2",
     "@microsoft/tsdoc": "^0.17.1",
     "@microsoft/tsdoc-config": "^0.18.3",
     "@repo/config-typescript": "workspace:*",

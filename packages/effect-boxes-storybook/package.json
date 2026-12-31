@@ -67,7 +67,7 @@
     "@repo/config-typescript": "workspace:*",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
-    "effect": "4.1.2",
+    "effect": "4.2.2",
     "effect-boxes": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

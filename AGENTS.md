@@ -5,6 +5,7 @@
 
 ## 🚦 Quick Reference
 
+- **Effect development baseline:** 4.2.2 across workspaces and platform packages.
 - **Install dependencies:** `bun install`
 - **Run all tests:** `bun run test`
 - **Type check:** `bun run type-check`

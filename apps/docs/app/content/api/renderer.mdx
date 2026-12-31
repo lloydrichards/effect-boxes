@@ -59,7 +59,7 @@ const render2 = pipe(
 declare const defaultRenderConfig: RenderConfig;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L226)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L227)
 
 ## errors
 
@@ -85,7 +85,7 @@ const error = new Renderer.FrameResolutionError({
 declare const FrameResolutionError: typeof internalFrame.FrameResolutionError;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L606)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L607)
 
 ### FrameResolutionError (type alias)
 
@@ -95,7 +95,7 @@ declare const FrameResolutionError: typeof internalFrame.FrameResolutionError;
 type FrameResolutionError = internalFrame.FrameResolutionError;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L610)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L611)
 
 ## layers
 
@@ -144,7 +144,7 @@ declare const AnsiRendererLive: Layer.Layer<
 >;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L500)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L501)
 
 ### HtmlPrettyRendererLive
 
@@ -179,7 +179,7 @@ declare const HtmlPrettyRendererLive: Layer.Layer<
 >;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L565)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L566)
 
 ### HtmlRendererLive
 
@@ -224,7 +224,7 @@ console.log(output); // HTML string with tags separated by newlines
 declare const HtmlRendererLive: Layer.Layer<internal.Renderer, never, never>;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L536)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L537)
 
 ### PlainRendererLive
 
@@ -271,7 +271,7 @@ declare const PlainRendererLive: Layer.Layer<
 >;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L464)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L465)
 
 ## models
 
@@ -286,7 +286,7 @@ Whitespace configuration changes output only, never geometry or regions.
 type FrameOutput = internalFrameRenderer.FrameOutput;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L591)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L592)
 
 ### RenderConfig (type alias)
 
@@ -336,7 +336,7 @@ type RenderConfig = {
 };
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L147)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L148)
 
 ### RenderFrame (type alias)
 
@@ -377,7 +377,7 @@ console.log(frame.output); // "Header\nBody\nFooter"
 type RenderFrame = internal.RenderFrame;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L387)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L388)
 
 ### RenderStyle (type alias)
 
@@ -418,7 +418,7 @@ type RenderStyle =
   | { readonly _tag: "Pretty"; readonly preserveWhitespace?: boolean };
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L106)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L107)
 
 ### Renderer (type alias)
 
@@ -434,7 +434,7 @@ Effect-based rendering operations.
 type Renderer = internal.Renderer;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L193)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L194)
 
 ### ResolvedFrame (type alias)
 
@@ -448,7 +448,7 @@ Keep the original object; copied or reconstructed frames have no private data.
 type ResolvedFrame = internalFrame.ResolvedFrame;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L583)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L584)
 
 ### TextProcessor (type alias)
 
@@ -472,9 +472,10 @@ const customProcessor: Renderer.TextProcessor = {
   processLineAligned: (text, targetWidth, alignment) => {
     // Custom alignment logic
     switch (alignment) {
-      case Box.center1:
+      case Box.center1: {
         const padding = Math.floor((targetWidth - text.length) / 2);
         return " ".repeat(padding) + text;
+      }
       default:
         return text;
     }
@@ -497,7 +498,7 @@ type TextProcessor = {
 };
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L65)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L66)
 
 ## rendering
 
@@ -548,7 +549,7 @@ declare const render: {
 };
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L343)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L344)
 
 ### renderBoxToLines
 
@@ -597,7 +598,7 @@ declare const renderBoxToLines: <A>(
 ) => Effect.Effect<string[], never, internal.Renderer>;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L268)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L269)
 
 ### renderLinesToString
 
@@ -633,7 +634,7 @@ declare const renderLinesToString: {
 };
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L301)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L302)
 
 ### tracked
 
@@ -681,7 +682,7 @@ declare const tracked: {
 };
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L418)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L419)
 
 ## services
 
@@ -722,7 +723,7 @@ const program = pipe(
 declare const Renderer: typeof internal.Renderer;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L182)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L183)
 
 ## utilities
 
@@ -768,7 +769,7 @@ declare const encode: {
 };
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L650)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L651)
 
 ### frame
 
@@ -822,7 +823,7 @@ declare const frame: {
 };
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L691)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L692)
 
 ### resolve
 
@@ -849,4 +850,4 @@ declare const resolve: <A>(
 ) => Effect.Effect<ResolvedFrame, FrameResolutionError>;
 ```
 
-[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L628)
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes/src/Renderer.ts#L629)
