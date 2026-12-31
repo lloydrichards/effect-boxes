@@ -7,6 +7,8 @@
 
 - **Effect development baseline:** 4.2.2 across workspaces and platform packages.
 - **Run scratchpad fixtures:** `bun run test --filter=@repo/scratchpad`
+- **Test the Effect UI host:** `bun run --cwd packages/effect-boxes-ui test`
+- **Build the UI entry points:** `bun run --cwd packages/effect-boxes-ui build` after building core
 - **Install dependencies:** `bun install`
 - **Run all tests:** `bun run test`
 - **Type check:** `bun run type-check`
@@ -362,7 +364,8 @@ and peer requirements; root and docs CLI tooling retain TypeScript 7. Custom
 documentation scripts continue to import the explicit `typescript-6` alias.
 The shared Effect plugin configuration permits only the specific unstable
 platform services and Bun entry points intentionally used by the Storybook runner, examples, tests,
-and documentation scripts; other unstable APIs still produce diagnostics.
+and documentation scripts; other unstable APIs still produce diagnostics. The UI host and its demos use the
+experimental `effect/ui` modules with the workspace Effect pin.
 
 ```bash
 # Install dependencies
