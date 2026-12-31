@@ -33,12 +33,20 @@ import {
 import "@xterm/xterm/css/xterm.css";
 import "../terminal.css";
 
+/** Describes an Effect that Storybook can run in a browser terminal. The host supplies the terminal, a scope, a path service and a no-op filesystem. */
 export type TerminalProgram = Effect.Effect<
   unknown,
   unknown,
   FileSystem.FileSystem | Path.Path | Terminal.Terminal | Scope.Scope
 >;
 
+/**
+ * Sets `parameters.terminal` on a story. The region label defaults to the story name.
+ * Use `"animation"` for programs that sleep between frames. The grid follows
+ * the canvas up to `columns` and `rows`. The height defaults to seven rows.
+ * Call `resize` on the [terminal driver](/api/storybook-test#terminaldriver)
+ * to force a fixed size during a test.
+ */
 export interface TerminalOptions {
   readonly label?: string;
   readonly playback?: PlaybackKind;

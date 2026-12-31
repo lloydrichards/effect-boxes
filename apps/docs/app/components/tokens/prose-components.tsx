@@ -18,13 +18,27 @@ import {
 import { cn } from "~/lib/utils";
 
 export const proseComponents = {
-  h1: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
+  h1: ({
+    className,
+    children,
+    ...props
+  }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h1
-      className={cn(typefaceHeading1(), "mt-2 scroll-m-20", className)}
+      className={cn(
+        typefaceHeading1(),
+        "mt-2 scroll-m-20 wrap-anywhere max-[24rem]:text-[2.2rem]",
+        className
+      )}
       {...props}
-    />
+    >
+      {children}
+    </h1>
   ),
-  h2: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
+  h2: ({
+    className,
+    children,
+    ...props
+  }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h2
       className={cn(
         typefaceHeading2(),
@@ -32,31 +46,61 @@ export const proseComponents = {
         className
       )}
       {...props}
-    />
+    >
+      {children}
+    </h2>
   ),
-  h3: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
+  h3: ({
+    className,
+    children,
+    ...props
+  }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h3
-      className={cn(typefaceHeading3(), "mt-8 scroll-m-20", className)}
+      className={cn(
+        typefaceHeading3(),
+        "mt-8 scroll-m-20 wrap-anywhere",
+        className
+      )}
       {...props}
-    />
+    >
+      {children}
+    </h3>
   ),
-  h4: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
+  h4: ({
+    className,
+    children,
+    ...props
+  }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h4
       className={cn(typefaceHeading4(), "mt-8 scroll-m-20", className)}
       {...props}
-    />
+    >
+      {children}
+    </h4>
   ),
-  h5: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
+  h5: ({
+    className,
+    children,
+    ...props
+  }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h5
       className={cn(typefaceHeading5(), "mt-8 scroll-m-20", className)}
       {...props}
-    />
+    >
+      {children}
+    </h5>
   ),
-  h6: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
+  h6: ({
+    className,
+    children,
+    ...props
+  }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h6
       className={cn(typefaceHeading6(), "mt-8 scroll-m-20", className)}
       {...props}
-    />
+    >
+      {children}
+    </h6>
   ),
   p: ({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
     <p
@@ -173,7 +217,7 @@ export const proseComponents = {
     return (
       <code
         className={cn(
-          "bg-code text-code-foreground border border-code-border px-1.5 py-0.5 font-mono text-[0.875em]",
+          "wrap-anywhere bg-code text-code-foreground border border-code-border px-1.5 py-0.5 font-mono text-[0.875em]",
           className
         )}
         {...props}

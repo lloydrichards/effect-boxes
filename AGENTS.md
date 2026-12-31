@@ -641,13 +641,16 @@ Changesets assigns versions. Use the sync command alone for docs edits.
 Use `--registry` after publication to try the published packages instead. The
 separate `--latest` check probes newer dependencies and may fail on peer conflicts.
 
-API pages come from JSDoc in `packages/effect-boxes` and
-`packages/effect-boxes-ui`. Run
+API pages come from JSDoc in `packages/effect-boxes`, `packages/effect-boxes-ui`
+and `packages/effect-boxes-storybook`. Run
 `bun run --cwd apps/docs scripts/generate-api-docs.ts` to regenerate all modules;
 do not fix generated MDX by hand. Register new UI modules in `uiPages` in
 `apps/docs/scripts/api-docs-generation.ts` and in `apps/docs/app/nav.config.ts`.
-The generator preserves both sets of pages when docgen
-fails, a module is missing, or the generated MDX cannot parse.
+Storybook uses the TypeScript compiler to follow public re-exports and TSX
+declarations. Register Storybook entry points in `storybookPages` in
+`apps/docs/app/nav.config.ts`. Document public symbols at their declarations
+and external bindings at their re-exports. The generator preserves all three
+sets of pages when generation fails, a module is missing, or the MDX cannot parse.
 
 ### Required JSDoc Elements
 

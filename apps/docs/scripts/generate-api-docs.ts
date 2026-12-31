@@ -3,7 +3,7 @@
 /**
  * generate-api-docs.ts
  *
- * Runs @effect/docgen on the core and UI packages, then transforms the output
+ * Builds references for core, Effect UI and Storybook, then transforms the output
  * into MDX files for the docs app at apps/docs/app/content/api/.
  *
  * Intended to run as a prebuild step in apps/docs.
@@ -34,6 +34,7 @@ import {
   validateModuleFiles,
 } from "./api-docs-generation";
 import { publishApi } from "./api-docs-publication";
+import { storybookReference } from "./storybook-reference";
 
 // --- Pure helpers ---
 
@@ -292,8 +293,20 @@ const program = Effect.gen(function* () {
     stagedApi
   );
 
+  const storybook = yield* Effect.try({
+    try: () => storybookReference(root),
+    catch: (cause) =>
+      new DocgenError({
+        message: "Cannot generate the Storybook reference",
+        cause,
+      }),
+  });
+  for (const page of storybook) {
+    yield* stagePage(stagedApi, page.file, page.content);
+  }
+
   yield* publishApi(fs, stagedApi, apiDir, path.join(staging, "previous-api"));
-  yield* Console.log(`Published ${core + ui} API pages.`);
+  yield* Console.log(`Published ${core + ui + storybook.length} API pages.`);
 
   yield* Console.log("API docs generation complete.");
 }).pipe(Effect.scoped, Effect.provide(BunServices.layer));

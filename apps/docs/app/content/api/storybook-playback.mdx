@@ -1,0 +1,146 @@
+# Playback
+
+Connect a custom story to the terminal playback toolbar.
+
+[Install and configure Storybook](/guides/using-storybook#install-and-configure-storybook)
+
+## Exports
+
+`@effect-boxes/storybook/playback`
+
+### sendPlaybackCommand
+
+Sends a playback command to the mounted story from a `play` function.
+
+**Example**
+
+```typescript check
+import { sendPlaybackCommand } from "@effect-boxes/storybook/playback";
+
+const play = ({ id }: { id: string }) => sendPlaybackCommand(id, "step");
+```
+
+**Signature**
+
+```ts
+declare function sendPlaybackCommand(
+  storyId: string,
+  command: PlaybackCommand,
+): void;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/playback.ts#L28)
+
+### reportPlaybackStatus
+
+Updates the terminal toolbar with the story's current animation state.
+Pass `false` for `canStep` when the story has no frames left to advance.
+
+**Example**
+
+```typescript check
+import { reportPlaybackStatus } from "@effect-boxes/storybook/playback";
+
+const reportPaused = (storyId: string) => reportPlaybackStatus(storyId, false);
+```
+
+**Signature**
+
+```ts
+declare function reportPlaybackStatus(
+  storyId: string,
+  running: boolean,
+  canStep?: boolean,
+  time?: PlaybackTime,
+): void;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/playback.ts#L47)
+
+### usePlaybackCommands
+
+Receives playback commands for the supplied story ID while the component is mounted.
+
+**Example**
+
+```typescript check
+import { usePlaybackCommands } from "@effect-boxes/storybook/playback";
+
+function Prompt({
+  storyId,
+  restart,
+}: {
+  storyId: string;
+  restart: () => void;
+}) {
+  usePlaybackCommands(storyId, (command) => {
+    if (command === "restart") restart();
+  });
+  return null;
+}
+```
+
+**Signature**
+
+```ts
+declare function usePlaybackCommands(
+  storyId: string | undefined,
+  handleCommand: (command: PlaybackCommand) => void,
+): void;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/playback.ts#L74)
+
+### PlaybackCommand
+
+Identifies the toolbar action sent to the current story. Respond to `"get-status"` by reporting the current playback state.
+
+**Signature**
+
+```ts
+export type PlaybackCommand =
+  "restart" | "toggle" | "step" | "reset" | "get-status";
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/internal/playback-events.ts#L26)
+
+### PlaybackKind
+
+Selects interactive prompt input or an animation clock that can pause and step.
+
+**Signature**
+
+```ts
+export type PlaybackKind = "prompt" | "animation";
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/internal/playback-events.ts#L24)
+
+### PlaybackTime
+
+Reports elapsed time in milliseconds and whether a clock advance is possible or in progress.
+
+**Signature**
+
+```ts
+export interface PlaybackTime {
+  readonly elapsed: number;
+  readonly finished?: boolean;
+  readonly canAdvance: boolean;
+  readonly advancing: boolean;
+}
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/internal/playback-events.ts#L6)
+
+### playbackParameter
+
+Names the story parameter for choosing a playback mode. The terminal-specific `parameters.terminal.playback` takes precedence.
+
+**Signature**
+
+```ts
+declare const playbackParameter: "terminalPlayback";
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/internal/playback-events.ts#L2)

@@ -6,6 +6,7 @@ import { renderTerminalPreview } from "./ansi.js";
 
 export type { Meta, StoryObj } from "./csf.js";
 
+/** Supplies the layout and accessible region name for `BoxPreview`. The label defaults to `Box output`. */
 export interface BoxPreviewProps {
   readonly box: Box.Box<unknown>;
   readonly label?: string;

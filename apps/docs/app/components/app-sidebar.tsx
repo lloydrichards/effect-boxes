@@ -1,4 +1,5 @@
-import { Package } from "lucide-react";
+import { ChevronRight, Package } from "lucide-react";
+import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { GithubIcon } from "~/components/icons";
 import {
@@ -21,6 +22,11 @@ export function AppSidebar() {
   const { setOpenMobile } = useSidebar();
   const currentPath = getPage(location.pathname)?.href ?? location.pathname;
 
+  // Keep manual choices above the mobile sheet, which unmounts when closed.
+  const [choices, setChoices] = useState<
+    Record<string, { open: boolean; path: string }>
+  >({});
+
   return (
     <Sidebar>
       <SidebarHeader>
@@ -40,10 +46,11 @@ export function AppSidebar() {
 
       <SidebarContent>
         <nav aria-label="Documentation">
-          {navigation.map((section) => (
-            <SidebarGroup key={section.title}>
-              <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
-              <SidebarGroupContent>
+          {navigation.map((section) => {
+            const items = (
+              <SidebarGroupContent
+                className={section.collapsible ? "pl-3" : undefined}
+              >
                 <SidebarMenu>
                   {section.items.map((item) => (
                     <SidebarMenuItem key={item.href}>
@@ -66,8 +73,56 @@ export function AppSidebar() {
                   ))}
                 </SidebarMenu>
               </SidebarGroupContent>
-            </SidebarGroup>
-          ))}
+            );
+            if (!section.collapsible) {
+              return (
+                <SidebarGroup key={section.title}>
+                  <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
+                  {items}
+                </SidebarGroup>
+              );
+            }
+
+            const active = section.items.some(
+              (item) => item.href === currentPath
+            );
+            const choice = choices[section.title];
+            const open =
+              choice?.open || (active && choice?.path !== currentPath);
+            // A reader can toggle the native disclosure before React attaches.
+            // Capture that choice on mount as well as subsequent toggle events.
+            function remember(node: HTMLDetailsElement | null) {
+              if (!node || node.open === open) return;
+              const next = { open: node.open, path: currentPath };
+              setChoices((previous) => ({
+                ...previous,
+                [section.title]: next,
+              }));
+            }
+            return (
+              <SidebarGroup key={section.title} className="py-0">
+                <details
+                  ref={remember}
+                  open={open}
+                  onToggle={(event) => remember(event.currentTarget)}
+                  suppressHydrationWarning
+                  className="group/reference"
+                >
+                  <SidebarGroupLabel
+                    render={<summary aria-label={section.title} />}
+                    className="h-9 cursor-pointer list-none justify-between font-medium text-sidebar-foreground hover:bg-sidebar-accent max-md:min-h-11 [&::-webkit-details-marker]:hidden"
+                  >
+                    {section.title}
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="group-open/reference:rotate-90"
+                    />
+                  </SidebarGroupLabel>
+                  {items}
+                </details>
+              </SidebarGroup>
+            );
+          })}
         </nav>
       </SidebarContent>
 
