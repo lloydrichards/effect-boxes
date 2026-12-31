@@ -10,6 +10,7 @@
 - **Run Swiss Rail:** `bun run apps/scratchpad/14-swiss-rail.ts` or `cd apps/scratchpad && node --import tsx 14-swiss-rail.ts` after building the workspace
 - **Search current departures:** `bun run apps/scratchpad/14-swiss-rail.ts --live` (network required). The default and Storybook replay a recorded journey offline.
 - **Test the Effect UI host:** `bun run --cwd packages/effect-boxes-ui test`
+- **Verify the packed UI with npm, Node and Bun:** `bun run --cwd packages/effect-boxes-ui verify:package`
 - **Build the UI entry points:** `bun run --cwd packages/effect-boxes-ui build` after building core
 - **Install dependencies:** `bun install`
 - **Run all tests:** `bun run test`
