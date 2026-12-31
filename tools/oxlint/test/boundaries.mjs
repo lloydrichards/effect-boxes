@@ -9,6 +9,9 @@ for (const code of [
   'import { readFile } from "node:fs"',
   'import { join } from "path"',
   "// @ts-expect-error Unsupported argument",
+  "/* @ts-expect-error Wrong input */",
+  "/// @ts-ignore",
+  "fn(); // oxlint-disable-line typescript/no-explicit-any -- reason",
   "// oxlint-disable-next-line typescript/no-unsafe-call",
 ])
   assert.equal(checkSource(path, code).length, 1, code);

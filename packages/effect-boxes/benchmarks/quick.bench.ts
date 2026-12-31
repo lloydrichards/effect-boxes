@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/suspicious/noConsole: testing file*/
 
 import { Array } from "effect";
 import { describe, test } from "vitest";

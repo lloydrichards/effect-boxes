@@ -7,17 +7,18 @@
   ],
   "scripts": {
     "build": "turbo run build",
-    "lint": "turbo run lint",
+    "lint": "bun tools/oxlint/check.mjs && biome lint apps packages",
     "test": "turbo run test",
     "type-check": "turbo run type-check",
     "docs:check": "turbo run docs:check",
     "dev": "turbo run dev",
     "benchmark": "turbo run benchmark",
-    "format": "bunx prettier --write \"**/*.{md,mdx}\" && biome check --write",
+    "format": "bunx prettier --write \"**/*.{md,mdx}\" && biome format --write",
     "clean": "turbo run clean && git clean -xdf node_modules .cache .turbo dist tsconfig.tsbuildinfo",
     "postinstall": "effect-tsgo patch",
     "lint:audit": "bun tools/oxlint/audit.mjs",
-    "lint:rules": "tsc -p tools/oxlint/anti-slop/tsconfig.json && bun tools/oxlint/test/run.mjs && bun tools/oxlint/test/boundaries.mjs"
+    "lint:rules": "tsc -p tools/oxlint/anti-slop/tsconfig.json && bun tools/oxlint/test/run.mjs && bun tools/oxlint/test/boundaries.mjs && bun tools/oxlint/policy.test.mjs",
+    "lint:prune": "bun tools/oxlint/check.mjs --prune"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.6",

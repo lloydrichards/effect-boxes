@@ -20,41 +20,15 @@
       "trailingCommas": "es5"
     }
   },
-  "linter": {
-    "rules": {
-      "complexity": {
-        "noArguments": "off",
-        "useRegexLiterals": "off"
-      },
-      "correctness": {
-        "useYield": "off"
-      },
-      "style": {
-        "useDefaultSwitchClause": "off",
-        "noMagicNumbers": "off",
-        "useFilenamingConvention": "off"
-      },
-      "performance": {
-        "noBarrelFile": "off",
-        "noNamespaceImport": "off"
-      },
-      "suspicious": {
-        "noUnsafeDeclarationMerging": "off",
-        "noShadowRestrictedNames": "off",
-        "noSkippedTests": "warn"
-      }
-    }
+  "files": {
+    "includes": [
+      "**",
+      "!!tools/oxlint/anti-slop",
+      "!!tools/oxlint/baseline.json",
+      "!!tools/oxlint/test/cases.json"
+    ]
   },
-  "overrides": [
-    {
-      "includes": ["apps/scratchpad/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noNonNullAssertion": "off"
-          }
-        }
-      }
-    }
-  ]
+  "linter": {
+    "includes": ["**/*.css"]
+  }
 }

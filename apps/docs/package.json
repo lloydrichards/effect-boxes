@@ -8,7 +8,6 @@
     "build": "react-router build",
     "clean": "rm -rf build node_modules .react-router",
     "dev": "react-router dev",
-    "lint": "biome lint .",
     "start": "react-router-serve ./build/server/index.js",
     "type-check": "react-router typegen && tsc",
     "docs:check": "bun run --tsconfig-override ./scripts/tsconfig.check-docs.json scripts/check-docs.ts",

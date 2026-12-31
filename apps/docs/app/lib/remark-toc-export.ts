@@ -12,14 +12,14 @@ export interface TOCItem {
  * Remark plugin that extracts h2-h4 headings from MDX content
  * and injects `export const toc = [...]` into the module.
  */
-// biome-ignore lint/suspicious/noExplicitAny: remark plugins operate on untyped AST nodes
+// remark plugins operate on untyped AST nodes
 const remarkTocExport: () => (tree: any) => void = () => {
-  // biome-ignore lint/suspicious/noExplicitAny: remark plugins operate on untyped AST nodes
+  // remark plugins operate on untyped AST nodes
   return (tree: any) => {
     const headings: TOCItem[] = [];
     const slugger = new GithubSlugger();
 
-    // biome-ignore lint/suspicious/noExplicitAny: unist visitor callback uses untyped nodes
+    // unist visitor callback uses untyped nodes
     visit(tree, "heading", (node: any) => {
       const value = toString(node);
       const id = slugger.slug(value);

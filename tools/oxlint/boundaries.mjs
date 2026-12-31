@@ -7,6 +7,19 @@ import { checkServiceKeys } from "./anti-slop/service-keys.mjs";
 const workspace = /^(effect-boxes|@effect-boxes\/(?:ui|storybook))(?:\/|$)/;
 const library = /^packages\/(effect-boxes(?:-storybook|-ui)?)\/src\//;
 
+// Package build projects include the whole src directory. A filename alone
+// must never grant test-only permissions to a module that ships to consumers.
+export function fixtureKind(file) {
+  if (/^packages\/[^/]+\/src\//.test(file)) return;
+  if (/^packages\/[^/]+\/compatibility\//.test(file)) return "consumer";
+  if (
+    /\/(?:tests|__tests__)\//.test(file) ||
+    /\.(?:test|spec)\.[cm]?tsx?$/.test(file) ||
+    file === "apps/docs/stories/support/renderer.types.tsx"
+  )
+    return "test";
+}
+
 function violation(file, specifier) {
   const source = library.exec(file)?.[0];
   if (
@@ -48,26 +61,44 @@ export function checkSource(file, text) {
     const message = violation(file, imported.fileName);
     if (message) errors.push(`${file}: ${message} (${imported.fileName})`);
   }
-  for (const [line, value] of text.split("\n").entries()) {
-    if (
-      /^\s*(?:\/\/|\/\*+|\*)\s*(?:(?:oxlint|eslint)-disable|@ts-(?:ignore|nocheck))/.test(
-        value
-      )
-    ) {
-      errors.push(
-        `${file}:${line + 1}: Remove the suppression or narrow the rule in the reviewed policy`
-      );
+  if (!/(?:oxlint|eslint)-disable|@ts-/.test(text)) return errors;
+
+  // Read comments, including trailing directives, without treating examples
+  // in string literals as suppressions.
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest);
+  const positions = new Set();
+  function visit(node) {
+    const comments = [
+      ...(ts.getLeadingCommentRanges(text, node.pos) ?? []),
+      ...(ts.getTrailingCommentRanges(text, node.end) ?? []),
+    ];
+    for (const { pos, end } of comments) {
+      if (positions.has(pos)) continue;
+      positions.add(pos);
+      const content = text
+        .slice(pos, end)
+        .replace(/^\/(?:\/+|\*+)|\*\/$/g, "")
+        .trim();
+      const line = source.getLineAndCharacterOfPosition(pos).line + 1;
+      if (
+        /^(?:(?:oxlint|eslint)-disable|@ts-(?:ignore|nocheck))/m.test(content)
+      ) {
+        errors.push(
+          `${file}:${line}: Remove the suppression or narrow the rule in the reviewed policy`
+        );
+      }
+      if (
+        /@ts-expect-error/.test(content) &&
+        (!fixtureKind(file) || !/@ts-expect-error\s+.{10}/.test(content))
+      ) {
+        errors.push(
+          `${file}:${line}: Explain the expected compiler error in a test fixture`
+        );
+      }
     }
-    if (
-      /^\s*\/\/\s*@ts-expect-error/.test(value) &&
-      (!/(?:\.test\.|\.types\.|\/tests\/|\/compatibility\/)/.test(file) ||
-        !/@ts-expect-error\s+.{10}/.test(value))
-    ) {
-      errors.push(
-        `${file}:${line + 1}: Explain the expected compiler error in a test fixture`
-      );
-    }
+    ts.forEachChild(node, visit);
   }
+  visit(source);
   return errors;
 }
 

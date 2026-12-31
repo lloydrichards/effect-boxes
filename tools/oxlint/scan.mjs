@@ -2,17 +2,19 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 
 export function sources() {
-  const names = execFileSync(
-    "git",
-    ["ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-    { encoding: "utf8" }
+  const list = (...args) =>
+    execFileSync("git", ["ls-files", "-z", ...args], {
+      encoding: "utf8",
+    }).split("\0");
+  const tracked = list("--cached");
+  const added = list("--others", "--exclude-standard").filter(
+    (file) => !/^packages\/[^/]+\/\.docgen-[^/]+\//.test(file)
   );
-  return [...new Set(names.split("\0"))]
+  return [...new Set([...tracked, ...added])]
     .filter(
       (name) =>
         /\.[cm]?tsx?$/.test(name) &&
         !name.startsWith("tools/oxlint/anti-slop/") &&
-        !name.includes("/.docgen-") &&
         existsSync(name)
     )
     .sort();

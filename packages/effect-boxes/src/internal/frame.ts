@@ -153,7 +153,7 @@ const decodeStyles = Schema.decodeUnknownResult(
   )
 );
 const decodeText = Schema.decodeUnknownResult(
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: Frames reject C0 and C1 terminal controls.
+  // Frames reject C0 and C1 terminal controls.
   Schema.String.check(Schema.isPattern(/^[^\u0000-\u001f\u007f-\u009f]*$/u))
 );
 

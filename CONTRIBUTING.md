@@ -116,8 +116,9 @@ bun run --cwd packages/effect-boxes test -t "alignment"
 
 ## Code Style
 
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. Run
-`bun run lint` and `bun run format` before committing.
+Run `bun run lint` for type-aware Oxlint and CSS checks. Use `bun run format`
+for Biome and Markdown formatting. See the [lint guide](tools/oxlint/README.md)
+to fix existing findings and expand rule coverage.
 
 Key conventions:
 
