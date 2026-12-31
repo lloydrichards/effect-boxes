@@ -22,6 +22,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run docs:check
       - run: bun run build
+      - run: bun run lint:audit
+      - run: bun tools/oxlint/coverage.mjs
       - run: bun run lint
       - run: bun run test
       - run: bun run --cwd apps/docs playwright install --with-deps chromium

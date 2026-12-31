@@ -8,5 +8,5 @@
     "strict": true,
     "target": "ESNext"
   },
-  "include": ["index.ts"]
+  "include": ["*.ts"]
 }

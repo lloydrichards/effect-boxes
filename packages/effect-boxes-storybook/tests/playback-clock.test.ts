@@ -72,7 +72,7 @@ describe("animation playback", () => {
       Effect.gen(function* () {
         yield* Effect.sleep(1);
         started = true;
-        yield* Effect.forever(Effect.yieldNow);
+        return yield* Effect.forever(Effect.yieldNow);
       }).pipe(
         Effect.provideService(Clock.Clock, playback.clock),
         Effect.provideService(Scheduler.Scheduler, playback.scheduler)

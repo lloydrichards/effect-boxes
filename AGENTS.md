@@ -8,6 +8,7 @@
 - **Install dependencies:** `bun install`
 - **Run all tests:** `bun run test`
 - **Type check:** `bun run type-check`
+- **Audit TypeScript:** `bun run lint:audit` reports Oxlint findings by rule.
 - **Lint & format:** `bun run lint` / `bun run format`
 - **Validate docs:** `bun run docs:check`
 - **Validate docs pages and examples:** `bun run --cwd apps/docs docs:check`
