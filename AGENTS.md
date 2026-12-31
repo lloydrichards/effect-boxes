@@ -6,6 +6,7 @@
 ## 🚦 Quick Reference
 
 - **Effect development baseline:** 4.2.2 across workspaces and platform packages.
+- **Run scratchpad fixtures:** `bun run test --filter=@repo/scratchpad`
 - **Install dependencies:** `bun install`
 - **Run all tests:** `bun run test`
 - **Type check:** `bun run type-check`
@@ -202,8 +203,11 @@ export const validateDimensions = (
 
 ## 🧪 Testing Strategy
 
-This library uses a **dual testing approach** depending on the code being
-tested.
+Use temporary probes during development. Before review, keep the smallest
+examples that teach public behavior, protect a contract or reproduce a specific
+regression. Check for an existing example first. Follow
+[package-test-design](.agents/skills/package-test-design/SKILL.md) when
+deciding what belongs in the suite.
 
 ### Testing Framework Selection
 
@@ -711,7 +715,7 @@ documentation for all coding agents and future maintainers.
 - **NEVER ASSUME OR GUESS** - When in doubt, ask for clarification
 - **Always verify file paths and module names** before use
 - **Keep AGENTS.md updated** when adding new patterns or dependencies
-- **Test your code** - No feature is complete without tests
+- **Verify your code** - Exercise each change and report what you checked
 - **Focus on pure functions** - This library emphasizes functional composition
   over effectful operations
 
