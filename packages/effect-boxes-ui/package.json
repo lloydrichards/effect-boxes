@@ -19,6 +19,7 @@
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
     "type-check": "tsc --noEmit",
+    "verify:package": "sh compatibility/check.sh",
     "test": "vitest run"
   },
   "peerDependencies": {
