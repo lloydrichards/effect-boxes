@@ -11,8 +11,8 @@ and test the same program with a headless terminal.
 In a Node.js 24 project that uses ES modules, install the host, both peer
 dependencies, and the Node terminal adapter.
 
-```sh
-npm install --save-exact @effect-boxes/ui@0.1.0 effect-boxes@0.18.2 \
+```sh install=ui
+npm install --save-exact @effect-boxes/ui effect-boxes@0.18.2 \
   effect@4.2.2 @effect/platform-node@4.2.2
 ```
 
@@ -151,11 +151,11 @@ const Departure = Boxes.typedComponent({
 
 | Boundary | Behavior |
 | --- | --- |
-| Runtime | ESM on Node 24 and Bun 1.4.4. Storybook supplies a browser terminal. No native platform package is bundled. |
-| Peers | Effect 4.2.2 exposes the experimental UI API. This release pins it and effect-boxes 0.18.2 to the tested versions. |
+| Runtime | ESM on Node 24 and Bun. Storybook supplies a browser terminal. No native platform package is bundled. |
+| Peers | The host uses the experimental Effect UI API. Upgrade Effect and effect-boxes together with the host using the versions in the install command. |
 | Screen | The session owns the alternate screen. Direct logs and concurrent prompts can corrupt it. Start another prompt after the Effect completes and send fresh input once it is ready. Keys buffered by the previous reader may be discarded. |
 | Wrapping | The host disables autowrap during the session to prevent a delayed paint from scrolling after a resize. On exit it restores the saved DEC mode where supported. Other terminals return to normal wrapping. The last cell of a stale frame may change briefly before the resized frame replaces it. |
-| Size | Props receive the raw terminal size. Use enumerable string keys for size-dependent props. Effect UI 4.2.2 ignores symbol-only changes when comparing plain records. Lay out within `Math.max(0, columns - 1)` columns and `rows` rows. The writer pads and clips to this area. |
+| Size | Props receive the raw terminal size. Use enumerable string keys for size-dependent props. Effect UI ignores symbol-only changes when comparing plain records. Lay out within `Math.max(0, columns - 1)` columns and `rows` rows. The writer pads and clips to this area. |
 | Input | The focused node or its nearest ancestor with a key handler receives the key. Without explicit focus the host starts at the root. Multiple focused nodes fail the session. |
 | Completion | Return `Option.some(result)` for a terminal event and `Option.none()` to continue. Ctrl+C and end of input fail with `Terminal.QuitError`. A root failure surfaces as `BoxesHost.HostError`. |
 | Painting | One frame can be in flight and one waiting. The newest pending view replaces earlier ones. Exit waits for the current display before restoring the screen. A blocked display can delay cleanup. |
