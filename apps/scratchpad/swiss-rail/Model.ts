@@ -1,4 +1,4 @@
-import { type Effect, Schema } from "effect";
+import { Data, type Effect, Schema } from "effect";
 
 export const Leg = Schema.Struct({
   kind: Schema.Literals(["ride", "walk"]),
@@ -44,13 +44,19 @@ export const Formation = Schema.Struct({
 });
 export type Formation = typeof Formation.Type;
 
+export class RailError extends Data.TaggedError("RailError")<{
+  readonly reason: "Transport" | "Http" | "Timeout" | "Decode" | "InvalidData";
+  readonly message: string;
+  readonly cause?: unknown;
+}> {}
+
 export interface RailData {
   readonly mode: "Recorded" | "Live";
   readonly search: (
     minimum: number,
     anchor: number
-  ) => Effect.Effect<readonly Journey[], string>;
-  readonly formation: (leg: Leg) => Effect.Effect<Formation, string>;
+  ) => Effect.Effect<readonly Journey[], RailError>;
+  readonly formation: (leg: Leg) => Effect.Effect<Formation, RailError>;
 }
 
 const timeZone = "Europe/Zurich";
