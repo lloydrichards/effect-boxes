@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsc --noEmit",
+    "test": "vitest run",
     "clean": "git clean -xdf node_modules .cache .turbo",
     "build": "tsc --noEmit",
     "dev": "bun run 00-index.ts"
