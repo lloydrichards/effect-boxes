@@ -174,6 +174,27 @@ This creates a markdown file in `.changeset/`.
    and the package page for [effect-boxes](https://www.npmjs.com/package/effect-boxes)
    or [@effect-boxes/storybook](https://www.npmjs.com/package/@effect-boxes/storybook).
 
+### First release of @effect-boxes/ui
+
+Keep the release preparation PR in draft until a maintainer confirms access
+to the npm scope and an authorized way to publish the first version. Review
+the tarball with `bun run --cwd packages/effect-boxes-ui verify:package` after
+building core. Check that the version PR selects `@effect-boxes/ui` at 0.1.0
+and leaves the Storybook version alone. Remove the prerelease notice from
+the UI package README in the version PR so it stays out of the tarball.
+
+The release workflow runs on every push to main. Coordinate the first
+publication before merging the version PR. If the new package needs a manual
+bootstrap, publish the reviewed, versioned artifact once using the maintainer
+account. Register the GitHub Actions publisher on the UI package separately
+using the repository and workflow below. Storybook's registration covers
+only Storybook.
+
+After publication, run `bun run docs:verify-installs --registry` to check
+both UI entry points against npm. The default check uses local tarballs.
+Once the registry check passes, remove the prerelease notices from the
+ticket counter tutorial and the Effect UI guide.
+
 ### Set up npm trusted publishing
 
 In the [Storybook package settings](https://www.npmjs.com/package/@effect-boxes/storybook),
