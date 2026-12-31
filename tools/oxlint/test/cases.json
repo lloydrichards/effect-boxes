@@ -1,0 +1,900 @@
+{
+  "anti-slop/max-ternary-depth": {
+    "invalid": [
+      "a ? b : c ? d : e ? f : g"
+    ],
+    "valid": [
+      "a ? b : c ? d : e"
+    ]
+  },
+  "anti-slop/no-array-filter-map": {
+    "invalid": [
+      "[1].filter(Boolean).map(String)"
+    ],
+    "valid": [
+      "[1].flatMap(x => x ? [String(x)] : [])"
+    ]
+  },
+  "anti-slop/no-chained-type-assertions": {
+    "invalid": [
+      "x as unknown as number"
+    ],
+    "valid": [
+      "x as number"
+    ]
+  },
+  "anti-slop/no-conditional-empty-object-spread": {
+    "invalid": [
+      "const opt = { ...(debug ? { debug } : {}) }"
+    ],
+    "valid": [
+      "const opt = { debug }"
+    ]
+  },
+  "anti-slop/no-conditional-spread": {
+    "invalid": [
+      "f(...(xs ?? []))"
+    ],
+    "valid": [
+      "f(...xs)"
+    ]
+  },
+  "anti-slop/no-dev-env-branch": {
+    "invalid": [
+      "const data = import.meta.env.DEV ? fakeData : await fetchData()"
+    ],
+    "valid": [
+      "function log(process) { if (process.env.NODE_ENV === 'development') trace() }"
+    ]
+  },
+  "anti-slop/no-disabled-type-assertion-rules": {
+    "invalid": [
+      "// oxlint-disable-next-line typescript/no-unsafe-type-assertion\nvalue as number"
+    ],
+    "valid": [
+      "// Document typescript/no-unsafe-type-assertion"
+    ]
+  },
+  "anti-slop/no-instanceof": {
+    "invalid": [
+      "value instanceof Error"
+    ],
+    "valid": [
+      "Predicate.isError(value)"
+    ]
+  },
+  "anti-slop/no-known-value-widening": {
+    "invalid": [
+      "const port: unknown = 3000"
+    ],
+    "valid": [
+      "const port = 3000"
+    ]
+  },
+  "anti-slop/no-module-mocking": {
+    "invalid": [
+      "import { vi } from 'vitest'; vi.mock('./client')"
+    ],
+    "valid": [
+      "import { vi } from 'vitest'; vi.fn()"
+    ]
+  },
+  "anti-slop/no-object-parameters": {
+    "invalid": [
+      "(x: object) => x"
+    ],
+    "valid": [
+      "(x: { id: string }) => x"
+    ]
+  },
+  "anti-slop/no-reduce-accumulator-copy": {
+    "invalid": [
+      "[1].reduce((a, b) => a.concat(b), [])"
+    ],
+    "valid": [
+      "[1].reduce((a, b) => a+b, 0)"
+    ]
+  },
+  "anti-slop/no-reflect-apply": {
+    "invalid": [
+      "Reflect.apply(f,null,[1])"
+    ],
+    "valid": [
+      "f(1)"
+    ]
+  },
+  "anti-slop/no-reflect-get": {
+    "invalid": [
+      "Reflect.get(x,'key')"
+    ],
+    "valid": [
+      "x.key"
+    ]
+  },
+  "anti-slop/no-reprovide-ambient-service": {
+    "invalid": [
+      "import { Effect, Layer } from \"effect\"; import * as HttpClient from \"effect/http/HttpClient\"; Layer.effect(Store, Effect.gen(function*(){ const client = yield* HttpClient.HttpClient; return { run: () => task.pipe(Effect.provideService(HttpClient.HttpClient, client)) } }))"
+    ],
+    "valid": [
+      "Layer.effect(Store, Effect.gen(function*(){ const db = yield* Db; return { read: () => db.get() } }))"
+    ]
+  },
+  "anti-slop/no-runtime-typeof": {
+    "invalid": [
+      "const kind = typeof x"
+    ],
+    "valid": [
+      "const isText = (x: unknown): x is string => typeof x === 'string'"
+    ]
+  },
+  "anti-slop/no-shape-in-symbol-names": {
+    "invalid": [
+      "type ItemShape = string"
+    ],
+    "valid": [
+      "type Item = string"
+    ]
+  },
+  "anti-slop/no-unknown-parameters": {
+    "invalid": [
+      "(x: unknown) => x"
+    ],
+    "valid": [
+      "(cause: unknown) => cause"
+    ]
+  },
+  "anti-slop/no-unknown-returns": {
+    "invalid": [
+      "(): unknown => 1"
+    ],
+    "valid": [
+      "(): number => 1"
+    ]
+  },
+  "anti-slop/no-unknown-type-aliases": {
+    "invalid": [
+      "type Input = unknown"
+    ],
+    "valid": [
+      "type Input = string"
+    ]
+  },
+  "anti-slop/no-unsafe-dictionary-type": {
+    "invalid": [
+      "const options: Record<string,unknown> = {}"
+    ],
+    "valid": [
+      "const options: Record<string,string> = {}"
+    ]
+  },
+  "anti-slop/no-widen-then-assert": {
+    "invalid": [
+      "const f = () => { const port: unknown = 3000; return port as number }"
+    ],
+    "valid": [
+      "const f = () => { const port = 3000; return port }"
+    ]
+  },
+  "anti-slop/require-public-effect-fn-signature": {
+    "invalid": [
+      "export default Effect.fnUntraced(function*() { return 1 })",
+      "const read = Effect.fnUntraced(function*() { return 1 }); export default read",
+      "const make = Effect.fnUntraced; export const read = make(function*() { return 1 })",
+      "const make = Effect.fnUntraced; const alias = make; export default alias(function*() { return 1 })",
+      "import { fnUntraced } from 'effect/Effect'; const make = fnUntraced; export const read = make(function*() { return 1 })",
+      "export const read = Effect.fn('read')(function*() { return 1 })",
+      "export const read = Effect.fnUntraced(function*() { return 1 })",
+      "const read = Effect.fnUntraced(function*() { return 1 }); export { read }",
+      "const original = Effect.fnUntraced(function*() { return 1 }); export const read = original",
+      "import * as E from 'effect/Effect'; export const read = E.fnUntraced(function*() { return 1 })",
+      "import { fnUntraced as make } from 'effect/Effect'; export const read = make(function*() { return 1 })",
+      "export const read = Effect.fnUntraced(function*(id): Effect.fn.Return<number> { return id.length })",
+      "export const read = Effect.fnUntraced(function*() { return 1 }) satisfies Read",
+      "export const read = Effect.fnUntraced(function*() { return 1 }, (effect: Effect.Effect<number>): Effect.Effect<number> => effect)"
+    ],
+    "valid": [
+      "const read: Read = Effect.fnUntraced(function*() { return 1 }); export default read",
+      "export default Effect.fnUntraced(function*(id: string): Effect.fn.Return<number> { return id.length })",
+      "const make = Effect.fnUntraced; export const read = make(function*(): Effect.fn.Return<number> { return 1 })",
+      "const make = value => value; export const read = make(function*() { return 1 })",
+      "const make = other; const other = make; export const read = make(function*() { return 1 })",
+      "import * as Effect from 'effect/Effect'; const factory = Effect.fnUntraced; function unrelated(factory) { return factory }; export const read: Read = factory(function*() { return 1 })",
+      "export const read: () => Effect.Effect<number> = Effect.fnUntraced(function*() { return 1 })",
+      "export const read = Effect.fnUntraced(function*(id: string): Effect.fn.Return<number> { return id.length })",
+      "export const read = Effect.fn('read')(function*(id: string): Effect.fn.Return<number> { return id.length })",
+      "const read = Effect.fnUntraced(function*(): Effect.fn.Return<number> { return 1 }); export { read }",
+      "const read: () => Effect.Effect<number> = Effect.fnUntraced(function*() { return 1 }); export { read }",
+      "/** @internal */\nexport const read = Effect.fnUntraced(function*() { return 1 })",
+      "/** @internal */\nconst read = Effect.fnUntraced(function*() { return 1 }); export { read }",
+      "const Effect = { fnUntraced: value => value }; export const read = Effect.fnUntraced(function*() { return 1 })",
+      "import * as E from 'effect/Effect'; export const read: Read = E.fnUntraced(function*() { return 1 })",
+      "const privateRead = Effect.fnUntraced(function*() { return 1 }); export const read: Read = privateRead",
+      "import { fnUntraced as make } from 'effect/Effect'; export const read = make(function*(): Effect.fn.Return<number> { return 1 })",
+      "import type { Effect } from 'effect'; export const read = Effect.fnUntraced(function*() { return 1 })",
+      "import { type fn as run } from 'effect/Effect'; export const read = run(function*() { return 1 })"
+    ]
+  },
+  "anti-slop/require-public-internal-alias-type": {
+    "invalid": [
+      "import * as Internal from './internal/model.js'; export const read = Internal.read",
+      "import * as Internal from './internal/model.js'; const read = Internal.read; export { read }",
+      "import { read } from './internal/model.js'; export { read }",
+      "import * as Internal from './internal/model.js'; const original = Internal.read; export const read = original",
+      "import * as Internal from './internal/model.js'; export default Internal.read",
+      "import { read as internalRead } from './internal/model.js'; export default internalRead",
+      "import * as Internal from './internal/model.js'; const read = Internal.read; const alias = read; export default alias",
+      "import * as Internal from './internal/model.js'; export default Internal.read satisfies Read",
+      "export { read } from './internal/model.js'",
+      "export * from './internal/model.js'",
+      "import * as Internal from './internal/model.js'; export const read = Internal.deep.read"
+    ],
+    "valid": [
+      "import * as Internal from './internal/model.js'; export const read: Read = Internal.read",
+      "import * as Internal from './internal/model.js'; export const read: typeof Internal.read = Internal.read",
+      "export type { Item } from './internal/model.js'",
+      "export { type Item } from './internal/model.js'",
+      "/** @internal */\nexport { read } from './internal/model.js'",
+      "import { read } from './internal/model.js'; export { type read }",
+      "import * as Internal from './internal/model.js'; const read: typeof Internal.read = Internal.read; export default read",
+      "import * as Internal from './internal/model.js'; export default (Internal => Internal.read)(external)",
+      "import * as Internal from './internal/model.js';\n/** @internal */\nexport default Internal.read",
+      "import * as Public from './public.js'; export const read = Public.read"
+    ]
+  },
+  "anti-slop/require-readable-spacing": {
+    "invalid": [
+      "const f = () => { const n = 1;\nreturn n }"
+    ],
+    "valid": [
+      "const f = () => { const n = 1;\n\nreturn n }"
+    ]
+  },
+  "anti-slop/require-safety-comment-for-type-assertion": {
+    "invalid": [
+      "const n = x as number"
+    ],
+    "valid": [
+      "// SAFETY: The caller validates x.\nconst n = x as number"
+    ]
+  },
+  "anti-slop-effect/no-constant-retry-filter": {
+    "invalid": [
+      "import { Effect } from \"effect\"; Effect.retry({ times: 2, while: () => true })"
+    ],
+    "valid": [
+      "import { Effect } from \"effect\"; Effect.retry({ times: 2 })",
+      "import { Effect } from \"effect\"; Effect.retry({ times: 2, while: () => false })",
+      "import { Effect } from \"effect\"; Effect.retry({ times: 2, until: () => true })",
+      "import { Effect } from \"effect\"; Effect.retry({ times: 2, until: e => e.terminal })",
+      "import { Effect } from \"effect\"; Effect.retry({ while: () => true, ...options })",
+      "import { Effect } from \"effect\"; function run(Effect) { Effect.retry({ while: () => true }) }"
+    ]
+  },
+  "anti-slop-effect/no-detached-fiber": {
+    "invalid": [
+      "import { Effect } from 'effect'; Effect.forkDetach(work)",
+      "import { Effect as E } from 'effect'; const launch = E.forkDetach; work.pipe(launch)",
+      "import { forkDetach as start } from 'effect/Effect'; use(start)",
+      "import { Effect } from 'effect'; const { forkDetach: run } = Effect; run(work)"
+    ],
+    "valid": [
+      "import { Effect } from 'effect'; Effect.forkIn(work, owner)",
+      "import { Effect as E } from 'effect'; const launch = E.forkScoped; work.pipe(launch)",
+      "import { Effect } from 'effect'; function run(Effect) { return Effect.forkDetach(work) }",
+      "import { Effect } from 'effect'; const { forkChild: run } = Effect; run(work)",
+      "import type { Effect } from \"effect\"; Effect.forkDetach(work)"
+    ]
+  },
+  "anti-slop-effect/no-inline-schema-type-in-exports": {
+    "invalid": [
+      "import { Schema } from 'effect'; const Item = Schema.String; export const read = (x: typeof Item.Type) => x"
+    ],
+    "valid": [
+      "import { Schema } from 'effect'; const Item = Schema.String; type Item = typeof Item.Type; export const read = (x: Item) => x"
+    ]
+  },
+  "anti-slop-effect/no-input-sized-concurrency": {
+    "invalid": [
+      "import * as E from \"effect/Effect\"; E.forEach(items, run, { concurrency: items.length })"
+    ],
+    "valid": [
+      "import { Effect } from \"effect\"; Effect.all(items, { concurrency: pool.length })",
+      "import { Effect } from \"effect\"; const opts = { concurrency: items.length }; opts.concurrency = 2; Effect.all(items, opts)",
+      "import { Effect } from \"effect\"; const items = jobs; const opts = { concurrency: items.length }; function run(items) { return Effect.all(items, opts) }",
+      "import { Effect } from \"effect\"; Effect.forEach(items, run, { concurrency: Math.min(4, items.length) })",
+      "import { Effect } from \"effect\"; list.map(Effect => Effect.all(items, { concurrency: items.length }))",
+      "import { Effect } from \"effect\"; Effect.all(items, { concurrency: items.length, ...opts })"
+    ]
+  },
+  "anti-slop-effect/no-manual-effect-error-tag": {
+    "invalid": [
+      "import { Effect } from 'effect'; Effect.catch(e => e._tag === 'Gone' ? Effect.void : Effect.fail(e))"
+    ],
+    "valid": [
+      "import { Effect } from 'effect'; Effect.catchTag('Gone', () => Effect.void)"
+    ]
+  },
+  "anti-slop-effect/no-manual-tag-comparison": {
+    "invalid": [
+      "item?._tag === 'Ready'",
+      "'Ready' !== item?.['_tag']",
+      "item._tag === 'Ready'"
+    ],
+    "valid": [
+      "item?.status === 'Ready'",
+      "item?._tag ?? 'Ready'",
+      "Predicate.isTagged(item, 'Ready')"
+    ]
+  },
+  "anti-slop-effect/no-manual-tagged-construction": {
+    "invalid": [
+      "const item = { _tag: 'Ready' }"
+    ],
+    "valid": [
+      "const item = Item.Ready()"
+    ]
+  },
+  "anti-slop-effect/no-manual-tagged-type": {
+    "invalid": [
+      "type Read = { _tag: \"Read\" }"
+    ],
+    "valid": [
+      "type Read = Extract<Message, { _tag: \"Read\" }>; type Other = Exclude<Message, { readonly _tag: \"Read\" }>"
+    ]
+  },
+  "anti-slop-effect/no-manual-tagged-union": {
+    "invalid": [
+      "type Item = { _tag: 'Ready' } | { _tag: 'Gone' }"
+    ],
+    "valid": [
+      "type Item = Data.TaggedEnum<{ Ready: {}; Gone: {} }>"
+    ]
+  },
+  "anti-slop-effect/no-network-in-transaction": {
+    "invalid": [
+      "import { Effect } from 'effect'; import { PgClient } from '@effect/sql-pg'; import { HttpClient as H } from 'effect/http'; Effect.gen(function* () { const db = yield* PgClient.PgClient; const client = yield* H.HttpClient; const http = client.pipe(H.followRedirects(10), H.filterStatusOk, H.retryTransient({ times: 3 })); yield* db.withTransaction(http.get(url)) })",
+      "import { Effect } from 'effect'; import * as DB from '@effect/sql-sqlite-node/SqliteClient'; import { HttpClient as H } from 'effect/http'; Effect.gen(function* () { const db = yield* DB.SqliteClient; const client = yield* H.HttpClient; yield* db.withTransaction(H.filterStatusOk(client).get(url)) })",
+      "import { SqlClient } from 'effect/sql'; import { HttpClient as H } from 'effect/http'; const work = (db: SqlClient.SqlClient, other: SqlClient.SqlClient) => db.withTransaction(other.afterCommit(H.get(url)))",
+      "import { Effect as E } from 'effect'; import { HttpClient as Http } from 'effect/http'; import { SqlClient } from 'effect/sql'; E.gen(function* () { const db = yield* SqlClient.SqlClient; yield* db.withTransaction(Http.get(url)) })"
+    ],
+    "valid": [
+      "import { Effect } from 'effect'; import { PgClient } from 'other'; import { HttpClient as H } from 'effect/http'; Effect.gen(function* () { const db = yield* PgClient.PgClient; yield* db.withTransaction(H.get(url)) })",
+      "import { Effect } from 'effect'; import { SqliteClient as DB } from '@effect/sql-sqlite-bun'; import { HttpClient as H } from 'effect/http'; Effect.gen(function* () { const db = yield* DB.SqliteClient; const client = yield* H.HttpClient; yield* db.withTransaction(client.pipe(unrelated).get(url)) })",
+      "import { Effect } from 'effect'; import { SqlClient } from 'effect/sql'; import { HttpClient as H } from 'effect/http'; Effect.gen(function* () { const db = yield* SqlClient.SqlClient; const other = yield* SqlClient.SqlClient; yield* db.withTransaction(other.afterCommit(H.get(url))) })",
+      "import { Effect as E } from 'effect'; import { HttpClient as Http } from 'effect/http'; import { SqlClient } from 'effect/sql'; E.gen(function* () { const db = yield* SqlClient.SqlClient; yield* work.pipe(db.withTransaction, E.andThen(Http.get(url))) })"
+    ]
+  },
+  "anti-slop-effect/no-ordie-in-service-construction": {
+    "invalid": [
+      "import { Layer as L, Effect as E, Context as C, pipe } from 'effect'; L.effect(Store,E.ensuring(E.orDie(connect), close))",
+      "import { Layer as L, Effect as E, Context as C, pipe } from 'effect'; import { Scope } from 'effect'; L.effect(Store,E.gen(function*(){ yield* E.orDie(connect) }))",
+      "import { Layer as L, Effect as E, Context as C, pipe } from 'effect'; L.effect(Store, E.orDie(connect))",
+      "import { Layer as L, Effect as E, Context as C, pipe } from 'effect'; const abort = E.orDie; L.unwrap(boot.pipe(abort))"
+    ],
+    "valid": [
+      "import { Layer as L, Effect as E, Context as C, pipe } from 'effect'; L.effect(Store,E.ensuring(connect,E.orDie(close)))",
+      "import { Layer as L, Effect as E, Context as C, pipe } from 'effect'; import { Scope } from 'effect'; L.effect(Store,E.gen(function*(){ yield* Scope.addFinalizer(scope, close.pipe(E.orDie)) }))",
+      "import { Layer as L, Effect as E, Context as C, pipe } from 'effect'; L.effect(Store, E.succeed({read: E.orDie(load)}))",
+      "import { Layer as L, Effect as E, Context as C, pipe } from 'effect'; L.unwrap(boot.pipe(E.catchTag(\"Missing\", fallback)))"
+    ]
+  },
+  "anti-slop-effect/no-redacted-telemetry": {
+    "invalid": [
+      "import {Effect as E, Redacted as R, pipe} from 'effect'; E.log(R.value(password))",
+      "import {Effect as E, Redacted as R, pipe} from 'effect'; const raw = R.value(token); E.annotateLogs({auth:`Bearer ${raw}`})",
+      "import {Effect as E, Redacted as R, pipe} from 'effect'; const fields={key: R.value(token), ok: true}; E.logInfo({...fields})",
+      "import {Effect as E, Redacted as R, pipe} from 'effect'; const {raw}={raw:R.value(token)}; E.logDebug(raw)"
+    ],
+    "valid": [
+      "import {Effect as E, Redacted as R, pipe} from 'effect'; E.log(password)",
+      "import {Effect as E, Redacted as R, pipe} from 'effect'; const raw = R.value(token); E.annotateLogs({configured:raw.length > 0})",
+      "import { Effect, Redacted } from \"effect\"; const fields={key:Redacted.value(token),ok:true}; Effect.logInfo(fields.ok)",
+      "import {Effect as E, Redacted as R, pipe} from 'effect'; const {safe}={raw:R.value(token),safe:true}; E.logDebug(safe)"
+    ]
+  },
+  "anti-slop-effect/no-service-constructor-imports": {
+    "invalid": [
+      "import { makeSession } from './Session'"
+    ],
+    "valid": [
+      "import { Session } from './Session'"
+    ]
+  },
+  "anti-slop-effect/no-service-parameters": {
+    "invalid": [
+      "import { Context } from \"effect\"; const run = (ctx: Context.Context<Store>) => task(ctx)"
+    ],
+    "valid": [
+      "const run = (name: string) => task(name)"
+    ]
+  },
+  "anti-slop-effect/no-static-effect-service-forwarders": {
+    "invalid": [
+      "import { Context as C, Effect as E } from \"effect\"; class Store extends C.Service<Store>()(\"Store\") { static read = E.fn(\"Store.read\")(function* (id) { const store = yield* Store; return yield* store.read(id) }) }",
+      "import { Context as C, Effect as E } from \"effect\"; class Store extends C.Service<Store>()(\"Store\") { static count = id => Store.useSync(store => store.count(id)) }",
+      "import { Context as C, Effect as E } from \"effect\"; class Store extends C.Service<Store, { readonly close: (id: string) => E.Effect<void> }>()(\"Store\") { static close = E.fn(\"Store.close\")(function* (id) { const store = yield* Store; yield* store.close(id) }) }",
+      "import { Context as C, Effect as E } from \"effect\"; class Store extends C.Service<Store, { close(id: string): E.Effect<void, Error> }>()(\"Store\") { static close = (id) => E.gen(function* () { yield* (yield* Store).close(id) }) }"
+    ],
+    "valid": [
+      "import { Context as C, Effect as E } from \"effect\"; class Store extends C.Service<Store>()(\"Store\") { static read = E.fn(\"Store.read\", { attributes: { source: \"static\" } })(function* (id) { const store = yield* Store; return yield* store.read(id) }) }",
+      "import { Context as C, Effect as E } from \"effect\"; class Store extends C.Service<Store>()(\"Store\") { static count = id => Store.useSync(store => store.count(id.trim())) }",
+      "import { Context as C, Effect as E } from \"effect\"; class Store extends C.Service<Store, { readonly close: (id: string) => E.Effect<number> }>()(\"Store\") { static close = E.fn(\"Store.close\")(function* (id) { const store = yield* Store; yield* store.close(id) }) }",
+      "import { Context as C, Effect as E } from \"effect\"; class Store extends C.Service<Store, { close(id: string): Other.Effect<void> }>()(\"Store\") { static close = (id) => E.gen(function* () { yield* (yield* Store).close(id) }) }"
+    ]
+  },
+  "anti-slop-effect/no-test-code-in-src": {
+    "invalid": [
+      "import \"@/suite.spec\"",
+      "export * from \"~/__tests__/helpers\"",
+      "const path = \"@/views/button.fixture.tsx?raw\"; await import(path)",
+      "import { layer as suite } from \"@effect/vitest\""
+    ],
+    "valid": [
+      "import \"@scope/suite.spec\"",
+      "export * from \"~/testers/helpers\"",
+      "const path = \"@/test/../button.tsx?raw\"; await import(path)",
+      "export const layerTest = Layer.succeed(Cache, fake)"
+    ]
+  },
+  "anti-slop-effect/no-trivial-helper": {
+    "invalid": [
+      "const failure = (userMessage: string) => new CliError.UserError({ userMessage, cause: userMessage }); failure(reason)"
+    ],
+    "valid": [
+      "const failed = (cause: unknown) => new RequestError({ operation, cause })",
+      "const failed = (cause: unknown) => new RequestError({ cause: redact(cause) })",
+      "const failed = (cause: unknown) => new RequestError({ cause }); export { failed }",
+      "export const failed = (cause: unknown) => new RequestError({ cause })",
+      "const failed = (cause: unknown) => new RequestError({ cause }); use(failed, failed, failed, failed)",
+      "const failed = (cause: unknown) => { log(cause); return new RequestError({ cause }) }",
+      "const failed = (cause: unknown) => new Request({ cause })",
+      "request.pipe(Effect.mapError(cause => new RequestError({ cause })))",
+      "const failed = (cause: unknown) => Effect.fail(new RequestError({ cause }))"
+    ]
+  },
+  "anti-slop-effect/no-unbounded-buffer": {
+    "invalid": [
+      "import { Queue as Q } from 'effect'; Q.unbounded()",
+      "import { Queue as Q } from 'effect'; Q.make()",
+      "import { Queue as Q } from 'effect'; const opts = { strategy: \"sliding\" }; Q.make(opts)",
+      "import { Queue as Q } from 'effect'; const limit = Infinity; Q.bounded(limit)"
+    ],
+    "valid": [
+      "import { Queue as Q } from 'effect'; Q.bounded(8)",
+      "import { Queue as Q } from 'effect'; Q.make({capacity: 16})",
+      "import { Queue as Q } from 'effect'; const opts = {}; opts.capacity = 8; Q.make(opts)",
+      "import { Queue as Q } from 'effect'; function test(Infinity) { return Q.bounded(Infinity) }"
+    ]
+  },
+  "anti-slop-effect/no-unbounded-retry": {
+    "invalid": [
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, Schedule.jittered(Schedule.exponential(100)))",
+      "import { HttpClient } from 'effect/http'; HttpClient.retryTransient({ retryOn: 'response-only' })",
+      "import { Effect, Schedule } from 'effect'; const deadline = Effect.timeout(5000); job.pipe(deadline, Effect.retry(Schedule.forever))",
+      "import { Effect, Duration, Schedule } from 'effect'; job.pipe(Effect.retry(Schedule.forever), Effect.timeout(Duration.infinity))",
+      "import { Effect, Duration, Schedule } from 'effect'; Effect.timeout(Effect.retry(job, Schedule.forever), Duration.infinity)",
+      "import { Effect } from 'effect'; job.pipe(Effect.retry({}), Effect.timeoutOption(Infinity))",
+      "import { Effect, Duration as D } from 'effect'; const options = { duration: D.infinity, orElse }; Effect.timeoutOrElse(Effect.retry(job, {}), options)",
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, Schedule.forever.pipe(Schedule.upTo({})))",
+      "import { Effect } from 'effect'; Effect.retry(Effect.fail('oops'), {})",
+      "import { Effect } from 'effect'; Effect.retry(Effect.fail('oops'), { times: Infinity })",
+      "import { Effect as E } from 'effect'; const times = Number.POSITIVE_INFINITY; job.pipe(E.retry({ times }))",
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, Schedule.recurs(1e999))",
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, Schedule.forever.pipe(Schedule.upTo({ times: Infinity })))",
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, Schedule.upTo(Schedule.forever, { duration: Infinity }))",
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, Schedule.during('Infinity'))",
+      "import { Effect, Duration, Schedule } from 'effect'; Effect.retry(job, Schedule.forever.pipe(Schedule.upTo({ duration: Duration.infinity })))",
+      "import { Effect } from 'effect'; Effect.retry(job, { times: undefined })",
+      "import { Effect } from 'effect'; Effect.retry(job, { schedule: undefined })",
+      "import { Effect } from 'effect'; Effect.retry(job, { while: undefined })",
+      "import { HttpClient } from 'effect/http'; HttpClient.retry({})"
+    ],
+    "valid": [
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, Schedule.jittered(Schedule.recurs(3)))",
+      "import { HttpClient } from 'effect/http'; HttpClient.retryTransient({ retryOn: 'response-only', times: 2 })",
+      "import { Effect, Schedule } from 'effect'; const deadline = Effect.timeout(5000); job.pipe(Effect.retry(Schedule.forever), deadline)",
+      "import { Effect, Schedule } from 'effect'; const limit = { times: 3 }; Effect.retry(job, Schedule.forever.pipe(Schedule.upTo({ ...limit })))",
+      "import { Effect, Schedule } from 'effect'; Effect.fail('oops').pipe(Effect.retry(Schedule.forever.pipe(Schedule.while(({ attempt }) => attempt < 5))))",
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, Schedule.while(Schedule.forever, shouldRetry))",
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, { schedule: Schedule.forever, while: shouldRetry })",
+      "import { Effect } from 'effect'; Effect.retry(job, { until: done })",
+      "import { Effect } from 'effect'; Effect.retry(job, { times: 0 })",
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, { times: Infinity, schedule: Schedule.recurs(3) })",
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, Schedule.forever.pipe(Schedule.upTo({ times: Infinity, duration: 2000 })))",
+      "import { Effect } from 'effect'; job.pipe(Effect.retry({}), Effect.timeout(2000))",
+      "import { Effect, Duration, Schedule } from 'effect'; Effect.timeout(Effect.retry(job, Schedule.forever), Duration.seconds(1))",
+      "import { Effect } from 'effect'; job.pipe(Effect.retry({}), Effect.timeoutOrElse({ duration: 100, orElse }))",
+      "import { Effect } from 'effect'; const run = (Infinity) => Effect.retry(job, { times: Infinity })",
+      "import { Effect } from 'effect'; const run = (Effect) => Effect.retry(job, {})",
+      "import type { Effect } from 'effect'; Effect.retry(job, {})",
+      "import { Effect } from 'effect'; const options = {}; options.times = 2; Effect.retry(job, options)",
+      "import { Effect } from 'effect'; Effect.retry(job, { times: bounded ? 5 : Infinity })",
+      "import { Effect, Schedule } from 'effect'; Effect.retry(job, { ...conditions, times: Infinity, schedule: Schedule.forever })"
+    ]
+  },
+  "anti-slop-effect/prefer-byte-size": {
+    "invalid": [
+      "const maxBytesPerFrame = 8 * 1024 * 1024"
+    ],
+    "valid": [
+      "const maxFrameBytes = ByteSize.mebibytes(8); const nanos = 1_000_000"
+    ]
+  },
+  "anti-slop-effect/prefer-effect-match": {
+    "invalid": [
+      "function read(x) { if (x.$type === \"a\") { const a = get(x); return a } const b = 2; if (x.$type === \"b\") return b; return 3 }"
+    ],
+    "valid": [
+      "function read(x,y) { if (x.kind === \"a\") return 1; const next = refresh(x); if (x.kind === \"b\") return next; if (y.kind === \"c\") return 2 }"
+    ]
+  },
+  "anti-slop-effect/prefer-tagged-error-handling": {
+    "invalid": [
+      "Effect.catch((error) => Predicate.isTagged(error, \"Gone\") ? recover : Effect.fail(error))"
+    ],
+    "valid": [
+      "Effect.catchTag(\"Gone\", () => recover)"
+    ]
+  },
+  "anti-slop-effect/prefer-yield-service": {
+    "invalid": [
+      "import { Effect as E, Layer, Stream } from 'effect'; E.gen(function* () { const deps = yield* E.context<Store>(); return () => work.pipe(E.provideContext(deps)) })",
+      "import { Effect as E, Layer, Stream } from 'effect'; E.gen(function* () { const ctx = yield* E.context(); const alias = ctx; return Layer.succeedContext(alias) })",
+      "import { Effect as E, Layer, Stream } from 'effect'; E.gen(function* () { return E.provide(task, yield* E.context()) })",
+      "import { Effect as E, Layer, Stream } from 'effect'; E.gen(function* () { const captured = yield* E.context(); return Stream.provide(stream, captured) })"
+    ],
+    "valid": [
+      "import { Effect as E, Layer, Stream } from 'effect'; E.gen(function* () { const store = yield* Store; return () => store.read() })",
+      "import { Effect as E, Layer, Stream } from 'effect'; E.gen(function* () { const ctx = yield* E.context(); return ctx => Layer.succeedContext(ctx) })",
+      "import { Effect as E, Layer, Stream } from 'effect'; E.gen(function* () { const context = yield* E.context(); return E.setContext(task, context) })",
+      "import { Effect as E, Layer, Stream } from 'effect'; E.gen(function* () { const captured = yield* E.context(); return E => E.provide(stream, captured) })"
+    ]
+  },
+  "anti-slop-effect/require-cause-when-narrowing": {
+    "invalid": [
+      "import { Effect } from \"effect\"; read.pipe(Effect.mapError(() => new BadRequest()))"
+    ],
+    "valid": [
+      "import { Effect } from \"effect\"; read.pipe(Effect.mapError((cause) => new BadRequest({cause})))"
+    ]
+  },
+  "anti-slop-effect/require-named-effect-fn": {
+    "invalid": [
+      "import { Effect as E } from 'effect'; E.fn(function* () {})"
+    ],
+    "valid": [
+      "import { Effect as E } from 'effect'; E.fn('Item.read')(function* () {})"
+    ]
+  },
+  "anti-slop-effect/require-operation-span": {
+    "invalid": [
+      "import { Context, Effect, Layer } from \"effect\";\nexport class Users extends Context.Service<Users, Shape>()(\"app/Users\", {\n  make: Effect.gen(function* () { return { find: Effect.gen(function* () { return yield* read }) } })\n}) { static readonly layer = Layer.effect(this, this.make) }"
+    ],
+    "valid": [
+      "import { Context, Effect, Layer } from \"effect\";\nexport class Users extends Context.Service<Users, Shape>()(\"app/Users\", {\n  make: Effect.gen(function* () { return { find: Effect.fn(\"Users.find\")(function* () { return yield* read }) } })\n}) { static readonly layer = Layer.effect(this, this.make) }"
+    ]
+  },
+  "anti-slop-effect/require-service-make-layer": {
+    "invalid": [
+      "import { Context, Effect, Layer } from \"effect\";\nexport class Users extends Context.Service<Users, Shape>()(\"app/Users\", {\n  make: Effect.gen(function* () { return { find: Effect.fn(\"Users.find\")(function* () { return yield* read }) } })\n}) {  }",
+      "import { Layer } from \"effect\"; import { Another as Renderer } from \"../internal/renderer.js\"; export const plain = Layer.effect(Renderer, plainImpl)",
+      "import { Layer } from \"effect\"; import { Renderer } from \"../other/renderer.js\"; export const plain = Layer.effect(Renderer, plainImpl)",
+      "import { Context, Effect, Layer } from \"effect\";\nexport class Users extends Context.Service<Users, Shape>()(\"app/Users\", {\n  make: Effect.gen(function* () { return { find: Effect.fn(\"Users.find\")(function* () { return yield* read }) } })\n}) { static readonly layer = Layer.effect(this, this.make) }\nLayer.effect(Users, alternateImpl)"
+    ],
+    "valid": [
+      "import { Context, Effect, Layer } from \"effect\";\nexport class Users extends Context.Service<Users, Shape>()(\"app/Users\", {\n  make: Effect.gen(function* () { return { find: Effect.fn(\"Users.find\")(function* () { return yield* read }) } })\n}) { static readonly layer = Layer.effect(this, this.make) }",
+      "import { Layer } from \"effect\"; import { Renderer } from \"../internal/renderer.js\"; export const plain = Layer.effect(Renderer, plainImpl); export const ansi = Layer.effect(Renderer, ansiImpl)",
+      "import { Layer } from \"effect\"; import { Renderer as R } from \"../internal/renderer.js\"; export const html = Layer.effect(R, htmlImpl)",
+      "import { Context, Layer } from \"effect\"; class Output extends Context.Service<Output, Shape>()(\"Output\") {} export const layer = Layer.effect(Output, impl)"
+    ]
+  },
+  "anti-slop-effect/stream-large-files": {
+    "invalid": [
+      "fs.readFileString(\"/data/large.txt\")"
+    ],
+    "valid": [
+      "fs.readFileString(\"/data/catalog.txt\")"
+    ]
+  },
+  "anti-slop-effect/throw-in-effect-gen": {
+    "invalid": [
+      "import { Effect } from 'effect'; Effect.gen(function* () { throw cause })",
+      "import { Effect } from 'effect'; Effect.fn('Ops.foo')(function* () { throw cause })",
+      "import { Effect as E } from 'effect'; const operation = 'Ops.foo'; E.fn(operation)(function* (value) { if (value < 0) throw new Error('uh oh'); return value })",
+      "import { fn as make } from 'effect/Effect'; make(operation)(function* () { throw cause })",
+      "import { Effect } from 'effect'; import { span } from './names'; const named = Effect.fn(span); named(function* () { throw cause })"
+    ],
+    "valid": [
+      "import { Effect } from 'effect'; Effect.gen(function* () { return yield* Effect.fail(cause) })",
+      "import { Effect } from 'effect'; Effect.fn(operation)(function* () { return yield* Effect.fail(cause) })",
+      "import { Effect } from 'effect'; Effect.fn(operation)(function* () { items.map(() => { throw cause }) })",
+      "import { Effect } from 'effect'; const run = (Effect) => Effect.fn(operation)(function* () { throw cause })",
+      "import type { Effect } from 'effect'; Effect.fn(operation)(function* () { throw cause })",
+      "import { Effect } from 'effect'; Effect.fn(function* (callback) { return callback() })(() => { throw cause })",
+      "import { Effect } from 'effect'; Effect.fn(function* (callback) { return callback() })(function* () { throw cause })",
+      "import { Effect } from 'effect'; function* body(callback) { yield* Effect.void; return callback() } const run = Effect.fn(body); run(function* () { yield 1; throw cause })"
+    ]
+  },
+  "ai-guard/no-assertionless-test": {
+    "invalid": [
+      "import {it} from \"vitest\"; it(\"loads\",()=>{load()})"
+    ],
+    "valid": [
+      "import {it,expect} from \"vitest\"; it(\"loads\",()=>{expect(load()).toBe(1)})",
+      "import {it} from \"vitest\"; import {check as verify} from \"./support/properties.js\"; it(\"checks\", () => verify(schema, property))"
+    ]
+  },
+  "ai-guard/no-placeholder-implementation": {
+    "invalid": [
+      "function load(){throw new Error(\"Not implemented\")}"
+    ],
+    "valid": [
+      "function load(){throw new Error(\"Invalid account ID\")}"
+    ]
+  },
+  "ai-guard/no-silent-fallback": {
+    "invalid": [
+      "async function load(){try{return await fetch(url)}catch{return []}}"
+    ],
+    "valid": [
+      "async function load(){try{return await fetch(url)}catch(error){throw error}}"
+    ]
+  },
+  "ai-guard/no-tautological-assertion": {
+    "invalid": [
+      "import {it,expect} from \"vitest\"; it(\"loads\",()=>expect(x).toEqual(x))"
+    ],
+    "valid": [
+      "import {it,expect} from \"vitest\"; it(\"loads\",()=>expect(load()).toEqual(x))"
+    ]
+  },
+  "ai-guard/no-test-env-branch": {
+    "invalid": [
+      "const isTest = process.env.NODE_ENV === \"test\"; function load(){if(isTest)return {ok:true};return fetch(url)}"
+    ],
+    "valid": [
+      "function load(){if(process.env.NODE_ENV === \"test\")log();return fetch(url)}"
+    ]
+  },
+  "ai-guard/no-undeclared-import": {
+    "invalid": [
+      "import api from \"unlisted-fixture-module\""
+    ],
+    "valid": [
+      "import {Effect} from \"effect\""
+    ]
+  },
+  "effect/noAliasTestLayer": {
+    "invalid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; class Users { static Test = Users.Live }"
+    ],
+    "valid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; class Users { static Test = makeTestLayer() }"
+    ]
+  },
+  "effect/noDynamicImports": {
+    "invalid": [
+      "consume(import(\"./view\"))"
+    ],
+    "valid": [
+      "const view = import(\"./view\")",
+      "Effect.tryPromise({ try: () => import(\"./view\"), catch: onError })"
+    ]
+  },
+  "effect/noEagerAcquire": {
+    "invalid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; Effect.acquireRelease(Effect.succeed(open()), close)"
+    ],
+    "valid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; Effect.acquireRelease(Effect.sync(open), close)"
+    ]
+  },
+  "effect/noLocaleCompare": {
+    "invalid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; a.localeCompare(b)"
+    ],
+    "valid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; compare(a,b)"
+    ]
+  },
+  "effect/noManagedRuntimeInEffect": {
+    "invalid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; Effect.gen(function*(){const rt=ManagedRuntime.make(layer)})"
+    ],
+    "valid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; const rt=ManagedRuntime.make(layer)"
+    ]
+  },
+  "effect/noPerCallCacheConstruction": {
+    "invalid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; const load=Effect.fn(\"Cache.load\")(function*(){return yield* Effect.cached(fetchData)})"
+    ],
+    "valid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; const data=Effect.cached(fetchData)"
+    ]
+  },
+  "effect/noPointFreeLog": {
+    "invalid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; Effect.forEach(lines, Console.log)"
+    ],
+    "valid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; Effect.forEach(lines, line => Console.log(line))"
+    ]
+  },
+  "effect/noRunCollectOnUnboundedStream": {
+    "invalid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; Stream.runCollect(Stream.fromQueue(queue))"
+    ],
+    "valid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; Stream.runCollect(Stream.fromQueue(queue).pipe(Stream.take(1)))"
+    ]
+  },
+  "effect/noSilentCatchAll": {
+    "invalid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; Effect.catch(() => Effect.void)"
+    ],
+    "valid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; Effect.catch(error => Effect.logError(error))"
+    ]
+  },
+  "effect/noUnboundedConcurrency": {
+    "invalid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; Effect.forEach(items, run, {concurrency:\"unbounded\"})"
+    ],
+    "valid": [
+      "import { Effect, ManagedRuntime, Stream, Console } from \"effect\"; Effect.forEach(items, run, {concurrency:4})"
+    ]
+  },
+  "effect/requireForceKillAfter": {
+    "invalid": [
+      "import { ChildProcess } from \"effect/process\";ChildProcess.make(\"echo\")"
+    ],
+    "valid": [
+      "import { ChildProcess } from \"effect/process\";ChildProcess.make(\"echo\",{forceKillAfter:\"5 seconds\"})"
+    ]
+  },
+  "effect/requireSuppressionReason": {
+    "invalid": [
+      "// @ts-expect-error\nwrong()"
+    ],
+    "valid": [
+      "// @ts-expect-error -- Testing invalid input\nwrong()"
+    ]
+  },
+  "enfect/avoid-expect-in-if": {
+    "invalid": [
+      "if (result) expect(result).toBe(true)"
+    ],
+    "valid": [
+      "expect(result).toBe(true)"
+    ]
+  },
+  "enfect/avoid-mutable-state": {
+    "invalid": [
+      "Layer.effect(Tag,Effect.gen(function*(){let count=0; return {next:()=>++count}}))"
+    ],
+    "valid": [
+      "Layer.effect(Tag,Effect.gen(function*(){const count=yield* Ref.make(0);return {count}}))"
+    ]
+  },
+  "enfect/avoid-option-getorthrow": {
+    "invalid": [
+      "O.getOrThrow(opt)"
+    ],
+    "valid": [
+      "O.getOrElse(opt,fallback)"
+    ]
+  },
+  "enfect/effect-promise-vs-trypromise": {
+    "invalid": [
+      "import { Effect } from 'effect'; Effect.promise(load)",
+      "import { Effect as E } from 'effect'; export const fetchText = E.promise(() => Promise.resolve('text'))",
+      "import * as E from 'effect/Effect'; const run = E.promise",
+      "import { promise as run } from 'effect/Effect'; run(load)"
+    ],
+    "valid": [
+      "import { Effect } from 'effect'; Effect.tryPromise({try: load,catch: onError})",
+      "import { Effect } from 'effect'; export const drop = (Effect: { promise: () => number }): number => Effect.promise()",
+      "import type { Effect } from 'effect'; Effect.promise(load)",
+      "import { Effect } from 'other'; Effect.promise(load)",
+      "import { promise as run } from 'effect/Effect'; const wrap = run => run(load)"
+    ]
+  },
+  "enfect/effect-run-in-body": {
+    "invalid": [
+      "export function load(){return Effect.runPromise(value)}",
+      "import { Effect } from \"effect\"; Effect.gen(function* () { Effect.runPromise(main) })",
+      "import { Effect } from \"effect\"; import { useEffect } from \"react\"; useEffect(() => { Effect.sync(() => Effect.runFork(main)) }, [])",
+      "import { Effect } from \"effect\"; import { useEffect } from \"react\"; useEffect(() => { return () => { Effect.sync(() => Effect.runFork(stop)) } }, [])",
+      "import { Effect } from \"effect\"; import { useEffect } from \"react\"; useEffect(() => { onClick(() => Effect.runFork(main)) }, [])",
+      "import { Effect } from \"effect\"; import { useEffect } from \"react\"; useEffect(() => { Effect.runFork(main); Effect.runFork(again) }, [])",
+      "import { Effect } from \"effect\"; import { useEffect } from \"other\"; useEffect(() => Effect.runFork(main))"
+    ],
+    "valid": [
+      "export function load(){return value}",
+      "export function load(Effect){return Effect.runPromise(value)}",
+      "import { Effect } from \"effect\"; Effect.runPromise(main).then(onExit)",
+      "import { Effect } from \"effect\"; import { useEffect } from \"react\"; useEffect(() => { const input = Effect.runSync(Queue.make()); const fiber = Effect.runFork(main(input)); return () => { Effect.runFork(interrupt(fiber)) } }, [])"
+    ]
+  },
+  "enfect/no-cause-in-http-response": {
+    "invalid": [
+      "Effect.catch(error => new Response(error.message))"
+    ],
+    "valid": [
+      "Effect.catch(error => new Response(\"Request failed\"))"
+    ]
+  },
+  "enfect/no-effect-ignore-then-as": {
+    "invalid": [
+      "task.pipe(Effect.ignore,Effect.as(value))"
+    ],
+    "valid": [
+      "task.pipe(Effect.as(value))"
+    ]
+  },
+  "enfect/prefer-duration-constructors": {
+    "invalid": [
+      "Effect.sleep(1000)"
+    ],
+    "valid": [
+      "Effect.sleep(Duration.seconds(1))"
+    ]
+  },
+  "enfect/prefer-option-over-null": {
+    "invalid": [
+      "type Name=string | null"
+    ],
+    "valid": [
+      "type Name=Option.Option<string>"
+    ]
+  },
+  "enfect/prefer-redacted-config": {
+    "invalid": [
+      "Config.String(\"API_KEY\")"
+    ],
+    "valid": [
+      "Config.Redacted(\"API_KEY\")"
+    ]
+  },
+  "enfect/yield-in-for-loop": {
+    "invalid": [
+      "Effect.gen(function*(){for (const item of items) yield* run(item)})"
+    ],
+    "valid": [
+      "Effect.forEach(items,run,{concurrency:1})"
+    ]
+  },
+  "landmines/no-fixed-sleep": {
+    "invalid": [
+      "it(\"loads\",async () => {await new Promise(resolve => setTimeout(resolve, 100))})"
+    ],
+    "valid": [
+      "it(\"loads\",async () => {await ready()})"
+    ]
+  },
+  "landmines/no-flake-masking": {
+    "invalid": [
+      "it(\"loads\", { retry: 3 }, run)"
+    ],
+    "valid": [
+      "it(\"loads\", run)"
+    ]
+  },
+  "landmines/no-unsignaled-poll": {
+    "invalid": [
+      "expect.poll(() => requests.length).toBe(1)"
+    ],
+    "valid": [
+      "expect.poll(() => page.title()).toBe(\"ready\")"
+    ]
+  },
+  "landmines/strict-msw": {
+    "invalid": [
+      "import { setupServer } from \"msw/node\"; const server = setupServer(); server.listen()"
+    ],
+    "valid": [
+      "import { setupServer } from \"msw/node\"; const server = setupServer(); server.listen({onUnhandledRequest:\"error\"})"
+    ]
+  }
+}

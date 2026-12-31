@@ -12,6 +12,7 @@ export function sources() {
       (name) =>
         /\.[cm]?tsx?$/.test(name) &&
         !name.startsWith("tools/oxlint/anti-slop/") &&
+        !name.includes("/.docgen-") &&
         existsSync(name)
     )
     .sort();

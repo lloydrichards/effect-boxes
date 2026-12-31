@@ -8,6 +8,7 @@
 - **Install dependencies:** `bun install`
 - **Run all tests:** `bun run test`
 - **Type check:** `bun run type-check`
+- **Test custom rules:** `bun run lint:rules` checks the plugin types and fixtures.
 - **Audit TypeScript:** `bun run lint:audit` reports Oxlint findings by rule.
 - **Lint & format:** `bun run lint` / `bun run format`
 - **Validate docs:** `bun run docs:check`
@@ -51,6 +52,11 @@ are needed, not when you anticipate they might be useful in the future.
 - **Effect Integration**: Use Effect's utilities (`pipe`, `Equal`, `Hash`) for
   enhanced functionality
 - **Single Responsibility**: Each function should have one clear purpose
+
+## Lint and package skills
+
+Use the local skills under `.agents/skills` for Effect development, test design,
+benchmarks, JSDoc and Storybook.
 
 ## 🧱 Project Structure & Library Architecture
 

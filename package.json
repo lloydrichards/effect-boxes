@@ -16,7 +16,8 @@
     "format": "bunx prettier --write \"**/*.{md,mdx}\" && biome check --write",
     "clean": "turbo run clean && git clean -xdf node_modules .cache .turbo dist tsconfig.tsbuildinfo",
     "postinstall": "effect-tsgo patch",
-    "lint:audit": "bun tools/oxlint/audit.mjs"
+    "lint:audit": "bun tools/oxlint/audit.mjs",
+    "lint:rules": "tsc -p tools/oxlint/anti-slop/tsconfig.json && bun tools/oxlint/test/run.mjs && bun tools/oxlint/test/boundaries.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.6",
@@ -29,7 +30,8 @@
     "oxlint": "1.92.0",
     "oxlint-tsgolint": "7.0.2006",
     "@oxlint/plugins": "1.92.0",
-    "typescript-6": "npm:@typescript/typescript6@6.0.2"
+    "typescript-6": "npm:@typescript/typescript6@6.0.2",
+    "@types/node": "24.19.2"
   },
   "packageManager": "bun@1.4.4"
 }
