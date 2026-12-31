@@ -9,6 +9,10 @@ read different annotations from its children. For a single Box, you can
 combine the cells with `Box.hcat` and pass the result to `h.box.value`.
 For components that only add borders or padding, use `Boxes.component`.
 
+export const platforms = "\u001b[32mIC 81 Track 5\u001b[0m\n\u001b[33mIC 81 Track 6 (changed)\u001b[0m";
+
+<AnsiTerminal title="Before and after P" input={platforms} className="docs-frame" />
+
 ## Color a departure row
 
 [Install the terminal host](/guides/using-effect-ui#install-the-terminal-host)
@@ -21,7 +25,7 @@ if you haven’t already. Save this example as `departure.ts` next to `package.j
 3. In the decorator, check for the `delay` field to distinguish the train
    from the platform. Replace the metadata with a color for the terminal.
 
-```typescript check
+```typescript check file=departure.ts
 import { Boxes, BoxesHost } from "@effect-boxes/ui"
 import { NodeRuntime, NodeTerminal } from "@effect/platform-node"
 import { Effect, Option, Schema } from "effect"
@@ -84,7 +88,11 @@ const Departure = Boxes.typedComponent({
 	},
 })
 
-const program = BoxesHost.run(Departure, () => ({}), () => Option.some("closed"))
+const program = BoxesHost.run(
+	Departure,
+	() => ({}),
+	() => Option.some("closed")
+)
 NodeRuntime.runMain(program.pipe(Effect.provide(NodeTerminal.layer)))
 ```
 

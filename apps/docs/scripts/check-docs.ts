@@ -17,6 +17,7 @@ import { visit } from "unist-util-visit";
 import { pages } from "../app/nav.config";
 import { checkCmdExamples } from "./check-cmd-examples";
 import { checkSelectPrompt } from "./check-select-prompt";
+import { checkUiPreviews } from "./check-ui-previews";
 
 const docsRoot = path.resolve(import.meta.dirname, "..");
 const contentRoot = path.join(docsRoot, "app/content");
@@ -368,6 +369,17 @@ try {
     { cwd: docsRoot, timeout: 15_000 }
   );
   assert.equal(ticket.stdout.trim(), "Confirmed for 2");
+
+  const uiPreview = (file: string, name: string) => {
+    const page = documents.get(file);
+    assert.ok(page, `Missing ${file}`);
+    return runExample(previewModule(page.module), name);
+  };
+  await checkUiPreviews(path.join(tutorial, "counter.ts"), {
+    wide: await uiPreview("tutorials/ticket-counter.mdx", "wide"),
+    compact: await uiPreview("tutorials/ticket-counter.mdx", "compact"),
+    comparison: await uiPreview("guides/using-effect-ui.mdx", "comparison"),
+  });
 
   const selectDocument = documents.get("tutorials/select-prompt.mdx");
   assert.ok(selectDocument, "Missing Select prompt tutorial");
