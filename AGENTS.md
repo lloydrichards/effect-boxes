@@ -22,6 +22,8 @@
 - **Lint & format:** `bun run lint` / `bun run format`
 - **Validate docs:** `bun run docs:check`
 - **Validate docs pages and examples:** `bun run --cwd apps/docs docs:check`
+- **Refresh npm commands from package manifests:** `bun run docs:sync-installs`
+- **Check fresh npm projects after building packages and installing Chromium:** `bun run docs:verify-installs`
 - **Run Storybook:** `bun run --cwd apps/docs storybook`
 - **Run Storybook with local MCP:** `STORYBOOK_MCP=1 bun run --cwd apps/docs storybook`
 - **Test Storybook stories:** `bun run --cwd apps/docs test-storybook`
@@ -623,8 +625,21 @@ runner calls out of preview examples; the complete Select prompt and Cmd program
 have dedicated checks for input, redraws, and terminal cleanup.
 The ticket counter tutorial runs its checked `counter.ts` and `check.ts`
 together. The Storybook test imports the same program from the tutorial.
-The UI package check also runs those files with Node.js against the packed
-UI package and its published peer dependencies.
+The UI package check runs those files with Node.js against the packed host.
+Both install checks use `packages/effect-boxes/scripts/pack-for-example.ts`
+to pack the local core if it satisfies the requested range. Otherwise npm
+resolves the version requested by the host.
+
+The UI and Storybook guides and package READMEs share shell fences marked
+`install=ui`, `install=core`, `install=storybook` or `install=browser`.
+Edit the manifests or `scripts/docs-installs.ts`, run `bun run docs:sync-installs`,
+then commit the updated fences. Keep patch numbers out of the surrounding prose.
+The release action runs `bun run version-packages` to sync commands after
+Changesets assigns versions. Use the sync command alone for docs edits.
+
+`bun run docs:verify-installs` checks the packed hosts in temporary npm projects.
+Use `--registry` after publication to try the published packages instead. The
+separate `--latest` check probes newer dependencies and may fail on peer conflicts.
 
 API pages come from JSDoc in `packages/effect-boxes` and
 `packages/effect-boxes-ui`. Run

@@ -4,12 +4,15 @@ set -eu
 bun run build
 consumer=$(mktemp -d)
 trap 'rm -rf "$consumer"' EXIT
-npm pack --silent --pack-destination "$consumer"
+host=$(npm pack --silent --pack-destination "$consumer")
 cp compatibility/*.ts ../../apps/docs/app/content/tutorials/ticket-counter.mdx "$consumer"
 compiler="$(cd ../.. && pwd)/node_modules/.bin/tsc"
+effect=$(node -p 'require("./package.json").peerDependencies.effect')
+boxes=$(node -p 'require("./package.json").peerDependencies["effect-boxes"]')
+core=$(bun ../effect-boxes/scripts/pack-for-example.ts "$boxes" "$consumer")
 cd "$consumer"
 printf '%s\n' '{"private":true,"type":"module"}' > package.json
-npm install --ignore-scripts --no-fund --no-audit ./*.tgz effect@4.2.2 effect-boxes@0.18.2
+npm install --ignore-scripts --no-fund --no-audit "./$host" "effect@$effect" "$core"
 node --input-type=module <<'JS'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 const files = readdirSync("node_modules/@effect-boxes/ui", { recursive: true });

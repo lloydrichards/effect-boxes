@@ -26,12 +26,12 @@ npm pkg set type=module
 From the project directory, install the host, its two peer dependencies,
 and the Node terminal adapter.
 
-```sh
-npm install --save-exact @effect-boxes/ui@0.1.0 effect-boxes@0.18.2 \
+```sh install=ui
+npm install --save-exact @effect-boxes/ui effect-boxes@0.18.2 \
   effect@4.2.2 @effect/platform-node@4.2.2
 ```
 
-`@effect-boxes/ui@0.1.0` requires `effect@4.2.2` and `effect-boxes@0.18.2`.
+Keep the host and its peers together when upgrading. The host uses the experimental Effect UI API.
 For headless tests, you can omit `@effect/platform-node`.
 Import `BoxesTest` from `@effect-boxes/ui/testing`. It ships with the host.
 

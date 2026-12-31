@@ -11,9 +11,10 @@ For a complete setup with a browser test and a stepped animation, follow
 Install the framework in a project that uses `effect` and `effect-boxes`.
 Use Node.js 24 and TypeScript 6 for the setup below.
 
-```sh
-npm install -D --save-exact @effect-boxes/storybook@0.2.0 storybook@11.0.2 \
-  "vite@^8.3.0" "react@^19" "react-dom@^19" \
+```sh install=storybook
+npm install -D --save-exact @effect-boxes/storybook@0.2.0 \
+  storybook@11.0.2 "vite@^8.3.0" \
+  "react@^19" "react-dom@^19" \
   "@types/react@^19" "@types/react-dom@^19" "typescript@^6"
 ```
 

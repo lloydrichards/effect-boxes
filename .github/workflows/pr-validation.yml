@@ -34,6 +34,11 @@ jobs:
       - run: bun apps/scratchpad/log-viewer-parity/pty.ts
       - run: bun run --cwd packages/effect-boxes-ui verify:package
       - run: bun run --cwd apps/docs playwright install --with-deps chromium
+      - name: Verify npm examples with packed hosts
+        run: bun run docs:verify-installs
+      - name: Probe latest npm dependencies
+        continue-on-error: true
+        run: bun run docs:verify-installs --latest
       - run: bun run --cwd apps/docs test:mobile
       - run: bun run --cwd apps/docs test-storybook
       - run: bun run --cwd apps/docs build-storybook
