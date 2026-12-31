@@ -1,8 +1,10 @@
+import { boundaries } from "./boundaries.mjs";
 import { prepare, ruleName, scan, sources } from "./scan.mjs";
 
 prepare();
 const files = sources();
 const report = scan(files);
+for (const issue of boundaries(files)) console.log(issue);
 if (process.argv.includes("--details")) {
   for (const item of report.diagnostics) {
     const { line, column } = item.labels[0].span;

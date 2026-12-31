@@ -10,6 +10,7 @@
         "@changesets/cli": "^3.0.3",
         "@effect/tsgo": "^0.67.5",
         "@oxlint/plugins": "1.92.0",
+        "@types/node": "24.19.2",
         "effect": "4.1.2",
         "oxlint": "1.92.0",
         "oxlint-tsgolint": "7.0.2006",

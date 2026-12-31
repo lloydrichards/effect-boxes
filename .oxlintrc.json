@@ -24,7 +24,124 @@
     "./node_modules/@effect/tsgo/oxlint-presets/effect-native.json",
     "./node_modules/@effect/tsgo/oxlint-presets/strict.json"
   ],
+  "jsPlugins": [
+    {
+      "name": "anti-slop",
+      "specifier": "./tools/oxlint/anti-slop/index.ts"
+    },
+    {
+      "name": "anti-slop-effect",
+      "specifier": "./tools/oxlint/anti-slop/effect/index.ts"
+    },
+    {
+      "name": "ai-guard",
+      "specifier": "./tools/oxlint/anti-slop/vendor/ai-guard/index.ts"
+    },
+    {
+      "name": "landmines",
+      "specifier": "./tools/oxlint/anti-slop/vendor/landmines/index.ts"
+    },
+    {
+      "name": "enfect",
+      "specifier": "./tools/oxlint/anti-slop/vendor/enfect/index.ts"
+    },
+    {
+      "name": "effect",
+      "specifier": "./tools/oxlint/anti-slop/vendor/effect-oxlint/index.ts"
+    }
+  ],
   "rules": {
+    "anti-slop-effect/no-detached-fiber": "error",
+    "anti-slop-effect/no-inline-schema-type-in-exports": "error",
+    "anti-slop-effect/no-manual-effect-error-tag": "error",
+    "anti-slop-effect/no-manual-tag-comparison": "error",
+    "anti-slop-effect/no-manual-tagged-construction": "error",
+    "anti-slop-effect/no-manual-tagged-union": "error",
+    "anti-slop-effect/no-network-in-transaction": "error",
+    "anti-slop-effect/no-ordie-in-service-construction": "error",
+    "anti-slop-effect/no-redacted-telemetry": "error",
+    "anti-slop-effect/no-service-constructor-imports": "error",
+    "anti-slop-effect/no-static-effect-service-forwarders": "error",
+    "anti-slop-effect/no-test-code-in-src": "error",
+    "anti-slop-effect/no-unbounded-buffer": "error",
+    "anti-slop-effect/no-unbounded-retry": "error",
+    "anti-slop-effect/prefer-effect-match": "error",
+    "anti-slop-effect/prefer-yield-service": "error",
+    "anti-slop-effect/require-named-effect-fn": "error",
+    "anti-slop-effect/throw-in-effect-gen": "error",
+    "anti-slop/no-array-filter-map": "error",
+    "anti-slop/no-chained-type-assertions": "error",
+    "anti-slop/no-conditional-empty-object-spread": "error",
+    "anti-slop/no-known-value-widening": "error",
+    "anti-slop/no-module-mocking": "error",
+    "anti-slop/no-object-parameters": "error",
+    "anti-slop/no-reduce-accumulator-copy": "error",
+    "anti-slop/no-reflect-apply": "error",
+    "anti-slop/no-reflect-get": "error",
+    "anti-slop/no-runtime-typeof": [
+      "error",
+      {
+        "allowInTypeGuards": true
+      }
+    ],
+    "anti-slop/no-shape-in-symbol-names": "error",
+    "anti-slop/no-unknown-parameters": "error",
+    "anti-slop/no-unknown-returns": "error",
+    "anti-slop/no-unknown-type-aliases": "error",
+    "anti-slop/no-unsafe-dictionary-type": "error",
+    "anti-slop/no-widen-then-assert": "error",
+    "anti-slop/require-readable-spacing": "error",
+    "anti-slop/require-safety-comment-for-type-assertion": "error",
+    "effect/noAliasTestLayer": "error",
+    "effect/noEagerAcquire": "error",
+    "effect/noManagedRuntimeInEffect": "error",
+    "effect/noPerCallCacheConstruction": "error",
+    "effect/noPointFreeLog": "error",
+    "effect/noRunCollectOnUnboundedStream": "error",
+    "effect/noSilentCatchAll": "error",
+    "effect/noUnboundedConcurrency": "error",
+    "effect/requireSuppressionReason": "error",
+    "effect/requireForceKillAfter": "error",
+    "effect/noLocaleCompare": "error",
+    "effect/noDynamicImports": "error",
+    "enfect/effect-promise-vs-trypromise": "error",
+    "enfect/prefer-redacted-config": "error",
+    "enfect/avoid-option-getorthrow": "error",
+    "enfect/effect-run-in-body": "error",
+    "enfect/no-cause-in-http-response": "error",
+    "enfect/no-effect-ignore-then-as": "error",
+    "enfect/avoid-expect-in-if": "error",
+    "enfect/yield-in-for-loop": "error",
+    "enfect/prefer-duration-constructors": "error",
+    "enfect/avoid-mutable-state": "error",
+    "enfect/prefer-option-over-null": "error",
+    "ai-guard/no-placeholder-implementation": "error",
+    "ai-guard/no-test-env-branch": "error",
+    "ai-guard/no-tautological-assertion": "error",
+    "ai-guard/no-assertionless-test": "error",
+    "ai-guard/no-undeclared-import": "error",
+    "ai-guard/no-silent-fallback": "error",
+    "landmines/strict-msw": "error",
+    "landmines/no-fixed-sleep": "error",
+    "landmines/no-unsignaled-poll": "error",
+    "landmines/no-flake-masking": "error",
+    "anti-slop/max-ternary-depth": "error",
+    "anti-slop/no-conditional-spread": "error",
+    "anti-slop/no-dev-env-branch": "error",
+    "anti-slop/no-disabled-type-assertion-rules": "error",
+    "anti-slop/no-instanceof": "error",
+    "anti-slop/no-reprovide-ambient-service": "error",
+    "anti-slop-effect/no-constant-retry-filter": "error",
+    "anti-slop-effect/no-input-sized-concurrency": "error",
+    "anti-slop-effect/prefer-byte-size": "error",
+    "anti-slop-effect/no-manual-tagged-type": "error",
+    "anti-slop-effect/no-service-parameters": "error",
+    "anti-slop-effect/no-trivial-helper": "error",
+    "anti-slop-effect/prefer-tagged-error-handling": "error",
+    "anti-slop-effect/require-cause-when-narrowing": "error",
+    "anti-slop-effect/require-operation-span": "error",
+    "anti-slop-effect/require-service-make-layer": "error",
+    "anti-slop-effect/stream-large-files": "error",
     "typescript/consistent-return": "off",
     "typescript/consistent-type-imports": [
       "error",
@@ -168,6 +285,57 @@
     "typescript/no-unsafe-call": "error",
     "typescript/no-unsafe-return": "error",
     "vitest/no-conditional-expect": "error",
-    "vitest/no-focused-tests": "error"
-  }
+    "vitest/no-focused-tests": "error",
+    "anti-slop/require-public-internal-alias-type": "error",
+    "anti-slop/require-public-effect-fn-signature": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "packages/effect-boxes/scripts/check-tsdoc.ts"
+      ],
+      "rules": {
+        "enfect/effect-run-in-body": [
+          "error",
+          {
+            "operations": [
+              "runPromise(main)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/effect-boxes-storybook/src/terminal.tsx"
+      ],
+      "rules": {
+        "enfect/effect-run-in-body": [
+          "error",
+          {
+            "operations": [
+              "useEffect:runSync",
+              "useEffect:runFork",
+              "useEffect.cleanup:runFork"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/effect-boxes/src/renderer/*.ts"
+      ],
+      "rules": {
+        "anti-slop-effect/require-service-make-layer": [
+          "error",
+          {
+            "tagOnlyImports": [
+              "../internal/renderer.js#Renderer"
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

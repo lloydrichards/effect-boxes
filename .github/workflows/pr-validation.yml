@@ -22,6 +22,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run docs:check
       - run: bun run build
+      - run: bun run lint:rules
       - run: bun run lint:audit
       - run: bun tools/oxlint/coverage.mjs
       - run: bun run lint
