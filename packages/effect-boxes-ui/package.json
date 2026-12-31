@@ -1,0 +1,41 @@
+{
+  "name": "@effect-boxes/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Terminal host for Effect UI with composable Box layouts, keyboard navigation and headless testing",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    }
+  },
+  "files": ["dist", "LICENSE", "README.md"],
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "effect": "4.2.2",
+    "effect-boxes": "0.18.2"
+  },
+  "devDependencies": {
+    "@repo/config-typescript": "workspace:*",
+    "@types/node": "^24.19.2",
+    "effect": "4.2.2",
+    "effect-boxes": "workspace:*",
+    "vitest": "5.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lloydrichards/effect-boxes.git",
+    "directory": "packages/effect-boxes-ui"
+  },
+  "publishConfig": { "access": "public" }
+}

@@ -21,6 +21,7 @@
     "test-storybook:playback": "bun run scripts/check-terminal-toolbar.ts"
   },
   "dependencies": {
+    "@effect-boxes/ui": "workspace:*",
     "@base-ui/react": "^1.9.0",
     "@effect/platform-bun": "4.2.2",
     "@effect/platform-node": "4.2.2",

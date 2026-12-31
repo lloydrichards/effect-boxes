@@ -10,10 +10,13 @@
     "dev": "bun run 00-index.ts"
   },
   "dependencies": {
+    "@effect-boxes/ui": "workspace:*",
     "effect-boxes": "workspace:*",
     "effect": "4.2.2"
   },
   "devDependencies": {
+    "@effect/platform-node": "4.2.2",
+    "tsx": "^4.23.15",
     "vitest": "5.1.0",
     "@effect/platform-bun": "4.2.2",
     "@repo/config-typescript": "workspace:*",
