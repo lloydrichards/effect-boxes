@@ -49,9 +49,10 @@ import { makePlainRenderer } from "./renderer/PlainRenderer.js";
  *   processLineAligned: (text, targetWidth, alignment) => {
  *     // Custom alignment logic
  *     switch (alignment) {
- *       case Box.center1:
+ *       case Box.center1: {
  *         const padding = Math.floor((targetWidth - text.length) / 2)
  *         return ' '.repeat(padding) + text
+ *       }
  *       default:
  *         return text
  *     }
