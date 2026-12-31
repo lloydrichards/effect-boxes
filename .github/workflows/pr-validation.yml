@@ -31,6 +31,8 @@ jobs:
         env:
           LINT_BASE: ${{ github.event.pull_request.base.sha }}
       - run: bun run test
+      - run: bun apps/scratchpad/log-viewer-parity/pty.ts
+      - run: bun run --cwd packages/effect-boxes-ui verify:package
       - run: bun run --cwd apps/docs playwright install --with-deps chromium
       - run: bun run --cwd apps/docs test-storybook
       - run: bun run --cwd apps/docs build-storybook
