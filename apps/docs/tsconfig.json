@@ -6,6 +6,7 @@
     "app/**/.client/**/*",
     ".storybook/*.ts",
     "stories/**/*",
+    "scripts/check-mobile-sidebar.ts",
     "scripts/check-terminal-toolbar.ts",
     "*.config.ts"
   ],

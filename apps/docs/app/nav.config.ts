@@ -72,7 +72,14 @@ export const navigation: NavSection[] = [
       {
         label: "Using Effect UI",
         href: "/guides/using-effect-ui",
-        description: "Run stateful terminal components with a Box layout.",
+        description:
+          "Handle keys, restore focus, and compare journeys in Swiss Rail.",
+      },
+      {
+        label: "Style a typed layout",
+        href: "/guides/typed-layouts",
+        description:
+          "Use annotations from different children in a group decorator.",
       },
     ],
   },
@@ -88,6 +95,12 @@ export const navigation: NavSection[] = [
         label: "Select prompt",
         href: "/tutorials/select-prompt",
         description: "Build an interactive terminal selection menu.",
+      },
+      {
+        label: "Build a ticket counter",
+        href: "/tutorials/ticket-counter",
+        description:
+          "Run an Effect UI app, resize it, and test it without a terminal.",
       },
     ],
   },
@@ -113,6 +126,32 @@ export const navigation: NavSection[] = [
         label: "Using Html",
         href: "/guides/using-html",
         description: "Render annotated layouts as HTML.",
+      },
+    ],
+  },
+  {
+    title: "Effect UI API reference",
+    items: [
+      {
+        label: "Boxes",
+        href: "/api/boxes",
+        description:
+          "Component factories, layout builders, and keyboard focus.",
+      },
+      {
+        label: "BoxesHost",
+        href: "/api/boxeshost",
+        description: "Terminal sessions, results, cleanup, and errors.",
+      },
+      {
+        label: "BoxesTest",
+        href: "/api/boxestest",
+        description: "Headless sessions, simulated input, and frame capture.",
+      },
+      {
+        label: "UI types",
+        href: "/api/ui-types",
+        description: "Content and Snapshot types for a committed layout.",
       },
     ],
   },

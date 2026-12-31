@@ -7,21 +7,23 @@ both stories as browser tests.
 
 ## Install and configure Storybook
 
-Use Node.js 24 and a TypeScript project. From the project root, install
-effect-boxes and Effect 4 if the project needs them.
+Use Node.js 24 and a TypeScript project. If you use `@effect-boxes/ui`,
+skip this first command to keep its versions of Effect and effect-boxes.
+For a project without those dependencies, install them from the project root.
 
 ```sh
 npm install "effect-boxes@^0.18.1" "effect@^4"
 ```
 
-Install the framework and its peer dependencies. The command below uses
+Install the framework and its peer dependencies. Keep Storybook at 11.0.2
+to match the React preset in `@effect-boxes/storybook@0.2.0`. Use
 TypeScript 6. If your project uses TypeScript 7, omit `"typescript@^6"` and
-follow Storybook’s TypeScript setup to enable prop detection.
-[Storybook TypeScript setup](https://storybook.js.org/docs/configure/integration/typescript#typescript-7)
+follow [Storybook’s TypeScript setup](https://storybook.js.org/docs/configure/integration/typescript#typescript-7)
+to enable prop detection.
 
 ```sh
-npm install -D @effect-boxes/storybook@^0.2.0 \
-  "storybook@~11.0.2" "vite@^8.3.0" \
+npm install -D --save-exact @effect-boxes/storybook@0.2.0 \
+  storybook@11.0.2 "vite@^8.3.0" \
   "react@^19" "react-dom@^19" \
   "@types/react@^19" "@types/react-dom@^19" "typescript@^6"
 ```
@@ -131,7 +133,7 @@ yourself. Edit `message` in **Controls** to run the program with a new first fra
 Install the Vitest addon and the Chromium browser provider.
 
 ```sh
-npm install -D "@storybook/addon-vitest@~11.0.2" \
+npm install -D --save-exact @storybook/addon-vitest@11.0.2 \
   vitest@5.0.3 @vitest/browser-playwright@5.0.3 playwright@1.65.0
 ```
 

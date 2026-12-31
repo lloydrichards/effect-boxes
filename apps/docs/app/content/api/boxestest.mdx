@@ -1,0 +1,126 @@
+# BoxesTest
+
+[Install `@effect-boxes/ui`](/guides/using-effect-ui#install-the-terminal-host)
+
+`import { BoxesTest } from "@effect-boxes/ui/testing"`
+
+`BoxesTest.mount` and the named export [`mount`](#mount) refer to the same function.
+Each session supplies a terminal to a [host program](/api/boxeshost) in an Effect scope.
+[Build a ticket counter](/tutorials/ticket-counter) includes a test that drives a session.
+
+## Session controls
+
+### press and resize
+
+`press(name, modifiers?)` queues a key such as `"up"`, `"a"`, or `"enter"`.
+The input queue holds 128 keys. A press waits for space if the queue fills.
+Modifiers include `ctrl`, `shift`, and `meta`.
+`resize({ columns, rows })` changes the terminal dimensions.
+If several sizes arrive before the program reads them, it receives the latest size.
+
+### nextFrame and output
+
+`nextFrame` waits for the next frame the host displays. Raw terminal writes
+appear only in `output`. A key that leaves the
+display unchanged may produce no frame. After exit, queued frames drain before
+`nextFrame` reports `Cause.Done` or the program failure.
+
+`output` returns a copy of all terminal writes so far, including setup and cleanup.
+Use short, scoped tests. A write that would exceed 4,096 writes or
+16,777,216 UTF-16 code units fails with a terminal `PlatformError`.
+
+### endInput, join, and stop
+
+`endInput` closes the input queue. A running host reports `Terminal.QuitError`.
+`join` waits for cleanup and returns the result or propagates the failure.
+`stop` interrupts the program. Closing the enclosing scope also interrupts a running program.
+
+---
+
+## constructors
+
+### mount
+
+Starts a program at the given terminal size. The session supplies
+`Terminal.Terminal`. The caller supplies the scope and any remaining services.
+
+**Example**
+
+```ts check
+import { Effect } from "effect";
+import { BoxesTest } from "@effect-boxes/ui/testing";
+import * as Terminal from "effect/Terminal";
+const program = Effect.flatMap(
+  Terminal.Terminal,
+  (terminal) => terminal.columns,
+);
+const width = Effect.scoped(
+  Effect.gen(function* () {
+    const app = yield* BoxesTest.mount(program, { columns: 40, rows: 10 });
+    return yield* app.join;
+  }),
+);
+```
+
+**Signature**
+
+```ts
+declare const mount: <A, E, R>(
+  self: Effect.Effect<A, E, R>,
+  size: Terminal.Size,
+) => Effect.Effect<
+  Session<A, E>,
+  never,
+  Exclude<R, Terminal.Terminal> | Scope.Scope
+>;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-ui/src/testing.ts#L128)
+
+## models
+
+### Session (interface)
+
+Controls one running program. Output includes the setup and restoration writes.
+
+**Signature**
+
+```ts
+export interface Session<A, E> {
+  readonly press: (
+    name: string,
+    modifiers?: Partial<Omit<Terminal.Key, "name">>,
+  ) => Effect.Effect<void>;
+  readonly resize: (size: Terminal.Size) => Effect.Effect<void>;
+  readonly output: Effect.Effect<ReadonlyArray<string>>;
+  readonly nextFrame: Effect.Effect<string, E | Cause.Done>;
+  readonly endInput: Effect.Effect<void>;
+  readonly join: Effect.Effect<A, E>;
+  readonly stop: Effect.Effect<void>;
+}
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-ui/src/testing.ts#L54)
+
+## utilities
+
+### BoxesTest
+
+Groups the headless terminal helpers.
+
+**Signature**
+
+```ts
+declare const BoxesTest: Readonly<{
+  mount: <A, E, R>(
+    self: Effect.Effect<A, E, R>,
+    size: Terminal.Size,
+  ) => Effect.Effect<
+    Session<A, E>,
+    never,
+    Exclude<R, Terminal.Terminal> | Scope.Scope
+  >;
+}>;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-ui/src/testing.ts#L208)

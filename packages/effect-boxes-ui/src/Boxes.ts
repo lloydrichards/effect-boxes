@@ -1,4 +1,76 @@
-/** Effect UI vocabulary for terminal layouts. */
+/**
+ * [Install `@effect-boxes/ui`](/guides/using-effect-ui#install-the-terminal-host)
+ *
+ * `import { Boxes } from "@effect-boxes/ui"`
+ *
+ * The `view` function receives the terminal builders as `h`.
+ * Both component factories use the same [terminal host](/api/boxeshost).
+ * [Build a ticket counter](/tutorials/ticket-counter) uses the standard builders.
+ * [Style a typed layout](/guides/typed-layouts) uses the typed builders.
+ *
+ * ## Layout builders
+ *
+ * ### h.row and h.column
+ *
+ * `h.row` places children side by side and aligns their top edges.
+ * `h.column` stacks children and aligns their left edges.
+ * Each call to `.children(...inputs)` appends to the existing children.
+ * Arrays expand in order. The view skips `false`, `null`, and `undefined`.
+ *
+ * With the same two children, the direction changes the output.
+ *
+ * ```text
+ * h.row             h.column
+ * [IC 81][Track 5]  [IC 81]
+ *                   [Track 5]
+ * ```
+ *
+ * ### h.text, h.box, and h.stack
+ *
+ * | Builder | Input and behavior |
+ * | --- | --- |
+ * | `h.text.value(text)` | One text cell, even for an empty string. Effect UI joins adjacent raw strings. |
+ * | `h.box.value(box)` | An existing Box with its annotations and layout. |
+ * | `h.stack.value(stack)` | A flat [Stack](/api/layout) as the sole root. Nesting a Stack fails the session. |
+ *
+ * ### flex
+ *
+ * `.flex(size, factors, options?)` distributes columns in a row or lines in a column.
+ * `size` and `options.gap` count whole cells and cannot be negative.
+ * Each factor corresponds to one child. Zero or a missing factor keeps the child's intrinsic size.
+ * Positive factors share the remaining space. Factors must be finite and nonnegative.
+ *
+ * ### h.grid
+ *
+ * `h.grid.options({ cols, colWidth, gap })` arranges children in a grid.
+ * `cols` is a positive integer up to one million. `colWidth` and the optional
+ * gap values are nonnegative integers.
+ * A grid without options fails the session.
+ *
+ * ### decorate
+ *
+ * `.decorate(...transforms)` applies Box transforms in order after layout.
+ * For example, `.decorate(Box.pad(1), Box.border())` places the padding inside the border.
+ * The standard builder accepts transforms that handle `Box<unknown>`.
+ *
+ * The typed builder collects the union of the child annotations.
+ * After `.children(...)`, the first decoration closes the group to further children.
+ * Each call infers up to three successive transforms. Longer lists fall back to `unknown`.
+ * Chained calls preserve the intermediate types.
+ *
+ * ## Keyboard input
+ *
+ * ### key and focused
+ *
+ * `.key(id)` identifies a sibling across updates. `.focused(true)` selects the keyboard target.
+ * A key alone does not set focus. Two focused elements fail the session.
+ *
+ * ### on
+ *
+ * `.on("key", handler)` accepts a message or a function of `Terminal.UserInput`.
+ * The focused element or its nearest ancestor with a handler receives each key.
+ * Without focus, the root receives the key. The handler can return `undefined` to ignore it.
+ */
 import { Array as Arr, Context, Predicate } from "effect";
 import type * as Pipeable from "effect/Pipeable";
 import type * as Terminal from "effect/Terminal";
@@ -109,7 +181,7 @@ class GridBuilder<Msg, R = never> extends Group<Msg, R> {
 declare const annotation: unique symbol;
 /**
  * Collects the possible annotations of a terminal builder or its children.
- * Opaque Effect UI nodes contribute unknown. Plain text and holes add nothing.
+ * Opaque nodes contribute `unknown`. Plain text and absent children contribute `never`.
  * @example
  * ```typescript
  * import type { Boxes } from "@effect-boxes/ui"
@@ -318,13 +390,9 @@ const vocabulary = {
 } satisfies View.Vocabulary<Elements>;
 
 /**
- * Defines a component that combines terminal builders, strings and Box values.
- * Effect UI joins adjacent strings. Use h.text.value(label) for separate cells.
- * The focused element or its nearest ancestor with a key handler receives input.
- * When focus is absent the root handles keys. Multiple focused elements,
- * nested stacks and invalid layout properties fail the session.
- * The terminal host ignores element `.onMount(...)` handlers. For startup
- * work, issue a command from the component's `init` with `$.set(model).run(command)`.
+ * Defines an Effect UI component with native terminal builders.
+ * The terminal host ignores element `.onMount(...)` handlers.
+ * A component can start a command in `init` with `$.set(model).run(command)`.
  * @example
  * ```typescript
  * import { Boxes } from "@effect-boxes/ui"
@@ -347,12 +415,13 @@ export const component: Component.Define<Elements> =
   Component.withElements<Elements>(vocabulary);
 
 /**
- * Defines a component whose group decorators see the known child annotations.
+ * Defines a component whose decorators receive the known child annotation types.
  * Typed builders omit `.onMount` because the terminal does not run element mounts.
- * Add all children before a type-specific decoration. Opaque children contribute
- * unknown. Convert custom annotations to supported styles before painting.
- * Stay on the typed chain. After narrowing with View.isElementBuilder, raw
- * View operations can change children without updating the annotation type.
+ * Slots and other opaque children contribute `unknown`. Annotation changes before
+ * children can also widen the result to `unknown`. Low-level edits through
+ * `View.isElementBuilder` and `View.withContent` bypass these checks.
+ * The terminal accepts ANSI styles and reactive annotations. It rejects
+ * arbitrary application data at paint time.
  *
  * @example
  * ```typescript

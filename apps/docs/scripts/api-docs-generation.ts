@@ -12,6 +12,20 @@ const publicModules = [
   "Renderer",
 ];
 
+/** Public UI modules with page names that match their import paths or namespace. */
+export const uiPages = new Map([
+  ["Boxes", { title: "Boxes", slug: "boxes" }],
+  ["BoxesHost", { title: "BoxesHost", slug: "boxeshost" }],
+  ["Types", { title: "UI types", slug: "ui-types" }],
+  ["testing", { title: "BoxesTest", slug: "boxestest" }],
+]);
+
+/** Docgen omits inherited constructors. Keep only complete signatures and check UI examples. */
+export const prepareUiReference = (content: string): string =>
+  content
+    .replace(/^\*\*Signature\*\*\n\n```ts\ndeclare class \w+\n```$/gm, "")
+    .replace(/^(\*\*Example\*\*\n\n```ts)$/gm, "$1 check");
+
 /** Unwrap fenced @example tags without changing source line numbers. */
 export const normalizeExampleFences = (source: string): string =>
   source.replace(/\/\*\*[\s\S]*?\*\//g, (comment) => {
@@ -33,8 +47,11 @@ export const normalizeExampleFences = (source: string): string =>
   });
 
 /** Reject incomplete or unexpected output before replacing any API pages. */
-export const validateModuleFiles = (files: ReadonlyArray<string>): void => {
-  const expected = publicModules.map((name) => `${name}.ts.md`);
+export const validateModuleFiles = (
+  files: ReadonlyArray<string>,
+  modules: ReadonlyArray<string> = publicModules
+): void => {
+  const expected = modules.map((name) => `${name}.ts.md`);
   const actual = files.filter((file) => file.endsWith(".ts.md"));
   const missing = expected.filter((file) => !actual.includes(file));
   const unexpected = actual.filter((file) => !expected.includes(file));
@@ -87,7 +104,7 @@ export const finalizeApiContent = (content: string): string => {
   const normalized = lines.map((line) => {
     if (line.startsWith("```")) inCode = !inCode;
     if (inCode) return line;
-    if (/^## /.test(line)) inOverview = false;
+    if (line.startsWith("## ")) inOverview = false;
     return inOverview
       ? line.replace(/^(#{3,6}) /, (_, hashes: string) => `${hashes.slice(1)} `)
       : line;
@@ -100,9 +117,10 @@ export const finalizeApiContent = (content: string): string => {
     if (inCode) continue;
     const heading = /^(#{1,6}) (.+)$/.exec(line);
     if (!heading) continue;
-    const title = heading[2] ?? "";
+    const [, level, title] = heading;
+    if (!level || !title) continue;
     const anchor = slugger.slug(title);
-    if ((heading[1]?.length ?? 0) < 3) continue;
+    if (level.length < 3) continue;
     const symbol =
       /^(\w+)(?: \((?:interface|type alias|namespace|class|function)\))?$/.exec(
         title

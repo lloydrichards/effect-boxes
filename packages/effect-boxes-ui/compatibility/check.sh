@@ -5,13 +5,13 @@ bun run build
 consumer=$(mktemp -d)
 trap 'rm -rf "$consumer"' EXIT
 npm pack --silent --pack-destination "$consumer"
-cp compatibility/*.ts "$consumer"
+cp compatibility/*.ts ../../apps/docs/app/content/tutorials/ticket-counter.mdx "$consumer"
 compiler="$(cd ../.. && pwd)/node_modules/.bin/tsc"
 cd "$consumer"
 printf '%s\n' '{"private":true,"type":"module"}' > package.json
 npm install --ignore-scripts --no-fund --no-audit ./*.tgz effect@4.2.2 effect-boxes@0.18.2
 node --input-type=module <<'JS'
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 const files = readdirSync("node_modules/@effect-boxes/ui", { recursive: true });
 for (const name of ["dist/index.js", "dist/testing.js", "dist/index.d.ts", "dist/testing.d.ts", "README.md", "LICENSE"]) {
   if (!files.includes(name)) throw new Error("Missing " + name);
@@ -24,6 +24,11 @@ for (const path of ["react", "storybook", "@effect/platform-bun", "@effect/platf
 for (const file of files) {
   if (!/^(dist(\/.*)?|README\.md|LICENSE|package\.json)$/.test(file)) throw new Error(file);
 }
+// Use the tutorial as written, with no workspace aliases or terminal adapter.
+const tutorial = readFileSync("ticket-counter.mdx", "utf8");
+for (const match of tutorial.matchAll(/^```typescript check file=(counter\.ts|check\.ts)[^\n]*\n([\s\S]*?)^```$/gm)) {
+  writeFileSync(match[1], match[2]);
+}
 JS
 set -- --strict --exactOptionalPropertyTypes --module NodeNext --target ES2022
 "$compiler" "$@" --declaration --emitDeclarationOnly --outDir declarations helpers.ts
@@ -33,3 +38,4 @@ cp downstream.ts declarations/
 "$compiler" "$@" consumer.ts
 node consumer.js
 bun consumer.js
+node check.ts

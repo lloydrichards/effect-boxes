@@ -34,6 +34,7 @@ jobs:
       - run: bun apps/scratchpad/log-viewer-parity/pty.ts
       - run: bun run --cwd packages/effect-boxes-ui verify:package
       - run: bun run --cwd apps/docs playwright install --with-deps chromium
+      - run: bun run --cwd apps/docs test:mobile
       - run: bun run --cwd apps/docs test-storybook
       - run: bun run --cwd apps/docs build-storybook
       - run: bun run --cwd apps/docs test-storybook:playback

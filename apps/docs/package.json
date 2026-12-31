@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prebuild": "bun run --cwd ../../packages/effect-boxes docs:check && bun run scripts/generate-api-docs.ts && bun run docs:check",
-    "predev": "bun run --cwd ../../packages/effect-boxes docs:check && bun run scripts/generate-api-docs.ts && bun run docs:check",
+    "prebuild": "bun run --cwd ../../packages/effect-boxes docs:check && bun run scripts/generate-api-docs.ts && bun run docs:check && bun run build:swiss-rail",
+    "predev": "bun run --cwd ../../packages/effect-boxes docs:check && bun run scripts/generate-api-docs.ts && bun run docs:check && bun run build:swiss-rail",
+    "build:swiss-rail": "bun build ../scratchpad/14-swiss-rail.ts --target=node --packages=external --define import.meta.main=true --outfile=public/examples/swiss-rail.mjs",
     "build": "react-router build",
     "clean": "rm -rf build node_modules .react-router",
     "dev": "react-router dev",
@@ -16,6 +17,7 @@
     "storybook": "storybook dev --host 127.0.0.1 --port 6006 --ci",
     "prebuild-storybook": "bun run storybook:prepare",
     "build-storybook": "storybook build",
+    "test:mobile": "bun run scripts/check-mobile-sidebar.ts",
     "pretest-storybook": "bun run storybook:prepare",
     "test-storybook": "vitest run",
     "test-storybook:playback": "bun run scripts/check-terminal-toolbar.ts"

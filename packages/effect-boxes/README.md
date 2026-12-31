@@ -26,13 +26,13 @@ elements in terminal UIs, ASCII art, and structured text output.
 ## Installation
 
 ```bash
-npm install effect-boxes
+npm install effect-boxes "effect@^4"
 # or
-bun add effect-boxes
+bun add effect-boxes "effect@^4"
 # or
-pnpm add effect-boxes
+pnpm add effect-boxes "effect@^4"
 # or
-yarn add effect-boxes
+yarn add effect-boxes "effect@^4"
 ```
 
 ## Quick Start

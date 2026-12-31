@@ -27,6 +27,8 @@
 - **Test Storybook stories:** `bun run --cwd apps/docs test-storybook`
 - **Build Storybook:** `bun run --cwd apps/docs build-storybook`
 - **Test the Storybook playback clock:** `bun run --cwd packages/effect-boxes-storybook test`
+- **Build the Swiss Rail download:** `bun run --cwd apps/docs build:swiss-rail` (also runs before docs development and build). Keep npm imports external so the demo uses the reader’s installed packages.
+- **Test mobile navigation after building the docs with Chromium installed:** `bun run --cwd apps/docs test:mobile`
 - **Test the built terminal toolbar:** `bun run --cwd apps/docs test-storybook:playback`
 - **Run scratchpad:** `bun run --cwd apps/scratchpad dev`
 - **Test a single file:** `bun run --cwd packages/effect-boxes test tests/box.test.ts`
@@ -605,7 +607,7 @@ Closes #123
 
 `bun run docs:check` checks public JSDoc examples and the documentation site.
 Run it after installing dependencies. The site checker resolves the core
-package from workspace source so it can run before a build.
+and UI packages from workspace source so it can run before a build.
 The site check parses every TypeScript code fence, checks page titles against
 the page registry, and compares selected runnable examples with live previews.
 Use `typescript check` as the fence language and metadata for a complete
@@ -619,10 +621,17 @@ visible example and compares its `output` string with the page's exported
 `outProgress` preview. Both metadata values must be identifiers. Keep interactive
 runner calls out of preview examples; the complete Select prompt and Cmd programs
 have dedicated checks for input, redraws, and terminal cleanup.
+The ticket counter tutorial runs its checked `counter.ts` and `check.ts`
+together. The Storybook test imports the same program from the tutorial.
+The UI package check also runs those files with Node.js against the packed
+UI package and its published peer dependencies.
 
-API pages are generated from source JSDoc. Run
+API pages come from JSDoc in `packages/effect-boxes` and
+`packages/effect-boxes-ui`. Run
 `bun run --cwd apps/docs scripts/generate-api-docs.ts` to regenerate all modules;
-do not fix generated MDX by hand. Generation fails before publishing when docgen
+do not fix generated MDX by hand. Register new UI modules in `uiPages` in
+`apps/docs/scripts/api-docs-generation.ts` and in `apps/docs/app/nav.config.ts`.
+The generator preserves both sets of pages when docgen
 fails, a module is missing, or the generated MDX cannot parse.
 
 ### Required JSDoc Elements

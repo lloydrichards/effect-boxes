@@ -3,11 +3,35 @@
 Terminal host for Effect UI. Compose Box layouts with typed keyboard handlers
 and test the same program with a headless terminal.
 
-Install alongside `effect@4.2.2` and `effect-boxes@0.18.2`. The ESM package
-exports `Boxes` and `BoxesHost`. Import `BoxesTest` from `@effect-boxes/ui/testing`.
-Your application supplies the terminal service.
+## Install
+
+> **Prerelease** — `@effect-boxes/ui` is not on npm yet. The setup commands
+> below will work after the first release.
+
+In a Node.js 24 project that uses ES modules, install the host, both peer
+dependencies, and the Node terminal adapter.
+
+```sh
+npm install --save-exact @effect-boxes/ui@0.1.0 effect-boxes@0.18.2 \
+  effect@4.2.2 @effect/platform-node@4.2.2
+```
+
+Import `Boxes` and `BoxesHost` from `@effect-boxes/ui`.
+The same package exports `BoxesTest` from `@effect-boxes/ui/testing`.
+If you only run headless tests, you can omit `@effect/platform-node`.
+
+[Build a ticket counter](https://effect-boxes.lloydrichards.dev/tutorials/ticket-counter)
+to start from an empty directory. The [Effect UI guide](https://effect-boxes.lloydrichards.dev/guides/using-effect-ui)
+covers keyboard focus and the Swiss Rail demo.
+
+The API reference covers [Boxes](https://effect-boxes.lloydrichards.dev/api/boxes),
+[BoxesHost](https://effect-boxes.lloydrichards.dev/api/boxeshost),
+[BoxesTest](https://effect-boxes.lloydrichards.dev/api/boxestest), and
+[UI types](https://effect-boxes.lloydrichards.dev/api/ui-types).
 
 ## Count with A and submit with Q
+
+Save this component and its host program in `counter.ts`.
 
 ```ts
 import { Boxes, BoxesHost } from "@effect-boxes/ui";
@@ -43,8 +67,7 @@ const program = BoxesHost.run(Counter, () => ({}), (event) =>
 );
 ```
 
-Provide a terminal at the application boundary. For example, with
-`@effect/platform-node@4.2.2` installed, append the following lines.
+To run the counter in your terminal, append the following lines to `counter.ts`.
 
 ```ts
 import { NodeRuntime, NodeTerminal } from "@effect/platform-node";
@@ -53,7 +76,10 @@ import { Effect } from "effect";
 NodeRuntime.runMain(program.pipe(Effect.provide(NodeTerminal.layer)));
 ```
 
-To drive the counter without a TTY, append this block instead.
+Run `node counter.ts`. Press **A** to add one and **Q** to quit.
+
+To test the counter without a terminal, replace the Node adapter block with
+the following code. Run `node counter.ts` again. The test prints `1`.
 
 ```ts
 import { BoxesTest } from "@effect-boxes/ui/testing";
@@ -97,13 +123,14 @@ const Departure = Boxes.typedComponent({
 }).make({
   init: () => ({}),
   update: { Finish: ($) => $.emit(Done.Finish()) },
-  view: (h) =>
-    h.row.on("key", Done.Finish())
-      .children(h.box.value(train), " ", h.box.value(platform))
-      .decorate((self) => {
-        const row: Box.Box<{ route: string } | { track: number }> = self;
-        return Box.unAnnotate(row).pipe(Box.annotate(Ansi.red));
-      }),
+  view: (h) => {
+    const row = h.row.on("key", Done.Finish())
+      .children(h.box.value(train), " ", h.box.value(platform));
+    type Cell = Boxes.Annotations<typeof row>; // { route: string } | { track: number }
+    return row.decorate((self: Box.Box<Cell>) =>
+      Box.unAnnotate(self).pipe(Box.annotate(Ansi.red))
+    );
+  },
 });
 ```
 

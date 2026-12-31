@@ -1,6 +1,10 @@
 {
   "compilerOptions": {
     "paths": {
+      "@effect-boxes/ui": ["../../../packages/effect-boxes-ui/src/index.ts"],
+      "@effect-boxes/ui/testing": [
+        "../../../packages/effect-boxes-ui/src/testing.ts"
+      ],
       "effect-boxes/*": ["../../../packages/effect-boxes/src/*.ts"]
     }
   }

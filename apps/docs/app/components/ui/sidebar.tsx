@@ -37,7 +37,8 @@ type SidebarContextProps = {
   setOpen: (open: boolean) => void;
   openMobile: boolean;
   setOpenMobile: (open: boolean) => void;
-  isMobile: boolean;
+  isMobile: boolean | undefined;
+  sidebarId: string;
   toggleSidebar: () => void;
 };
 
@@ -66,6 +67,7 @@ function SidebarProvider({
   onOpenChange?: (open: boolean) => void;
 }) {
   const isMobile = useIsMobile();
+  const sidebarId = React.useId();
   const [openMobile, setOpenMobile] = React.useState(false);
 
   // This is the internal state of the sidebar.
@@ -118,12 +120,13 @@ function SidebarProvider({
       state,
       open,
       setOpen,
+      sidebarId,
       isMobile,
       openMobile,
       setOpenMobile,
       toggleSidebar,
     }),
-    [state, open, setOpen, isMobile, openMobile, toggleSidebar]
+    [state, open, setOpen, sidebarId, isMobile, openMobile, toggleSidebar]
   );
 
   return (
@@ -162,7 +165,17 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const { isMobile, sidebarId, state, openMobile, setOpenMobile } =
+    useSidebar();
+  const initialPanel = React.useRef<HTMLDivElement>(null);
+
+  // A tap can open the server-rendered popover before the mobile sheet mounts.
+  React.useEffect(() => {
+    const panel = initialPanel.current;
+    if (panel?.popover && panel.matches(":popover-open")) {
+      setOpenMobile(true);
+    }
+  }, [setOpenMobile]);
 
   if (collapsible === "none") {
     return (
@@ -207,7 +220,7 @@ function Sidebar({
 
   return (
     <div
-      className="group peer hidden text-sidebar-foreground md:block"
+      className="group peer text-sidebar-foreground"
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
       data-variant={variant}
@@ -218,7 +231,7 @@ function Sidebar({
       <div
         data-slot="sidebar-gap"
         className={cn(
-          "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear",
+          "relative hidden w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear md:block",
           "group-data-[collapsible=offcanvas]:w-0",
           "group-data-[side=right]:rotate-180",
           variant === "floating" || variant === "inset"
@@ -227,10 +240,15 @@ function Sidebar({
         )}
       />
       <div
+        ref={initialPanel}
+        id={sidebarId}
+        popover={isMobile === undefined ? "auto" : undefined}
         data-slot="sidebar-container"
         data-side={side}
         className={cn(
           "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",
+          isMobile === undefined &&
+            "m-0 p-0 bg-sidebar text-sidebar-foreground max-md:w-3/4 max-md:[&:popover-open]:flex backdrop:bg-black/20",
           // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
             ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
@@ -256,18 +274,20 @@ function SidebarTrigger({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, isMobile, openMobile, sidebarId } = useSidebar();
 
   return (
     <Button
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
+      popoverTarget={isMobile === undefined ? sidebarId : undefined}
+      aria-expanded={isMobile ? openMobile : undefined}
       variant="ghost"
       size="icon-sm"
       className={cn(className)}
       onClick={(event) => {
         onClick?.(event);
-        toggleSidebar();
+        if (isMobile !== undefined) toggleSidebar();
       }}
       {...props}
     >

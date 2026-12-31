@@ -1,4 +1,39 @@
-/** Headless testing through the same Terminal used by live sessions. */
+/**
+ * [Install `@effect-boxes/ui`](/guides/using-effect-ui#install-the-terminal-host)
+ *
+ * `import { BoxesTest } from "@effect-boxes/ui/testing"`
+ *
+ * `BoxesTest.mount` and the named export `mount` refer to the same function.
+ * Each session supplies a terminal to a [host program](/api/boxeshost) in an Effect scope.
+ * [Build a ticket counter](/tutorials/ticket-counter) includes a test that drives a session.
+ *
+ * ## Session controls
+ *
+ * ### press and resize
+ *
+ * `press(name, modifiers?)` queues a key such as `"up"`, `"a"`, or `"enter"`.
+ * The input queue holds 128 keys. A press waits for space if the queue fills.
+ * Modifiers include `ctrl`, `shift`, and `meta`.
+ * `resize({ columns, rows })` changes the terminal dimensions.
+ * If several sizes arrive before the program reads them, it receives the latest size.
+ *
+ * ### nextFrame and output
+ *
+ * `nextFrame` waits for the next frame the host displays. Raw terminal writes
+ * appear only in `output`. A key that leaves the
+ * display unchanged may produce no frame. After exit, queued frames drain before
+ * `nextFrame` reports `Cause.Done` or the program failure.
+ *
+ * `output` returns a copy of all terminal writes so far, including setup and cleanup.
+ * Use short, scoped tests. A write that would exceed 4,096 writes or
+ * 16,777,216 UTF-16 code units fails with a terminal `PlatformError`.
+ *
+ * ### endInput, join, and stop
+ *
+ * `endInput` closes the input queue. A running host reports `Terminal.QuitError`.
+ * `join` waits for cleanup and returns the result or propagates the failure.
+ * `stop` interrupts the program. Closing the enclosing scope also interrupts a running program.
+ */
 import {
   Array,
   type Cause,

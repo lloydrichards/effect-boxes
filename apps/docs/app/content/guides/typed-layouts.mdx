@@ -1,0 +1,124 @@
+# Style a typed layout
+
+A departure board needs to highlight the whole row when a train runs at
+least five minutes late or the platform changes. The train cell knows
+the delay. The platform cell knows whether its number changed.
+
+Use [`Boxes.typedComponent`](/api/boxes) when a parent decorator needs to
+read different annotations from its children. For a single Box, you can
+combine the cells with `Box.hcat` and pass the result to `h.box.value`.
+For components that only add borders or padding, use `Boxes.component`.
+
+## Color a departure row
+
+[Install the terminal host](/guides/using-effect-ui#install-the-terminal-host)
+if you haven’t already. Save this example as `departure.ts` next to `package.json`.
+
+1. Annotate each cell with the information it owns. Give the cells stable
+   keys so a platform change keeps the same child.
+2. Call `.children()` before `.decorate()`. TypeScript can now infer both
+   annotation types from the children.
+3. In the decorator, check for the `delay` field to distinguish the train
+   from the platform. Replace the metadata with a color for the terminal.
+
+```typescript check
+import { Boxes, BoxesHost } from "@effect-boxes/ui"
+import { NodeRuntime, NodeTerminal } from "@effect/platform-node"
+import { Effect, Option, Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import * as Annotation from "effect-boxes/Annotation"
+import * as Ansi from "effect-boxes/Ansi"
+import * as Box from "effect-boxes/Box"
+
+function annotations<A>(self: Box.Box<A>): A[] {
+	const { content, annotation } = self
+	if (annotation) return [annotation.data]
+	if (content._tag === "SubBox") return annotations(content.box)
+	if (content._tag === "Row" || content._tag === "Col") {
+		return content.boxes.flatMap(annotations)
+	}
+	return []
+}
+
+const Msg = UiSchema.TaggedEnum({ Toggle: {}, Finish: {} })
+const Done = UiSchema.TaggedEnum({ Closed: {} })
+
+const Departure = Boxes.typedComponent({
+	name: "Departure",
+	model: Schema.Struct({ changed: Schema.Boolean }),
+	message: Msg,
+	events: Done,
+}).make({
+	init: () => ({ changed: false }),
+	update: {
+		Toggle: ($) => $.evolve({ changed: !$.model.changed }),
+		Finish: ($) => $.emit(Done.Closed()),
+	},
+	view: (h, model) => {
+		const train = Box.annotate(
+			Box.text("IC 81"),
+			Annotation.createAnnotation({ delay: 0 }),
+		)
+		const platform = Box.annotate(
+			Box.text(model.changed ? "Track 6 (changed)" : "Track 5"),
+			Annotation.createAnnotation({ changed: model.changed }),
+		)
+		const row = h.row
+			.on("key", ({ key }) => {
+				if (key.name === "p") return Msg.Toggle()
+				if (key.name === "q") return Msg.Finish()
+			})
+			.children(
+				h.box.key("train").value(train),
+				" ",
+				h.box.key("platform").value(platform),
+			)
+		return row.decorate(self => {
+			const warning = annotations(self).some(data =>
+				"delay" in data ? data.delay >= 5 : data.changed,
+			)
+			return Box.unAnnotate(self).pipe(
+				Box.annotate(warning ? Ansi.yellow : Ansi.green),
+			)
+		})
+	},
+})
+
+const program = BoxesHost.run(Departure, () => ({}), () => Option.some("closed"))
+NodeRuntime.runMain(program.pipe(Effect.provide(NodeTerminal.layer)))
+```
+
+Run `node departure.ts`. Press **P** to change the
+platform. The green row turns yellow and shows **Track 6 (changed)**.
+Press **P** again to restore track 5, then **Q** to quit. Change
+`delay: 0` to `delay: 5` and run the example again. Both platforms
+now give a yellow row.
+
+## Check what the decorator receives
+
+Inspect `Boxes.Annotations<typeof row>` inside the view. The inferred type
+is `{ delay: number } | { changed: boolean }`. The space between the
+cells has no annotation. The helper stops at the first annotation on each
+branch because only the two cells carry metadata in this example.
+
+`Box.unAnnotate` removes **all** annotations in the subtree, including
+existing styles and reactive annotations. Apply terminal styles afterward.
+Keep custom metadata out of the final [terminal snapshot](/api/ui-types).
+
+## Preserve inference when you extend the layout
+
+- When one cell can show either box, choose its value first, as in
+  `h.box.value(model.changed ? platform : train).key("detail")`.
+  This gives TypeScript one builder with both annotation types. If you
+  choose between two builders instead, TypeScript can reject the call
+  to `.key()` because each builder expects a different receiver.
+- Add every child before decorating a populated group. The typed builder
+  closes the child list after that point so a new child cannot invalidate
+  an earlier decorator.
+- Chain `.decorate()` calls for more than three transformations. Padding
+  before `.children()` preserves inference. Adding annotations before the
+  children or inserting an opaque view such as a slot can widen the
+  annotation type to `unknown`.
+- Use `Boxes.component` if you need raw props, forwarding or
+  `View.withContent`. Narrowing a typed builder with `View.isElementBuilder`
+  and replacing its children can leave the inferred union out of date.

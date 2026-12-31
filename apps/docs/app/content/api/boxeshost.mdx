@@ -1,0 +1,113 @@
+# BoxesHost
+
+[Install `@effect-boxes/ui`](/guides/using-effect-ui#install-the-terminal-host)
+
+`import { BoxesHost } from "@effect-boxes/ui"`
+
+The host runs a [Boxes component](/api/boxes) on an Effect `Terminal`.
+It uses the alternate screen, hides the cursor, and disables automatic wrapping.
+Concurrent output can overwrite the display.
+
+## Session lifetime
+
+### Props and resizing
+
+`props(size)` receives the terminal dimensions at startup and on resize.
+The usable width is `Math.max(0, size.columns - 1)`. The height is `size.rows`.
+The host clips and pads each [frame](/api/ui-types) to this area.
+One write can run while one frame waits. A newer frame replaces the waiting frame.
+
+### Completion and cleanup
+
+`onEmit(event)` returns `Option.none()` to continue or `Option.some(result)` to finish.
+The first result wins. Cleanup waits for the active write, restores the wrap mode,
+shows the cursor, and leaves the alternate screen. A blocked write can delay exit.
+A write or cleanup failure can still reach the caller after a component emits a result.
+
+The [headless terminal](/api/boxestest) runs the same program in a test.
+
+---
+
+## models
+
+### HostError (class)
+
+Reports a root component failure or an invalid layout tree.
+The `cause` field carries the original failure.
+
+**Example**
+
+```ts check
+import { BoxesHost } from "@effect-boxes/ui";
+const cause = new Error("Invalid layout");
+const failure = new BoxesHost.HostError({ cause });
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-ui/src/BoxesHost.ts#L49)
+
+### RunError (type alias)
+
+Describes session failures. Ctrl+C and closed input produce `Terminal.QuitError`.
+`WriteError` covers platform errors, invalid layouts, frame resolution, and encoding.
+An unsupported annotation produces `Renderer.FrameResolutionError`.
+
+**Signature**
+
+```ts
+type RunError = HostError | Terminal.QuitError | WriteError;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-ui/src/BoxesHost.ts#L59)
+
+## utilities
+
+### run
+
+Runs a standard or typed root component and returns its first accepted result.
+The returned Effect requires `Terminal.Terminal` and the component's services.
+The host supplies `Boxes.Host` and the Effect UI renderer.
+
+**Example**
+
+```ts check
+import { Boxes, BoxesHost } from "@effect-boxes/ui";
+import { Option, Schema } from "effect";
+import { UiSchema } from "effect/ui";
+const Msg = UiSchema.TaggedEnum({ Done: {} });
+const App = Boxes.component({
+  name: "App",
+  model: Schema.Struct({}),
+  message: Msg,
+  events: Msg,
+}).make({
+  init: () => ({}),
+  update: { Done: ($) => $.emit(Msg.Done()) },
+  view: (h) => h.row.on("key", Msg.Done()).children("Press a key"),
+});
+const program = BoxesHost.run(
+  App,
+  () => ({}),
+  () => Option.some("done"),
+);
+```
+
+**Signature**
+
+```ts
+declare const run: <Name extends string, Props, Model, Msg, Events, R, A>(
+  self: Component.Members<
+    Name,
+    Props,
+    Model,
+    Msg,
+    Events,
+    R,
+    Boxes.Elements | Boxes.TypedElements,
+    unknown
+  >,
+  props: (size: Terminal.Size) => Props,
+  onEmit: (event: Events) => Option.Option<A>,
+) => Effect.Effect<A, RunError, R | Terminal.Terminal>;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-ui/src/BoxesHost.ts#L83)
