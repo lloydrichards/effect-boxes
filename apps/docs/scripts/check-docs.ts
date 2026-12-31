@@ -2,7 +2,14 @@
 
 import { strict as assert } from "node:assert";
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import {
@@ -26,6 +33,10 @@ const uiRoot = path.resolve(docsRoot, "../../packages/effect-boxes-ui/src");
 const storybookSourceRoot = path.resolve(
   docsRoot,
   "../../packages/effect-boxes-storybook/src"
+);
+// Vite accepts any CSS import, so check that the public stylesheet resolves.
+await access(
+  new URL(import.meta.resolve("@effect-boxes/storybook/styles.css"))
 );
 const processor = createProcessor({ remarkPlugins: [remarkGfm] });
 const combinedColors =
@@ -238,7 +249,8 @@ try {
       ],
     },
     allowImportingTsExtensions: true,
-    types: [],
+    // Vite supplies the CSS module types for the BoxPreview stylesheet import.
+    types: ["vite/client"],
     ignoreDeprecations: "6.0",
   };
   // Relative imports between named example files need real parent directories.

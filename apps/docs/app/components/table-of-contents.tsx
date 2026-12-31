@@ -200,7 +200,7 @@ function TOCNodeItem({
         href={`#${item.id}`}
         onClick={(e) => onClickLink(e, item.id)}
         className={cn(
-          "flex items-center min-h-11 xl:min-h-0 py-1 transition-colors duration-150 hover:text-foreground",
+          "flex wrap-anywhere items-center min-h-11 xl:min-h-0 py-1 transition-colors duration-150 hover:text-foreground",
           isActive
             ? "text-foreground underline underline-offset-4 font-medium"
             : "text-muted-foreground"

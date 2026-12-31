@@ -2,6 +2,7 @@ import { expect, waitFor, within } from "storybook/test";
 import type { TerminalSizing } from "./internal/playback-events.js";
 import { sessions } from "./internal/terminal-session.js";
 
+/** Captures the visible grid, cursor and active buffer at the time of a `screen()` call. */
 export interface TerminalScreen {
   /** Full viewport rows, including blank cells and blank rows. */
   readonly rows: readonly string[];
@@ -10,6 +11,12 @@ export interface TerminalScreen {
   readonly buffer: "normal" | "alternate";
 }
 
+/**
+ * Drives a running terminal. Call `press` with keyboard syntax such as
+ * `"{ArrowDown}{Enter}"` or `paste` to insert literal text.
+ * `expectRows` trims trailing spaces and blank rows unless `exact` is true.
+ * Pass `"canvas"` to `resize` to follow the canvas after a fixed-size test.
+ */
 export interface TerminalDriver {
   readonly input: HTMLTextAreaElement;
   screen(): TerminalScreen;

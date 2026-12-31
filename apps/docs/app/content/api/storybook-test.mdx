@@ -1,0 +1,97 @@
+# Terminal tests
+
+Drive the terminal in a play function and check the visible screen.
+
+[Install and configure Storybook](/guides/using-storybook#install-and-configure-storybook)
+
+## Exports
+
+`@effect-boxes/storybook/test`
+
+### terminalFor
+
+Finds the program terminal in a story canvas and drives it through browser input.
+Pass its region label when the canvas contains several terminals.
+
+**Example**
+
+```typescript check
+import { terminalFor } from "@effect-boxes/storybook/test";
+
+const play = async (context: Parameters<typeof terminalFor>[0]) => {
+  const terminal = await terminalFor(context);
+  await terminal.press("{ArrowDown}{Enter}");
+  await terminal.expectText("You chose: vue");
+};
+```
+
+**Signature**
+
+```ts
+declare function terminalFor(
+  {
+    canvasElement,
+    userEvent,
+  }: {
+    canvasElement: HTMLElement;
+    userEvent: {
+      click(element: Element): Promise<unknown>;
+      keyboard(keys: string): Promise<unknown>;
+      paste(text: string): Promise<unknown>;
+    };
+  },
+  label?: string,
+): Promise<TerminalDriver>;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/test.ts#L54)
+
+### TerminalScreen
+
+Captures the visible grid, cursor and active buffer at the time of a `screen()` call.
+
+**Signature**
+
+```ts
+export interface TerminalScreen {
+  /** Full viewport rows, including blank cells and blank rows. */
+  readonly rows: readonly string[];
+  /** Zero-based coordinates in the active screen. */
+  readonly cursor: { readonly row: number; readonly column: number };
+  readonly buffer: "normal" | "alternate";
+}
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/test.ts#L6)
+
+### TerminalDriver
+
+Drives a running terminal. Call `press` with keyboard syntax such as
+`"{ArrowDown}{Enter}"` or `paste` to insert literal text.
+`expectRows` trims trailing spaces and blank rows unless `exact` is true.
+Pass `"canvas"` to `resize` to follow the canvas after a fixed-size test.
+
+**Signature**
+
+```ts
+export interface TerminalDriver {
+  readonly input: HTMLTextAreaElement;
+  screen(): TerminalScreen;
+  focus(): Promise<void>;
+  press(keys: string): Promise<void>;
+  paste(text: string): Promise<void>;
+  /** Resize the live grid in cells, or follow the preview canvas again. */
+  resize(size: TerminalSizing): Promise<void>;
+  restart(): Promise<void>;
+  /** Advance the paused animation clock by a whole number of milliseconds. */
+  advanceBy(milliseconds: number): Promise<void>;
+  step(): Promise<void>;
+  expectText(text: string | RegExp): Promise<void>;
+  expectRows(
+    rows: readonly string[],
+    options?: { exact?: boolean },
+  ): Promise<void>;
+}
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/test.ts#L20)

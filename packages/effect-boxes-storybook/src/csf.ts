@@ -82,6 +82,7 @@ type WithStoryRender<A extends { render?: (...args: never[]) => unknown }> =
     ) => BoxesRenderer["storyResult"];
   };
 
+/** Types the default export of a CSF 3 story file. Its render function can return a Box, an Effect program or a React element. */
 export type Meta<T = Args> = WithStoryRender<ReactComponentMeta<T>>;
 
 // Let React infer args and defaults from the meta even when its render returns a program.
@@ -90,6 +91,7 @@ type ReactComponentInput<T> = T extends {
 }
   ? Omit<T, "render"> & { render: (...args: P) => ReactElement }
   : T;
+/** Types a named CSF 3 story. Pass `typeof meta` to infer the arguments and defaults from its metadata. */
 export type StoryObj<T = Args> = WithStoryRender<
   ReactStoryObj<ReactComponentInput<T>>
 >;

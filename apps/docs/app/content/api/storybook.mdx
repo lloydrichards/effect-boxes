@@ -1,0 +1,73 @@
+# BoxPreview
+
+Render a Box in React and type your stories.
+
+[Install and configure Storybook](/guides/using-storybook#install-and-configure-storybook)
+
+## Exports
+
+`@effect-boxes/storybook`
+
+### BoxPreview
+
+Displays a Box as a scrollable preview with terminal colors and cell widths.
+
+**Example**
+
+```typescript check
+import { createElement } from "react";
+import * as Box from "effect-boxes/Box";
+import { BoxPreview } from "@effect-boxes/storybook";
+import "@effect-boxes/storybook/styles.css";
+
+const preview = createElement(BoxPreview, { box: Box.text("Ready") });
+```
+
+**Signature**
+
+```ts
+declare function BoxPreview({ box, label }: BoxPreviewProps): ReactElement;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/index.tsx#L29)
+
+### Meta
+
+Types the default export of a CSF 3 story file. Its render function can return a Box, an Effect program or a React element.
+
+**Signature**
+
+```ts
+export type Meta<T = Args> = WithStoryRender<ReactComponentMeta<T>>;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/csf.ts#L86)
+
+### StoryObj
+
+Types a named CSF 3 story. Pass `typeof meta` to infer the arguments and defaults from its metadata.
+
+**Signature**
+
+```ts
+export type StoryObj<T = Args> = WithStoryRender<
+  ReactStoryObj<ReactComponentInput<T>>
+>;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/csf.ts#L95)
+
+### BoxPreviewProps
+
+Supplies the layout and accessible region name for [`BoxPreview`](#boxpreview-1). The label defaults to `Box output`.
+
+**Signature**
+
+```ts
+export interface BoxPreviewProps {
+  readonly box: Box.Box<unknown>;
+  readonly label?: string;
+}
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/index.tsx#L10)

@@ -21,8 +21,37 @@ import {
   validateModuleFiles,
 } from "../../../apps/docs/scripts/api-docs-generation";
 import { publishApi } from "../../../apps/docs/scripts/api-docs-publication";
+import { storybookReference } from "../../../apps/docs/scripts/storybook-reference";
+import storybookPackage from "../../effect-boxes-storybook/package.json";
 
 describe("API documentation generation", () => {
+  it("links re-exports to the public TSX declaration", () => {
+    const pages = storybookReference(resolve(import.meta.dirname, "../../.."));
+    const preview = pages.find(
+      (page) => page.file === "storybook-preview.mdx"
+    )?.content;
+    expect(preview).toContain("declare function definePreview<");
+    expect(preview).toContain("### TerminalOptions");
+    expect(preview).toContain("src/terminal.tsx#L");
+    expect(preview).not.toMatch(/### (beforeEach|afterEach|applyDecorators)/);
+  });
+
+  it.each([{ types: "./dist/missing.d.ts" }, { default: "./dist/test.js" }])(
+    "rejects a mismatched Storybook preview target %o",
+    (target) => {
+      const entries = storybookPackage.exports;
+      expect(() =>
+        storybookReference(resolve(import.meta.dirname, "../../.."), {
+          ...storybookPackage,
+          exports: {
+            ...entries,
+            "./preview": { ...entries["./preview"], ...target },
+          },
+        })
+      ).toThrow("Storybook export ./preview does not match its source");
+    }
+  );
+
   it("makes overview sections siblings of categories and links local references", () => {
     const source =
       "# Box\n### Common tasks\nUse `text` and `Options`. Already [`text`](#text).\n```ts\nconst x = `text`;\n```\n## constructors\n### text\n### Options (interface)\n### Options (interface)";
@@ -116,15 +145,15 @@ describe("API publication", () => {
       "Incomplete API output",
     ],
     [
-      "a missing UI module after core generation succeeds",
+      "a missing Storybook entry after core and UI succeed",
       `mkdir -p output/modules
       if [ "$(basename "$PWD")" = effect-boxes-ui ]; then
-        modules="Boxes BoxesHost Types"
+        modules="Boxes BoxesHost Types testing"
       else
         modules="Annotation Ansi Box Cmd FrameEncoder Html Layout Reactive Renderer"
       fi
       for module in $modules; do printf '# %s.ts overview\n' "$module" > output/modules/$module.ts.md; done`,
-      "Missing: testing.ts.md",
+      "Missing Storybook entry point: ./node",
     ],
     [
       "invalid MDX in a complete output set",
@@ -145,6 +174,12 @@ describe("API publication", () => {
       mkdirSync(join(ui, "src"), { recursive: true });
       writeFileSync(join(ui, "package.json"), '{"name":"@effect-boxes/ui"}');
       mkdirSync(api, { recursive: true });
+      for (const path of [
+        "apps/docs/app/nav.config.ts",
+        "packages/effect-boxes-storybook/package.json",
+      ]) {
+        cpSync(join(repository, path), join(root, path));
+      }
       symlinkSync(
         join(repository, "node_modules"),
         join(root, "node_modules"),
@@ -159,6 +194,7 @@ describe("API publication", () => {
         "generate-api-docs.ts",
         "api-docs-generation.ts",
         "api-docs-publication.ts",
+        "storybook-reference.ts",
       ]) {
         cpSync(
           join(repository, "apps/docs/scripts", file),

@@ -6,8 +6,50 @@ export type DocPage = {
 
 export type NavSection = {
   title: string;
+  collapsible?: boolean;
   items: DocPage[];
 };
+
+export const storybookPages = [
+  {
+    label: "Configuration",
+    href: "/api/storybook-config",
+    description:
+      "Configure the Storybook framework and load its terminal preset.",
+    entries: ["./node", "./preset"],
+  },
+  {
+    label: "Preview",
+    href: "/api/storybook-preview",
+    description: "Define a preview and set terminal options for a story.",
+    entries: ["./preview"],
+  },
+  {
+    label: "BoxPreview",
+    href: "/api/storybook",
+    description: "Render a Box in React and type your stories.",
+    entries: ["."],
+  },
+  {
+    label: "Terminal tests",
+    href: "/api/storybook-test",
+    description:
+      "Drive the terminal in a play function and check the visible screen.",
+    entries: ["./test"],
+  },
+  {
+    label: "Playback",
+    href: "/api/storybook-playback",
+    description: "Connect a custom story to the terminal playback toolbar.",
+    entries: ["./playback"],
+  },
+  {
+    label: "ANSI previews",
+    href: "/api/storybook-ansi",
+    description: "Render ANSI text as HTML with terminal cell widths.",
+    entries: ["./ansi"],
+  },
+];
 
 /** Page labels, descriptions, and reading order shared by navigation and metadata. */
 export const navigation: NavSection[] = [
@@ -131,6 +173,7 @@ export const navigation: NavSection[] = [
   },
   {
     title: "Effect UI API reference",
+    collapsible: true,
     items: [
       {
         label: "Boxes",
@@ -156,7 +199,8 @@ export const navigation: NavSection[] = [
     ],
   },
   {
-    title: "API reference",
+    title: "Core API reference",
+    collapsible: true,
     items: [
       {
         label: "Box",
@@ -204,6 +248,11 @@ export const navigation: NavSection[] = [
         description: "Reference for the FrameEncoder module.",
       },
     ],
+  },
+  {
+    title: "Storybook API reference",
+    collapsible: true,
+    items: storybookPages,
   },
 ];
 

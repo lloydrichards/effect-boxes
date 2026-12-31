@@ -1,0 +1,47 @@
+# ANSI previews
+
+Render ANSI text as HTML with terminal cell widths.
+
+[Install and configure Storybook](/guides/using-storybook#install-and-configure-storybook)
+
+## Exports
+
+`@effect-boxes/storybook/ansi`
+
+### renderTerminalPreview
+
+Converts styled ANSI text to escaped HTML with terminal-width spans.
+
+**Example**
+
+```typescript check
+import { renderTerminalPreview } from "@effect-boxes/storybook/ansi";
+const html = renderTerminalPreview("\u001b[32mReady\u001b[0m");
+```
+
+**Signature**
+
+```ts
+declare function renderTerminalPreview(input: string): string;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/ansi.ts#L27)
+
+### prepareTerminalPreview
+
+Splits combined SGR colors for fancy-ansi, which parses extended colors in isolation.
+
+**Example**
+
+```typescript check
+import { prepareTerminalPreview } from "@effect-boxes/storybook/ansi";
+const ansi = prepareTerminalPreview("\u001b[1;38;5;231mReady\u001b[0m");
+```
+
+**Signature**
+
+```ts
+declare function prepareTerminalPreview(input: string): string;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/ansi.ts#L69)

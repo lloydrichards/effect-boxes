@@ -1,0 +1,69 @@
+# Preview
+
+Define a preview and set terminal options for a story.
+
+[Install and configure Storybook](/guides/using-storybook#install-and-configure-storybook)
+
+## Exports
+
+`@effect-boxes/storybook/preview`
+
+### definePreview
+
+Configures CSF stories that return a Box, a terminal program, or JSX.
+
+**Example**
+
+```typescript check
+import { definePreview } from "@effect-boxes/storybook/preview";
+export default definePreview({ addons: [] });
+```
+
+**Signature**
+
+```ts
+declare function definePreview<Addons extends PreviewAddonEntry[]>(
+  input: { addons: Addons } & PreviewInput<StorybookTypes & InferTypes<Addons>>,
+): BoxesPreview<StorybookTypes & InferTypes<Addons>>;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/preview.ts#L22)
+
+### TerminalOptions
+
+Sets `parameters.terminal` on a story. The region label defaults to the story name.
+Use `"animation"` for programs that sleep between frames. The grid follows
+the canvas up to `columns` and `rows`. The height defaults to seven rows.
+Call `resize` on the [terminal driver](/api/storybook-test#terminaldriver)
+to force a fixed size during a test.
+
+**Signature**
+
+```ts
+export interface TerminalOptions {
+  readonly label?: string;
+  readonly playback?: PlaybackKind;
+  readonly instructions?: string;
+  readonly initialOutput?: string;
+  readonly columns?: number;
+  readonly rows?: number;
+}
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/terminal.tsx#L50)
+
+### TerminalProgram
+
+Describes an Effect that Storybook can run in a browser terminal. The host supplies the terminal, a scope, a path service and a no-op filesystem.
+
+**Signature**
+
+```ts
+export type TerminalProgram = Effect.Effect<
+  unknown,
+  unknown,
+  FileSystem.FileSystem | Path.Path | Terminal.Terminal | Scope.Scope
+>;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/terminal.tsx#L37)

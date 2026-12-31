@@ -1,0 +1,86 @@
+# Configuration
+
+Configure the Storybook framework and load its terminal preset.
+
+[Install and configure Storybook](/guides/using-storybook#install-and-configure-storybook)
+
+## Node configuration
+
+`@effect-boxes/storybook/node`
+
+### defineMain
+
+Configures Storybook in `.storybook/main.ts`. Set the framework to
+`@effect-boxes/storybook` so Storybook loads the terminal preset.
+
+**Example**
+
+```typescript check
+import { defineMain } from "@effect-boxes/storybook/node";
+
+export default defineMain({
+  framework: "@effect-boxes/storybook",
+  stories: ["../src/*.stories.ts"],
+});
+```
+
+**Signature**
+
+```ts
+declare function defineMain(config: StorybookConfig): StorybookConfig;
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/node.ts#L17)
+
+### StorybookConfig
+
+Describes the main configuration accepted by [`defineMain`](#definemain).
+
+**Import**
+
+```ts
+import { type StorybookConfig } from "@effect-boxes/storybook/node";
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/node.ts#L19)
+
+## Framework preset
+
+`@effect-boxes/storybook/preset`
+
+### core
+
+Supplies the React and Vite framework defaults. Storybook loads the preset automatically.
+
+**Import**
+
+```ts
+import { core } from "@effect-boxes/storybook/preset";
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/preset.ts#L5)
+
+### viteFinal
+
+Applies the React framework’s Vite configuration to the preview build.
+Storybook runs this hook automatically. A custom preset can call it
+before adding its own changes.
+
+**Example**
+
+```typescript check
+import { viteFinal as configureReact } from "@effect-boxes/storybook/preset";
+
+export const viteFinal: typeof configureReact = async (config, options) => {
+  const preview = await configureReact(config, options);
+  return { ...preview, clearScreen: false };
+};
+```
+
+**Import**
+
+```ts
+import { viteFinal } from "@effect-boxes/storybook/preset";
+```
+
+[Source](https://github.com/lloydrichards/effect-boxes/blob/main/packages/effect-boxes-storybook/src/preset.ts#L22)
