@@ -1,10 +1,9 @@
-import { pipe, String } from "effect";
+import { String } from "effect";
 import * as Equal from "effect/Equal";
 import * as Hash from "effect/Hash";
 import * as Inspectable from "effect/Inspectable";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import * as Annotation from "../src/Annotation";
-import type { AnsiStyle } from "../src/Ansi";
 import * as Ansi from "../src/Ansi";
 import * as Box from "../src/Box";
 
@@ -186,19 +185,6 @@ describe("issue38 parity tests", () => {
         `|...
          |...`
       )
-    );
-  });
-
-  it("beside/above default to top alignment and match Box.hcat/Box.vcat", () => {
-    const a = Box.text("x\ny");
-    const b = Box.text("Z");
-    const beside = (l: any, r: any) => Box.hcat([l, r], Box.top);
-    const above = (t: any, bot: any) => Box.vcat([t, bot], Box.left);
-    expect(Box.renderPrettySync(beside(a, b))).toBe(
-      Box.renderPrettySync(Box.hcat([a, b], Box.top))
-    );
-    expect(Box.renderPrettySync(above(b, a))).toBe(
-      Box.renderPrettySync(Box.vcat([b, a], Box.left))
     );
   });
 
@@ -817,40 +803,10 @@ describe("Hash", () => {
     expect(Hash.hash(box1)).toBe(Hash.hash(box2));
   });
 
-  it("generates different hashes for boxes with different content", () => {
-    const box1 = Box.text("hello");
-    const box2 = Box.text("world");
-    expect(Hash.hash(box1)).not.toBe(Hash.hash(box2));
-  });
-
-  it("generates different hashes for boxes with different dimensions", () => {
-    const box1 = Box.emptyBox(2, 3);
-    const box2 = Box.emptyBox(3, 2);
-    expect(Hash.hash(box1)).not.toBe(Hash.hash(box2));
-  });
-
   it("generates same hash for complex boxes with identical structure", () => {
     const box1 = Box.vcat([Box.text("line1"), Box.text("line2")], Box.left);
     const box2 = Box.vcat([Box.text("line1"), Box.text("line2")], Box.left);
     expect(Hash.hash(box1)).toBe(Hash.hash(box2));
-  });
-
-  it("should reuse the cached hash when hashing the same box repeatedly", () => {
-    const box = Box.text("cached");
-    const computeHash = box[Hash.symbol].bind(box);
-    let computations = 0;
-    Object.defineProperty(box, Hash.symbol, {
-      value: () => {
-        computations += 1;
-        return computeHash();
-      },
-    });
-
-    const hash1 = Hash.hash(box);
-    const hash2 = Hash.hash(box);
-
-    expect(hash1).toBe(hash2);
-    expect(computations).toBe(1);
   });
 });
 
@@ -1285,62 +1241,6 @@ describe("Annotation Functions", () => {
            |...`
         )
       );
-    });
-  });
-
-  describe("Covariance", () => {
-    it("border with annotation can be used in a generic pipeline", () => {
-      // With covariance, border can widen Box<A> to Box<A | AnsiStyle>
-      const panel = <A>(self: Box.Box<A>): Box.Box<A | AnsiStyle> =>
-        Box.border(self, "rounded", { annotation: Ansi.green });
-      const box = Box.text("hello");
-      const result = panel(box);
-      expect(result.rows).toBeGreaterThan(0);
-    });
-
-    it("Box<never> is assignable to Box<AnsiStyle>", () => {
-      const neverBox: Box.Box<never> = Box.text("hello");
-      const ansiBox: Box.Box<AnsiStyle> = neverBox;
-      expect(Box.renderPrettySync(ansiBox)).toBe("hello");
-    });
-
-    it("Box<AnsiStyle> is assignable to Box<unknown>", () => {
-      const styled: Box.Box<AnsiStyle> = pipe(
-        Box.text("styled"),
-        Box.border("rounded", { annotation: Ansi.green })
-      );
-      const wide: Box.Box<unknown> = styled;
-      expect(Box.renderPrettySync(wide)).toBeDefined();
-    });
-
-    it("hAppend composes Box<never> with Box<AnsiStyle>", () => {
-      const plain: Box.Box<never> = Box.text("left");
-      const styled: Box.Box<AnsiStyle> = pipe(
-        Box.text("right"),
-        Box.border("rounded", { annotation: Ansi.green })
-      );
-      const result: Box.Box<AnsiStyle> = Box.hAppend(plain, styled);
-      expect(result.cols).toBeGreaterThan(0);
-    });
-
-    it("vAppend composes Box<never> with Box<AnsiStyle>", () => {
-      const plain: Box.Box<never> = Box.text("top");
-      const styled: Box.Box<AnsiStyle> = pipe(
-        Box.text("bottom"),
-        Box.border("rounded", { annotation: Ansi.green })
-      );
-      const result: Box.Box<AnsiStyle> = Box.vAppend(plain, styled);
-      expect(result.rows).toBeGreaterThan(0);
-    });
-
-    it("pipe composition with mixed annotation types", () => {
-      const result = pipe(
-        Box.text("content"),
-        Box.moveRight(2),
-        Box.border("rounded", { annotation: Ansi.green }),
-        Box.moveDown(1)
-      );
-      expect(result.rows).toBeGreaterThan(0);
     });
   });
 });

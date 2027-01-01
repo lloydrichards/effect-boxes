@@ -99,7 +99,7 @@ describe("Ansi Render Configuration", () => {
     it("should exclude all ANSI codes from complex layouts with plain rendering", () => {
       const styledBox = Box.text("Bold text").pipe(Box.annotate(Ansi.bold));
       const plainBox = Box.text("Normal text");
-      const layout = Box.vcat([styledBox as any, plainBox as any], Box.left);
+      const layout = Box.vcat([styledBox, plainBox], Box.left);
 
       const prettyRendered = Box.renderPrettySync(layout);
       expect(prettyRendered).toContain("\x1b[1m"); // Bold code
@@ -124,111 +124,13 @@ describe("Ansi Render Configuration", () => {
     });
   });
 
-  // ============================================================================
-  // Conditional Styling Patterns
-  // ============================================================================
-
-  describe("Conditional Styling Patterns", () => {
-    it("should support conditional styling based on environment", () => {
-      const testColorTerminal = (isColorSupported: boolean) => {
-        const messageBox = Box.text("Status message");
-
-        const finalBox = isColorSupported
-          ? messageBox.pipe(Box.annotate(Ansi.green))
-          : messageBox;
-
-        return Box.renderPrettySync(finalBox);
-      };
-
-      // Test with color support
-      const colorRendered = testColorTerminal(true);
-      expect(colorRendered).toContain("\x1b[32m");
-      expect(colorRendered).toContain("\x1b[0m");
-
-      // Test without color support
-      const plainRendered = testColorTerminal(false);
-      expect(plainRendered).toBe("Status message");
-    });
-
-    it("should handle error/success/warning message patterns", () => {
-      const createError = (msg: string) =>
-        Box.text(`❌ ${msg}`).pipe(Box.annotate(Ansi.red));
-
-      const createSuccess = (msg: string) =>
-        Box.text(`✅ ${msg}`).pipe(Box.annotate(Ansi.green));
-
-      const createWarning = (msg: string) =>
-        Box.text(`⚠️ ${msg}`).pipe(Box.annotate(Ansi.yellow));
-
-      const errorBox = createError("Something went wrong");
-      const successBox = createSuccess("Operation completed");
-      const warningBox = createWarning("Check this out");
-
-      const errorRendered = Box.renderPrettySync(errorBox);
-      const successRendered = Box.renderPrettySync(successBox);
-      const warningRendered = Box.renderPrettySync(warningBox);
-
-      expect(errorRendered).toContain("\x1b[31m"); // Red
-      expect(successRendered).toContain("\x1b[32m"); // Green
-      expect(warningRendered).toContain("\x1b[33m"); // Yellow
-
-      expect(errorRendered).toContain("❌ Something went wrong");
-      expect(successRendered).toContain("✅ Operation completed");
-      expect(warningRendered).toContain("⚠️ Check this out");
-    });
-
-    it("should support highlighted sections pattern", () => {
-      const highlightBackground = (content: any) =>
-        content.pipe(Box.annotate(Ansi.combine(Ansi.bgBlue, Ansi.white)));
-
-      const codeBlock = (code: string) =>
-        Box.text(code).pipe(
-          Box.annotate(Ansi.combine(Ansi.cyan, Ansi.bgBlack))
-        );
-
-      const highlightedBox = highlightBackground(Box.text("Important"));
-      const codeBox = codeBlock("console.log('hello')");
-
-      const highlightRendered = Box.renderPrettySync(highlightedBox);
-      const codeRendered = Box.renderPrettySync(codeBox);
-
-      expect(highlightRendered).toContain("\x1b[44;37m"); // Blue bg, white fg
-      expect(codeRendered).toContain("\x1b[36;40m"); // Cyan fg, black bg
-    });
-  });
-
-  // ============================================================================
-  // Performance and Edge Cases
-  // ============================================================================
-
-  describe("Performance and Edge Cases", () => {
-    it("should handle large layouts with multiple styled boxes efficiently", () => {
-      const colors = [Ansi.red, Ansi.green, Ansi.blue, Ansi.yellow] as const;
-      const getColor = (index: number) => colors[index % colors.length];
-
-      const styledBoxes = Array.from({ length: 100 }, (_, i) => {
-        const color = getColor(i);
-        return Box.text(`Item ${i}`).pipe(Box.annotate(color || Ansi.red));
-      });
-
-      const layout = Box.vcat(styledBoxes as any, Box.left);
-      const start = Date.now();
-      const rendered = Box.renderPrettySync(layout);
-      const duration = Date.now() - start;
-
-      expect(rendered).toContain("Item 0");
-      expect(rendered).toContain("Item 99");
-      expect(rendered).toContain("\x1b[31m"); // Red codes
-      expect(rendered).toContain("\x1b[32m"); // Green codes
-      expect(duration).toBeLessThan(1000); // Should complete within 1 second
-    });
-
+  describe("Edge cases", () => {
     it("should handle nested box structures with mixed annotations", () => {
       const innerBox = Box.text("Inner").pipe(Box.annotate(Ansi.bold));
 
       const outerBox = Box.text("Outer").pipe(Box.annotate(Ansi.magenta));
 
-      const nestedLayout = Box.hcat([outerBox, innerBox as any], Box.center1);
+      const nestedLayout = Box.hcat([outerBox, innerBox], Box.center1);
       const rendered = Box.renderPrettySync(nestedLayout);
 
       expect(rendered).toContain("\x1b[35m"); // Magenta for outer

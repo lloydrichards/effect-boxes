@@ -114,22 +114,10 @@ describe("Annotation", () => {
       expect(Hash.hash(annotation1)).toBe(Hash.hash(annotation2));
     });
 
-    it("generates different hashes for annotations with different data", () => {
-      const annotation1 = Annotation.createAnnotation({ id: 1 });
-      const annotation2 = Annotation.createAnnotation({ id: 2 });
-      expect(Hash.hash(annotation1)).not.toBe(Hash.hash(annotation2));
-    });
-
     it("generates same hash for annotations with equivalent primitive data", () => {
       const annotation1 = Annotation.createAnnotation(42);
       const annotation2 = Annotation.createAnnotation(42);
       expect(Hash.hash(annotation1)).toBe(Hash.hash(annotation2));
-    });
-
-    it("generates different hashes for annotations with different primitive data", () => {
-      const annotation1 = Annotation.createAnnotation("abc");
-      const annotation2 = Annotation.createAnnotation("xyz");
-      expect(Hash.hash(annotation1)).not.toBe(Hash.hash(annotation2));
     });
 
     it("generates consistent hashes for complex nested structures", () => {

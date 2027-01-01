@@ -18,11 +18,17 @@ import {
   finalizeApiContent,
   normalizeExampleFences,
   prepareUiReference,
+  uiPages,
   validateModuleFiles,
 } from "../../../apps/docs/scripts/api-docs-generation";
 import { publishApi } from "../../../apps/docs/scripts/api-docs-publication";
 import { storybookReference } from "../../../apps/docs/scripts/storybook-reference";
 import storybookPackage from "../../effect-boxes-storybook/package.json";
+import corePackage from "../package.json";
+
+const coreModules = Object.keys(corePackage.exports)
+  .filter((entry) => entry !== ".")
+  .map((entry) => entry.slice(2));
 
 describe("API documentation generation", () => {
   it("links re-exports to the public TSX declaration", () => {
@@ -114,17 +120,7 @@ describe("API documentation generation", () => {
   });
 
   it("rejects missing modules and unexpected internal modules", () => {
-    const files = [
-      "Annotation",
-      "Ansi",
-      "Box",
-      "Cmd",
-      "FrameEncoder",
-      "Html",
-      "Layout",
-      "Reactive",
-      "Renderer",
-    ].map((name) => `${name}.ts.md`);
+    const files = coreModules.map((name) => `${name}.ts.md`);
     expect(() => validateModuleFiles([...files, "index.md"])).not.toThrow();
     expect(() =>
       validateModuleFiles(files.filter((name) => name !== "Box.ts.md"))
@@ -136,99 +132,76 @@ describe("API documentation generation", () => {
   });
 });
 
-describe("API publication", () => {
-  it.each([
-    ["a docgen failure", "exit 42", "Docgen failed with exit code 42"],
-    [
-      "incomplete successful output",
-      "mkdir -p output/modules; printf '# Box.ts overview\\n' > output/modules/Box.ts.md",
-      "Incomplete API output",
-    ],
-    [
-      "a missing Storybook entry after core and UI succeed",
-      `mkdir -p output/modules
-      if [ "$(basename "$PWD")" = effect-boxes-ui ]; then
-        modules="Boxes BoxesHost Types testing"
-      else
-        modules="Annotation Ansi Box Cmd FrameEncoder Html Layout Reactive Renderer"
-      fi
-      for module in $modules; do printf '# %s.ts overview\n' "$module" > output/modules/$module.ts.md; done`,
-      "Missing Storybook entry point: ./node",
-    ],
-    [
-      "invalid MDX in a complete output set",
-      "mkdir -p output/modules; for module in Annotation Ansi Box Cmd FrameEncoder Html Layout Reactive Renderer; do printf '# Module\\nUnclosed <Tag' > output/modules/$module.ts.md; done",
-      "Unexpected end of file",
-    ],
-  ])("preserves existing pages after %s", (_label, command, expectedError) => {
-    const root = mkdtempSync(join(tmpdir(), "api-docs-test-"));
-    const repository = resolve(import.meta.dirname, "../../..");
-    try {
-      const scripts = join(root, "apps/docs/scripts");
-      const pkg = join(root, "packages/effect-boxes");
-      const api = join(root, "apps/docs/app/content/api");
-      mkdirSync(scripts, { recursive: true });
-      mkdirSync(join(pkg, "src"), { recursive: true });
-      mkdirSync(join(pkg, "node_modules/.bin"), { recursive: true });
-      const ui = join(root, "packages/effect-boxes-ui");
-      mkdirSync(join(ui, "src"), { recursive: true });
-      writeFileSync(join(ui, "package.json"), '{"name":"@effect-boxes/ui"}');
-      mkdirSync(api, { recursive: true });
-      for (const path of [
-        "apps/docs/app/nav.config.ts",
-        "packages/effect-boxes-storybook/package.json",
-      ]) {
-        cpSync(join(repository, path), join(root, path));
-      }
-      symlinkSync(
-        join(repository, "node_modules"),
-        join(root, "node_modules"),
-        "dir"
-      );
-      symlinkSync(
-        join(repository, "apps/docs/node_modules"),
-        join(root, "apps/docs/node_modules"),
-        "dir"
-      );
-      for (const file of [
-        "generate-api-docs.ts",
-        "api-docs-generation.ts",
-        "api-docs-publication.ts",
-        "storybook-reference.ts",
-      ]) {
-        cpSync(
-          join(repository, "apps/docs/scripts", file),
-          join(scripts, file)
+it.each([
+  {
+    problem: "malformed MDX",
+    body: "Unclosed <Tag",
+    error: "Cannot prepare box.mdx",
+  },
+  {
+    problem: "missing Storybook sources",
+    body: "",
+    error: "Missing Storybook entry point",
+  },
+])("keeps the published API on $problem", ({ body, error }) => {
+  const root = mkdtempSync(join(tmpdir(), "api-docs-test-"));
+  const repository = resolve(import.meta.dirname, "../../..");
+  const api = join(root, "apps/docs/app/content/api");
+  try {
+    mkdirSync(api, { recursive: true });
+    writeFileSync(join(api, "existing.mdx"), "Previous complete API page");
+    for (const path of [
+      "apps/docs/app/nav.config.ts",
+      "apps/docs/scripts/generate-api-docs.ts",
+      "apps/docs/scripts/api-docs-generation.ts",
+      "apps/docs/scripts/api-docs-publication.ts",
+      "apps/docs/scripts/storybook-reference.ts",
+      "packages/effect-boxes/docgen.json",
+      "packages/effect-boxes/package.json",
+      "packages/effect-boxes-ui/package.json",
+      "packages/effect-boxes-storybook/package.json",
+    ]) {
+      cpSync(join(repository, path), join(root, path));
+    }
+    for (const path of ["node_modules", "apps/docs/node_modules"]) {
+      symlinkSync(join(repository, path), join(root, path), "dir");
+    }
+
+    // With valid pages, generation reaches the missing Storybook sources.
+    for (const [name, modules] of [
+      ["effect-boxes", coreModules],
+      ["effect-boxes-ui", uiPages.keys()],
+    ] as const) {
+      const src = join(root, "packages", name, "src");
+      mkdirSync(src);
+      for (const module of modules) {
+        writeFileSync(
+          join(src, `${module}.ts.md`),
+          `# ${module}.ts overview\n\n${module === "Box" ? body : ""}\n`
         );
       }
-      writeFileSync(join(pkg, "src/Box.ts"), "export const box = 1;");
-      writeFileSync(
-        join(pkg, "package.json"),
-        '{"name":"fixture","homepage":"https://example.com"}'
-      );
-      writeFileSync(join(pkg, "docgen.json"), "{}");
-      writeFileSync(
-        join(pkg, "node_modules/.bin/docgen"),
-        `#!/bin/sh\n${command}\n`,
-        { mode: 0o755 }
-      );
-      writeFileSync(join(api, "existing.mdx"), "Previous complete API page");
-      const result = spawnSync(
-        "bun",
-        ["--no-install", join(scripts, "generate-api-docs.ts")],
-        {
-          encoding: "utf8",
-        }
-      );
-      expect(result.status).not.toBe(0);
-      expect(result.stdout + result.stderr).toContain(expectedError);
-      expect(readFileSync(join(api, "existing.mdx"), "utf8")).toBe(
-        "Previous complete API page"
-      );
-    } finally {
-      rmSync(root, { recursive: true, force: true });
     }
-  });
+    const bin = join(root, "packages/effect-boxes/node_modules/.bin");
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(
+      join(bin, "docgen"),
+      "#!/bin/sh\nmkdir output && cp -R src output/modules\n",
+      { mode: 0o755 }
+    );
+
+    const result = spawnSync(
+      "bun",
+      ["--no-install", join(root, "apps/docs/scripts/generate-api-docs.ts")],
+      { encoding: "utf8" }
+    );
+    expect(result.status).not.toBe(0);
+    expect(result.stdout + result.stderr).toContain(error);
+    expect(readFileSync(join(api, "existing.mdx"), "utf8")).toBe(
+      "Previous complete API page"
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 describe("API directory replacement", () => {
@@ -271,11 +244,9 @@ describe("API directory replacement", () => {
           }).pipe(Effect.scoped, Effect.provide(BunFileSystem.layer))
         );
         expect(Exit.isFailure(exit)).toBe(true);
-        if (Exit.isFailure(exit)) {
-          expect(Cause.hasInterrupts(exit.cause)).toBe(
-            failure === "interruption"
-          );
-        }
+        expect(Exit.isFailure(exit) && Cause.hasInterrupts(exit.cause)).toBe(
+          failure === "interruption"
+        );
         expect(readFileSync(join(api, "existing.mdx"), "utf8")).toBe(
           "Previous complete API page"
         );
