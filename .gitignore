@@ -41,3 +41,9 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 .reference
 
 .direnv
+
+# Optional VHS recordings and local benchmark samples
+/media/flock-demo.gif
+/media/layout-demo.gif
+/media/perlin-demo.gif
+/packages/effect-boxes/benchmarks/baselines/

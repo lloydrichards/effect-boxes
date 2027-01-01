@@ -1,13 +1,34 @@
 /** Run on Linux or macOS after building the packages with bun apps/scratchpad/log-viewer-parity/pty.ts. */
 import { BunServices } from "@effect/platform-bun";
-import { Effect, Stream, Terminal } from "effect";
+import { Boxes, BoxesHost } from "@effect-boxes/ui";
+import { Effect, Option, Schema, Terminal } from "effect";
 import { Prompt } from "effect/cli";
-import { LogViewer } from "./List";
+import { UiSchema } from "effect/ui";
+
+const Done = UiSchema.TaggedEnum({ Finish: {} });
+const Screen = Boxes.component({
+  name: "Handoff",
+  props: Schema.Struct({ rows: Schema.Finite }),
+  model: Schema.Struct({}),
+  message: Done,
+  events: Done,
+}).make({
+  init: () => ({}),
+  update: { Finish: ($) => $.emit(Done.Finish()) },
+  view: (h) =>
+    h.row
+      .on("key", Done.Finish())
+      .children(h.props.rows === 4 ? "Resized" : "Ready"),
+});
 
 const handoff = Effect.gen(function* () {
   const terminal = yield* Terminal.Terminal;
 
-  yield* LogViewer({ title: "Logs", height: 10, events: Stream.empty });
+  yield* BoxesHost.run(
+    Screen,
+    ({ rows }) => ({ rows }),
+    (event) => Option.some(event)
+  );
   const answer = yield* Prompt.run(Prompt.String({ message: "Next" }));
 
   yield* terminal.display(`Answer=${answer}`);
@@ -26,10 +47,10 @@ const probe = async () => {
       data(terminal, bytes) {
         output += decoder.decode(bytes, { stream: true });
 
-        if (step === 0 && output.includes("Waiting for log data")) {
+        if (step === 0 && output.includes("Ready")) {
           step++;
           terminal.resize(48, 4);
-        } else if (step === 1 && output.includes("Resize to view logs")) {
+        } else if (step === 1 && output.includes("Resized")) {
           step++;
           terminal.write("\r");
         } else if (step === 2 && output.includes("Next")) {

@@ -1,5 +1,5 @@
 # VHS tape file for Effect Boxes demo
-# Run with: vhs media/demo.tape
+# Run with: vhs media/perlin-demo.tape
 # Requires: brew install vhs (which installs ttyd and ffmpeg)
 
 Output media/perlin-demo.gif

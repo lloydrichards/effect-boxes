@@ -58,5 +58,5 @@ Changing-text heap growth fell about 94% and levelled off by 50,000 renders.
 The short timing runs do not establish a reliable speed difference. These are
 observations, not portable test thresholds or evidence that 1,024 is optimal.
 
-Raw timing reports and bounded heap samples are in [baselines/](baselines/).
-Rotating workloads were added later and are absent from those saved reports.
+Rotating workloads were added after these measurements. Keep raw reports with
+the environment and workload details outside the repository.
