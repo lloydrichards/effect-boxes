@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { prepare, scan, sources } from "./scan.mjs";
+import { prepare, sources } from "./scan.mjs";
+import { scanWithCoverage } from "./coverage.mjs";
 import { boundaries } from "./boundaries.mjs";
 import {
   difference,
@@ -52,7 +53,7 @@ if (base) {
 prepare();
 const files = sources();
 const errors = boundaries(files);
-const report = scan(files);
+const report = scanWithCoverage(files, Boolean(base));
 const issues = identify(
   report.diagnostics.filter((issue) => enforced(policy.coverage, issue))
 );
@@ -68,7 +69,7 @@ if (removed.length && !errors.length) {
     );
 }
 console.log(
-  `${files.length} files, ${report.number_of_rules} rules, ${issues.length} enforced findings, ${added.length} new`
+  `${files.length} files, ${report.number_of_rules} rules, ${report.diagnostics.length - issues.length} advisory, ${issues.length} enforced findings, ${added.length} new`
 );
 if (errors.length) {
   for (const error of errors) console.error(error);

@@ -241,14 +241,6 @@
       "import * as Public from './public.js'; export const read = Public.read"
     ]
   },
-  "anti-slop/require-readable-spacing": {
-    "invalid": [
-      "const f = () => { const n = 1;\nreturn n }"
-    ],
-    "valid": [
-      "const f = () => { const n = 1;\n\nreturn n }"
-    ]
-  },
   "anti-slop/require-safety-comment-for-type-assertion": {
     "invalid": [
       "const n = x as number"

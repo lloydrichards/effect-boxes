@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "tabWidth": 2,
+  "trailingComma": "es5",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "apps/docs/app/content/api/",
+    "tools/oxlint/anti-slop/",
+    "tools/oxlint/baseline.json",
+    "tools/oxlint/test/cases.json"
+  ]
+}

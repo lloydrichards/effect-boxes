@@ -365,7 +365,8 @@ bench(
 Run commands from the repository root unless stated otherwise. Tests use
 Vitest through the package scripts; do not substitute Bun's native `bun test`.
 This project uses **Bun** as the runtime and **Oxlint** for TypeScript lint.
-Biome formats sources and checks CSS.
+Oxfmt formats the workspace and Stylelint checks CSS. The CI lint step sets
+`WORKSPACE_PREBUILT=1` only after building the packages.
 
 The package manager and CI use Bun 1.5.0. The library workspace resolves
 `typescript` to the TypeScript 6 compatibility package for docgen's compiler API
@@ -743,7 +744,8 @@ documentation for all coding agents and future maintainers.
 
 - [Effect Documentation](https://effect.website/)
 - [Bun Runtime](https://bun.sh/)
-- [Biome Toolchain](https://biomejs.dev/)
+- [Oxfmt](https://oxc.rs/docs/guide/usage/formatter)
+- [Stylelint](https://stylelint.io/)
 - [Vitest Testing](https://vitest.dev/)
 - [TypeScript Handbook](https://www.typescriptlang.org/docs/)
 

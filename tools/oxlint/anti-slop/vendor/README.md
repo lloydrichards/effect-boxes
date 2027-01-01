@@ -1,6 +1,6 @@
 # Third-party Oxlint rules
 
-These four ports run directly from TypeScript. The [plugin registry](../../../../.oxlintrc.json) and [coverage table](../../coverage.json) are the entry points for enforcement. Read [upstream revisions and local changes](../UPSTREAM.md#third-party-plugins) before updating a port. The separate `eslint-stylistic` directory supports the original anti-slop plugin.
+These four ports run directly from TypeScript. The [plugin registry](../../../../.oxlintrc.json) and [coverage table](../../coverage.json) are the entry points for enforcement. Read [upstream revisions and local changes](../UPSTREAM.md#third-party-plugins) before updating a port.
 
 ## Examples for writing a rule
 

@@ -1,5 +1,4 @@
 {
-  "anti-slop/require-readable-spacing": "audit",
   "anti-slop/no-runtime-typeof": "audit",
   "anti-slop/no-instanceof": "audit",
   "anti-slop/no-unknown-parameters": "audit",

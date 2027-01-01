@@ -79,6 +79,16 @@ const introduction = {
   coverage: { "local/new": "audit" },
 };
 assert.deepEqual(policyChanges(base, introduction), []);
+const retired = {
+  ...base,
+  config: { ...custom, rules: base.config.rules },
+  coverage: {},
+};
+assert.deepEqual(policyChanges(introduction, retired), []);
+assert.ok(
+  policyChanges({ ...introduction, coverage: { "local/new": ["ui"] } }, retired)
+    .length
+);
 assert.ok(policyChanges({ ...base, config: custom }, introduction).length);
 assert.ok(
   policyChanges(base, {

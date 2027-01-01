@@ -14,7 +14,7 @@ rejected example and a similar accepted example for every exported rule.
 - The underlying MIT plugins come from
   [dmmulroy/anti-slop at 63dbb09](https://github.com/dmmulroy/anti-slop/tree/63dbb09f73438e550a6991dc6d778f979ffbf183)
   and [K-Mistele/anti-slop at 82550e3](https://github.com/K-Mistele/anti-slop/tree/82550e3682368fc31b4490c3891f6c6c8e07436c/src).
-  Keep the [MIT license](LICENSE) and the [Stylistic source and license](vendor/eslint-stylistic/UPSTREAM.md).
+  Keep the [MIT license](LICENSE). Oxfmt handles spacing, so this port omits the Stylistic rule.
   The generator exception rule draws on
   [oxlint-plugin-effect at 3d2203a](https://github.com/mpsuesser/oxlint-plugin-effect/blob/3d2203ac73295da5a6242ec7c85c51856e87e861/src/rules/throw-in-effect-gen.ts).
 - [Stack Effect at 38cbce9](https://github.com/lloydrichards/stack-effect/tree/38cbce948ec288f1d3b7c6491401f9979002b7cd/tools/oxlint)

@@ -25,10 +25,9 @@ jobs:
       - run: bun run docs:check
       - run: bun run build
       - run: bun run lint:rules
-      - run: bun run lint:audit
-      - run: bun tools/oxlint/coverage.mjs
       - run: bun run lint
         env:
+          WORKSPACE_PREBUILT: "1"
           LINT_BASE: ${{ github.event.pull_request.base.sha }}
       - run: bun run test
       - run: bun apps/scratchpad/log-viewer-parity/pty.ts
