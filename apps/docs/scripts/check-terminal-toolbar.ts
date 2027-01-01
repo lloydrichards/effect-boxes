@@ -16,8 +16,14 @@ try {
   try {
     const page = await browser.newPage();
     page.setDefaultTimeout(10_000);
-    const story = "guides-building-with-storybook-terminal--timed-greeting";
-    await page.goto(new URL(`?path=/story/${story}`, url).href);
+    const openStory = (id: string) =>
+      page.goto(new URL(`?path=/story/${id}`, url).href);
+    const openControls = () =>
+      page
+        .getByRole("button", { name: "Terminal controls", exact: true })
+        .click();
+
+    await openStory("guides-building-with-storybook-terminal--timed-greeting");
 
     const terminal = page.frameLocator("#storybook-preview-iframe");
     const input = terminal.getByRole("textbox", { name: "Terminal input" });
@@ -37,17 +43,44 @@ try {
     await input.pressSequentially("Ada");
     await input.press("Enter");
     await action("Step").click();
-    await rows.filter({ hasText: "[1000 ms] Hello, Ada!" }).waitFor();
+    await rows.filter({ hasText: "Hello, Ada!" }).waitFor();
     assert.equal(await rows.filter({ hasText: "Goodbye!" }).count(), 0);
 
     await page.setViewportSize({ width: 1280, height: 720 });
     await action("Play").click();
-    await rows.filter({ hasText: "[2000 ms] Goodbye!" }).waitFor();
+    await rows.filter({ hasText: "Goodbye!" }).waitFor();
     await state("Finished");
     await action("Run again").click();
     await state("Playing");
     await rows.filter({ hasText: "Name:" }).waitFor();
     assert.equal(await rows.filter({ hasText: "Goodbye!" }).count(), 0);
+
+    await action("Pause").click();
+    await state("Paused");
+    await input.pressSequentially("Lin");
+    await input.press("Enter");
+    await action("Virtual time controls").click();
+    await page.getByRole("spinbutton", { name: /Advance by/ }).fill("1000");
+    await page.getByRole("button", { name: "Advance", exact: true }).click();
+    await rows.filter({ hasText: "Hello, Lin!" }).waitFor();
+
+    await openStory(
+      "guides-building-with-storybook-responsive-terminal--job-status"
+    );
+    await openControls();
+    await page
+      .getByRole("combobox", { name: "Terminal size" })
+      .selectOption("80×24");
+    await rows.filter({ hasText: "80 × 24" }).waitFor();
+
+    await openStory("docs-select-prompt--select-a-framework");
+    const selection = rows.filter({ hasText: /⏵\s+React/ });
+    await selection.waitFor();
+    await input.press("Control+c");
+    await rows.filter({ hasText: "Cancelled." }).waitFor();
+    await openControls();
+    await page.getByRole("button", { name: "Restart prompt" }).click();
+    await selection.waitFor();
   } finally {
     await browser.close();
   }
