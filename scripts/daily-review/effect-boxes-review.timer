@@ -1,0 +1,10 @@
+[Unit]
+Description=Review effect-boxes daily at 08:00 Zurich time
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 Europe/Zurich
+Persistent=true
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

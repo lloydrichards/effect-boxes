@@ -36,6 +36,13 @@
 - **Run scratchpad:** `bun run --cwd apps/scratchpad dev` or `bun dev` in `apps/scratchpad`. The `predev` hook builds workspace dependencies when running outside Turbo.
 - **Test a single file:** `bun run --cwd packages/effect-boxes test tests/box.test.ts`
 - **Search code:** `rg "pattern"`
+- **Run one isolated local Codex review:** `bash scripts/daily-review/run.sh`
+- **Install or refresh the optional 08:00 Zurich user timer:** `bash scripts/daily-review/install.sh`
+
+Open `~/.local/state/effect-boxes-review/history.md` on home-lab for run
+results and saved Codex sessions. See `scripts/daily-review/README.md` for
+standalone measurements, feedback, optional Desktop alerts and review of
+the single pending patch. Keep the alert thread ID in local state only.
 
 ---
 
