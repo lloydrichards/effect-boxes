@@ -6,7 +6,14 @@ A terminal journey planner built with [Effect UI](https://effect.website/),
 compare departures on one timeline, then open a trip to check
 platforms and transfer times.
 
-![Three departures from Zürich HB to Grindelwald on a shared timeline, with changes highlighted in gold](screenshots/departures.png)
+![Five departures from Zürich HB to Grindelwald in a 96 × 28 terminal, with the 07:38 train selected](screenshots/departures.png)
+
+<details>
+<summary>See eight departures in a 96 × 40 terminal</summary>
+
+![The taller board shows three more departures and keeps the 07:38 train selected](screenshots/departures-tall.png)
+
+</details>
 
 ## Run it
 
@@ -23,8 +30,7 @@ bun dev
 points Bun, TypeScript and the linter at the local core and UI sources, so
 development and linting work without a build.
 You can also run `bun run --cwd apps/swiss-rail dev` from the root.
-At 96 columns, a 28-row terminal fits five departures and a 40-row terminal
-fits eight. Resize to show more journeys or use **↑** and **↓** to reach the
+Resize to show more journeys or use **↑** and **↓** to reach the
 rest without fetching again. Try 40 columns to see the compact layout.
 
 The form opens offline. Station lookup and departures need an internet
