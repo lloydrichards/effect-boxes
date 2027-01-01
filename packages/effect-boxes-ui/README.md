@@ -9,8 +9,7 @@ In a Node.js 24 project that uses ES modules, install the host, both peer
 dependencies, and the Node terminal adapter.
 
 ```sh install=ui
-# Wait for the first public UI release before installing.
-npm install --save-exact @effect-boxes/ui effect-boxes@0.18.2 \
+npm install --save-exact @effect-boxes/ui@0.1.0 effect-boxes@0.18.3 \
   effect@4.2.3 @effect/platform-node@4.2.3
 ```
 
