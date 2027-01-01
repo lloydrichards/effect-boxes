@@ -23,16 +23,18 @@ export function sources() {
 // Resolve imports through the same package exports consumers use. A previous
 // build may have left stale declarations, especially after switching branches.
 export function prepare() {
-  for (const name of [
-    "effect-boxes",
-    "effect-boxes-storybook",
-    "effect-boxes-ui",
-  ]) {
-    const path = "packages/" + name;
-    if (existsSync(path + "/package.json")) {
-      execFileSync("bun", ["run", "--cwd", path, "build"], {
-        stdio: "inherit",
-      });
+  if (process.env.WORKSPACE_PREBUILT !== "1") {
+    for (const name of [
+      "effect-boxes",
+      "effect-boxes-storybook",
+      "effect-boxes-ui",
+    ]) {
+      const path = "packages/" + name;
+      if (existsSync(path + "/package.json")) {
+        execFileSync("bun", ["run", "--cwd", path, "build"], {
+          stdio: "inherit",
+        });
+      }
     }
   }
   execFileSync(

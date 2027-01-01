@@ -132,6 +132,17 @@ export function policyChanges(previous, current) {
     "rules",
   ]) {
     for (const [key, value] of Object.entries(previous.config[section])) {
+      // A custom rule may be retired only if it never blocked this base.
+      if (
+        section === "rules" &&
+        previous.coverage[key] === "audit" &&
+        previous.config.jsPlugins.some(({ name }) =>
+          key.startsWith(name + "/")
+        ) &&
+        !(key in current.config.rules) &&
+        !(key in current.coverage)
+      )
+        continue;
       if (
         JSON.stringify(value) !== JSON.stringify(current.config[section]?.[key])
       ) {

@@ -7,7 +7,7 @@
   ],
   "scripts": {
     "build": "turbo run build",
-    "lint": "bun tools/oxlint/check.mjs && biome lint apps packages",
+    "lint": "bun tools/oxlint/check.mjs && stylelint \"{apps,packages}/**/*.css\" --ignore-path .gitignore",
     "test": "turbo run test",
     "type-check": "turbo run type-check && tsc -p scripts/tsconfig.json",
     "docs:sync-installs": "bun scripts/docs-installs.ts --write",
@@ -16,7 +16,7 @@
     "docs:check": "turbo run docs:check",
     "dev": "turbo run dev",
     "benchmark": "turbo run benchmark",
-    "format": "bunx prettier --write \"**/*.{md,mdx}\" && biome format --write",
+    "format": "oxfmt .",
     "clean": "turbo run clean && git clean -xdf node_modules .cache .turbo dist tsconfig.tsbuildinfo",
     "postinstall": "effect-tsgo patch",
     "lint:audit": "bun tools/oxlint/audit.mjs",
@@ -24,7 +24,8 @@
     "lint:prune": "bun tools/oxlint/check.mjs --prune"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.12",
+    "oxfmt": "0.85.0",
+    "stylelint": "18.3.0",
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
     "@effect/tsgo": "0.67.5",
