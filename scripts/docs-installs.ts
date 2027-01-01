@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import docs from "../apps/docs/package.json";
+import core from "../packages/effect-boxes/package.json";
 import storybook from "../packages/effect-boxes-storybook/package.json";
 import ui from "../packages/effect-boxes-ui/package.json";
 
@@ -26,7 +27,7 @@ const peers = ui.peerDependencies;
 const framework = storybook.peerDependencies;
 export const installs = {
   ui: [
-    `npm install --save-exact ${uiPackage} effect-boxes@${peers["effect-boxes"]}`,
+    `npm install --save-exact ${uiPackage} effect-boxes@${core.version}`,
     `effect@${peers.effect} @effect/platform-node@${docs.dependencies["@effect/platform-node"]}`,
   ],
   core: [

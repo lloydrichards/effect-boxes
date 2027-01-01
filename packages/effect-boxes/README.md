@@ -135,7 +135,7 @@ Full API documentation for each module:
 
 ## Contributing
 
-Interested in contributing? See [CONTRIBUTING.md](./CONTRIBUTING.md) for
+Interested in contributing? See [CONTRIBUTING.md](https://github.com/lloydrichards/effect-boxes/blob/main/CONTRIBUTING.md) for
 development setup, commands, and release process.
 
 ## License

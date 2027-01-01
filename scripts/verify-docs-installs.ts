@@ -66,14 +66,8 @@ function verify(cwd: string, entry: "ui" | "core"): void {
           return pack("effect-boxes-ui", cwd);
         if (/^@effect-boxes\/storybook(@|$)/.test(spec))
           return pack("effect-boxes-storybook", cwd);
-        if (!latest && spec.startsWith("effect-boxes@")) {
-          return run(
-            "bun",
-            join(root, "packages/effect-boxes/scripts/pack-for-example.ts"),
-            spec.slice("effect-boxes@".length),
-            cwd
-          ).trim();
-        }
+        if (!latest && spec.startsWith("effect-boxes@"))
+          return pack("effect-boxes", cwd);
         return latest ? spec.replace(/@[^@]+$/, "@latest") : spec;
       });
     run(
