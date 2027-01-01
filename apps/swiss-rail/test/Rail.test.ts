@@ -1,5 +1,5 @@
 import { BoxesTest } from "@effect-boxes/ui/testing";
-import { Effect, String } from "effect";
+import { Array, Effect, String } from "effect";
 import { Story } from "effect/ui/testing";
 import { expect, it } from "vitest";
 import { makeLive } from "../src/Live";
@@ -26,18 +26,25 @@ it("chooses Lausanne as the destination", () =>
     expect(story.model.draft?.to).toEqual(lausanne);
   }).pipe(Effect.scoped, Effect.runSync));
 
-it("opens a departure and shows the boarding platform", () =>
+it("fits more departures after a resize and opens the selected trip", () =>
   Effect.gen(function* () {
     const app = yield* BoxesTest.mount(runRail(timetable), {
       columns: 96,
-      rows: 28,
+      rows: 21,
     });
 
     expect(yield* app.nextFrame).toContain("Find departures");
     yield* app.press("enter");
-    yield* app.nextFrame.pipe(
+
+    const board = yield* app.nextFrame.pipe(
       Effect.repeat({ until: String.includes("Next departures") })
     );
+
+    expect(board).toContain("Platform 33");
+    expect(board).not.toContain("Platform 35");
+
+    yield* app.resize({ columns: 96, rows: 28 });
+    expect(yield* app.nextFrame).toContain("Platform 35");
     yield* app.press("enter");
 
     const trip = yield* app.nextFrame;
@@ -52,25 +59,23 @@ it("opens a departure and shows the boarding platform", () =>
 const timetable = makeLive(() =>
   Promise.resolve(
     Response.json({
-      connections: [
-        {
-          sections: [
-            {
-              departure: {
-                station: initialRoute.from,
-                departureTimestamp: 1798812120,
-                platform: "31",
-              },
-              arrival: {
-                station: initialRoute.to,
-                arrivalTimestamp: 1798821600,
-              },
-              journey: { category: "IC", number: "8" },
-              walk: null,
+      connections: Array.makeBy(5, (i) => ({
+        sections: [
+          {
+            departure: {
+              station: initialRoute.from,
+              departureTimestamp: 1798812120 + i * 3600,
+              platform: `${31 + i}`,
             },
-          ],
-        },
-      ],
+            arrival: {
+              station: initialRoute.to,
+              arrivalTimestamp: 1798821600 + i * 3600,
+            },
+            journey: { category: "IC", number: "8" },
+            walk: null,
+          },
+        ],
+      })),
     })
   )
 );
