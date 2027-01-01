@@ -3,7 +3,7 @@
 A terminal journey planner built with [Effect UI](https://effect.website/),
 [@effect-boxes/ui](../../packages/effect-boxes-ui) and
 [effect-boxes](../../packages/effect-boxes). Search for a Swiss station,
-compare up to three departures on one timeline, then open a trip to check
+compare departures on one timeline, then open a trip to check
 platforms and transfer times.
 
 ![Three departures from Zürich HB to Grindelwald on a shared timeline, with changes highlighted in gold](screenshots/departures.png)
@@ -23,8 +23,9 @@ bun dev
 points Bun, TypeScript and the linter at the local core and UI sources, so
 development and linting work without a build.
 You can also run `bun run --cwd apps/swiss-rail dev` from the root.
-A terminal around 96 columns wide shows the full board.
-Try 40 columns to see the compact layout.
+At 96 columns, a 28-row terminal fits five departures and a 40-row terminal
+fits eight. Resize to show more journeys or use **↑** and **↓** to reach the
+rest without fetching again. Try 40 columns to see the compact layout.
 
 The form opens offline. Station lookup and departures need an internet
 connection to the [Transport API](https://transport.opendata.ch/docs.html).

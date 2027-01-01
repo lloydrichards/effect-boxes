@@ -167,8 +167,7 @@ const connections = Effect.fnUntraced(function* (
   return pipe(
     journeys,
     Array.dedupeWith(sameJourney),
-    Array.sortWith((journey) => journey.start, Number.Order),
-    Array.take(3)
+    Array.sortWith((journey) => journey.start, Number.Order)
   );
 });
 
@@ -256,7 +255,8 @@ export const makeLive = (request: Request = fetch): RailData => {
       const body = yield* get("connections", {
         from: route.from.id,
         to: route.to.id,
-        limit: "3",
+        // Fetch one full page so resizing never needs a new request.
+        limit: "16",
       });
 
       const result = yield* decodeConnections(body).pipe(

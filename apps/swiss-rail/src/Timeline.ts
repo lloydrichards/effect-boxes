@@ -188,17 +188,23 @@ export const departures = (
 ): Tile => {
   const { journeys, selected, checked } = model;
 
-  const start = Array.reduce(journeys, trip.start, (start, j) =>
+  // Reserve the heading, axis and legend. On wide boards the extra axis
+  // line uses the space saved by putting gaps only between departures.
+  const roomy = width >= 72 && height >= 15;
+  const capacity = Number.max(1, Math.floor((height - 3) / (roomy ? 4 : 3)));
+  const page = Math.floor(selected / capacity) * capacity;
+  const offset = Number.max(0, Number.min(page, journeys.length - capacity));
+  const visible = pipe(journeys, Array.drop(offset), Array.take(capacity));
+
+  const start = Array.reduce(visible, trip.start, (start, j) =>
     Number.min(start, j.start)
   );
 
-  const end = Array.reduce(journeys, trip.arrive, (end, j) =>
+  const end = Array.reduce(visible, trip.arrive, (end, j) =>
     Number.max(end, j.arrive)
   );
 
   const at = scale(start, end, width);
-  const roomy = width >= 72 && height >= 17;
-  const all = height >= 3 + 3 * journeys.length;
 
   const heading = between(
     width,
@@ -206,7 +212,7 @@ export const departures = (
     label(`${selected + 1} of ${journeys.length}`)
   );
 
-  const rows = Array.map(all ? journeys : [trip], (j) => {
+  const rows = Array.map(visible, (j) => {
     const active = j === trip;
     const changes = transfers(j);
 
@@ -226,15 +232,16 @@ export const departures = (
         active ? yellow : gray,
         undefined,
         active
-      ),
-      roomy ? gap() : Box.nullBox
+      )
     );
   });
 
+  const lines = roomy ? Array.intersperse(rows, gap()) : rows;
+
   const board = stack(
     heading,
-    all ? axis(start, end, width, at, roomy) : Box.nullBox,
-    ...rows
+    height >= 5 ? axis(start, end, width, at, roomy) : Box.nullBox,
+    ...lines
   );
 
   const first = trip.legs[0];
