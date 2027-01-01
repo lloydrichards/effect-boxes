@@ -1,0 +1,10 @@
+[Unit]
+Description=Prepare an effect-boxes patch for local review with Codex
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/share/mise/shims:%h/.local/bin:%h/.bun/bin:/usr/local/bin:/usr/bin:/bin
+Environment=GIT_TERMINAL_PROMPT=0
+WorkingDirectory=%h/.local/share/effect-boxes-review
+ExecStart=/usr/bin/bash scripts/daily-review/run.sh
+TimeoutStartSec=45min
