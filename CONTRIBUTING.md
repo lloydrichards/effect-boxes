@@ -176,40 +176,26 @@ This creates a markdown file in `.changeset/`.
    trusted publishing.
 5. **Verify**: Check
    [GitHub Actions](https://github.com/lloydrichards/effect-boxes/actions)
-   and the package page for [effect-boxes](https://www.npmjs.com/package/effect-boxes)
-   or [@effect-boxes/storybook](https://www.npmjs.com/package/@effect-boxes/storybook).
+   and the package page for [effect-boxes](https://www.npmjs.com/package/effect-boxes),
+   [@effect-boxes/storybook](https://www.npmjs.com/package/@effect-boxes/storybook),
+   and [@effect-boxes/ui](https://www.npmjs.com/package/@effect-boxes/ui).
+   Run `bun run docs:verify-installs --registry` from the released checkout
+   to exercise the published packages together.
 
-### First release of @effect-boxes/ui
-
-Keep the release preparation PR in draft until a maintainer confirms access
-to the npm scope and an authorized way to publish the first version. Review
-the tarball with `bun run --cwd packages/effect-boxes-ui verify:package` after
-building core. Check that the version PR selects `@effect-boxes/ui` at 0.1.0
-and leaves the Storybook version alone. Remove the prerelease notice from
-the UI package README in the version PR so it stays out of the tarball.
-
-The release workflow runs on every push to main. Coordinate the first
-publication before merging the version PR. If the new package needs a manual
-bootstrap, publish the reviewed, versioned artifact once using the maintainer
-account. Register the GitHub Actions publisher on the UI package separately
-using the repository and workflow below. Storybook's registration covers
-only Storybook.
-
-After publication, run `bun run docs:verify-installs --registry` to check
-both UI entry points against npm. The default check uses local tarballs.
-Once the registry check passes, remove the prerelease notices from the
-ticket counter tutorial and the Effect UI guide.
+Before merging the version PR, check the lockfile, install examples, and
+package versions. Build the workspace and run `bun run docs:verify-installs`
+to install the candidate tarballs together. Confirm trusted publishing is
+configured separately for each package.
 
 ### Set up npm trusted publishing
 
-In the [Storybook package settings](https://www.npmjs.com/package/@effect-boxes/storybook),
+In each package’s npm settings,
 add a GitHub Actions trusted publisher. Enter `lloydrichards` as the owner,
 `effect-boxes` as the repository, and `publish.yml` as the workflow filename.
 Leave the environment blank and enable direct publishing with `npm publish`.
 
 To register from a terminal, sign in as a package maintainer. Use Node.js 24
-and run the command with the pinned npm CLI so the direct publishing flag is
-available.
+and run this command for each package, substituting its npm name.
 
 ```bash
 npx --yes --package=npm@11.20.0 -- npm trust github @effect-boxes/storybook \

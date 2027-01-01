@@ -625,16 +625,17 @@ runner calls out of preview examples; the complete Select prompt and Cmd program
 have dedicated checks for input, redraws, and terminal cleanup.
 The ticket counter tutorial runs its checked `counter.ts` and `check.ts`
 together. The Storybook test imports the same program from the tutorial.
-The UI package check runs those files with Node.js against the packed host.
-Both install checks use `packages/effect-boxes/scripts/pack-for-example.ts`
-to pack the local core if it satisfies the requested range. Otherwise npm
-resolves the version requested by the host.
+The UI package check compiles downstream declarations and runs a headless
+consumer against the packed host and core. The docs install check runs the
+tutorial against the packed host before adding Storybook to the project.
+Always install the candidate core alongside the hosts so an incompatible
+peer range fails locally and in CI.
 
 The UI and Storybook guides and package READMEs share shell fences marked
 `install=ui`, `install=core`, `install=storybook` or `install=browser`.
 Edit the manifests or `scripts/docs-installs.ts`, run `bun run docs:sync-installs`,
 then commit the updated fences. Keep patch numbers out of the surrounding prose.
-The release action runs `bun run version-packages` to sync commands after
+The release action runs `bun run version-packages` to refresh the lockfile and sync commands after
 Changesets assigns versions. Use the sync command alone for docs edits.
 
 `bun run docs:verify-installs` checks the packed hosts in temporary npm projects.

@@ -5,9 +5,6 @@ and test the same program with a headless terminal.
 
 ## Install
 
-> **Prerelease** — `@effect-boxes/ui` is not on npm yet. The setup commands
-> below will work after the first release.
-
 In a Node.js 24 project that uses ES modules, install the host, both peer
 dependencies, and the Node terminal adapter.
 

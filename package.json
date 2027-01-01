@@ -12,7 +12,7 @@
     "type-check": "turbo run type-check && tsc -p scripts/tsconfig.json",
     "docs:sync-installs": "bun scripts/docs-installs.ts --write",
     "docs:verify-installs": "bun scripts/verify-docs-installs.ts",
-    "version-packages": "bunx --no-install changeset version && bun run docs:sync-installs",
+    "version-packages": "bunx --no-install changeset version && bun install --lockfile-only --ignore-scripts && bun run docs:sync-installs",
     "docs:check": "turbo run docs:check",
     "dev": "turbo run dev",
     "benchmark": "turbo run benchmark",

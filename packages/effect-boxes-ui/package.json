@@ -23,7 +23,7 @@
   },
   "peerDependencies": {
     "effect": "4.2.3",
-    "effect-boxes": "0.18.2"
+    "effect-boxes": "~0.18.2"
   },
   "devDependencies": {
     "@repo/config-typescript": "workspace:*",
