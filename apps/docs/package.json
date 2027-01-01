@@ -12,7 +12,7 @@
     "start": "react-router-serve ./build/server/index.js",
     "type-check": "react-router typegen && tsc",
     "docs:check": "bun ../../scripts/docs-installs.ts && bun run --tsconfig-override ./scripts/tsconfig.check-docs.json scripts/check-docs.ts",
-    "storybook:prepare": "bun run --cwd ../../packages/effect-boxes build && bun run --cwd ../../packages/effect-boxes-storybook build && bun run --cwd ../../packages/effect-boxes-ui build",
+    "storybook:prepare": "if [ \"$WORKSPACE_PREBUILT\" != 1 ]; then bun run --cwd ../../packages/effect-boxes build && bun run --cwd ../../packages/effect-boxes-storybook build && bun run --cwd ../../packages/effect-boxes-ui build; fi",
     "prestorybook": "bun run storybook:prepare",
     "storybook": "storybook dev --host 127.0.0.1 --port 6006 --ci",
     "prebuild-storybook": "bun run storybook:prepare",
