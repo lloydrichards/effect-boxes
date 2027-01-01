@@ -6,9 +6,11 @@
 ## 🚦 Quick Reference
 
 - **Effect development baseline:** 4.2.3 across workspaces and platform packages.
-- **Run scratchpad fixtures:** `bun run test --filter=@repo/scratchpad`
-- **Run Swiss Rail:** `bun run apps/scratchpad/14-swiss-rail.ts` or `cd apps/scratchpad && node --import tsx 14-swiss-rail.ts` after building the workspace
-- **Search current departures:** `bun run apps/scratchpad/14-swiss-rail.ts --live` (network required). The default and Storybook replay a recorded journey offline.
+- **Run Swiss Rail:** `bun run --cwd apps/swiss-rail dev` starts the CLI from workspace sources using `apps/swiss-rail/tsconfig.json`. No build is required.
+- **Lint Swiss Rail:** `bun run --cwd apps/swiss-rail lint` runs Effect tsgo with type checking and the full Oxlint configuration. All configured rules are enforced for the app and its tests.
+- **Test Swiss Rail:** `bun run test --filter=@repo/swiss-rail` runs the offline Vitest suite in `apps/swiss-rail/test/`.
+- **Bundle Swiss Rail for Node:** `bun run --cwd apps/swiss-rail build` writes `apps/swiss-rail/dist/swiss-rail.mjs` with external npm imports.
+- **Search current departures:** Press Enter in Swiss Rail or Storybook to fetch departures. Select From or To and press Enter to search for a station. Station lookup and departures require network access.
 - **Check terminal restoration on Linux or macOS:** `bun apps/scratchpad/log-viewer-parity/pty.ts` after building core and UI.
 - **Test the Effect UI host:** `bun run --cwd packages/effect-boxes-ui test`
 - **Verify the packed UI with npm, Node and Bun:** `bun run --cwd packages/effect-boxes-ui verify:package`
@@ -31,7 +33,7 @@
 - **Build the Swiss Rail download:** `bun run --cwd apps/docs build:swiss-rail` (also runs before docs development and build). Keep npm imports external so the demo uses the reader’s installed packages.
 - **Test mobile navigation after building the docs with Chromium installed:** `bun run --cwd apps/docs test:mobile`
 - **Test the built terminal toolbar:** `bun run --cwd apps/docs test-storybook:playback`
-- **Run scratchpad:** `bun run --cwd apps/scratchpad dev`
+- **Run scratchpad:** `bun run --cwd apps/scratchpad dev` or `bun dev` in `apps/scratchpad`. The `predev` hook builds workspace dependencies when running outside Turbo.
 - **Test a single file:** `bun run --cwd packages/effect-boxes test tests/box.test.ts`
 - **Search code:** `rg "pattern"`
 
@@ -91,7 +93,8 @@ packages/effect-boxes/
 └── scripts/       # Documentation validation
 apps/
 ├── docs/          # Documentation website
-└── scratchpad/    # Runnable examples; 00-index.ts is the launcher
+├── scratchpad/    # Runnable examples; 00-index.ts is the launcher
+└── swiss-rail/    # Live Effect UI journey planner and headless tests
 ```
 
 ### Library Design Patterns

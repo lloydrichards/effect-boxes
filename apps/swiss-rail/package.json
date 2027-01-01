@@ -1,0 +1,28 @@
+{
+  "name": "@repo/swiss-rail",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./Rail": "./src/Rail.ts",
+    "./cancellation": "./src/cancellation.ts"
+  },
+  "scripts": {
+    "dev": "bun --tsconfig-override ./tsconfig.json src/main.ts",
+    "lint": "effect-tsgo oxlint --type-aware --type-check --disable-nested-config --config ../../.oxlintrc.json src test",
+    "build": "bun build src/main.ts --target=node --packages=external --tsconfig-override ../../packages/config-typescript/base.json --outfile=dist/swiss-rail.mjs",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@effect-boxes/ui": "workspace:*",
+    "@effect/platform-node": "4.2.3",
+    "effect": "4.2.3",
+    "effect-boxes": "workspace:*"
+  },
+  "devDependencies": {
+    "@repo/config-typescript": "workspace:*",
+    "@types/bun": "^1.5.0",
+    "vitest": "5.1.2"
+  }
+}

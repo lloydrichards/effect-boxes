@@ -176,5 +176,5 @@ to `h.stack.value` must occupy the entire root.
 For a single question keep using Prompt. To migrate a multi-pane Prompt,
 keep its Box rendering functions, move input handling into component
 messages, and replace the custom reader with one root subscription for
-shared data. See [Swiss Rail](https://github.com/lloydrichards/effect-boxes/tree/main/apps/scratchpad/swiss-rail)
-for a working example with a pinned journey and cancellable requests.
+shared data. See [Swiss Rail](https://github.com/lloydrichards/effect-boxes/tree/main/apps/swiss-rail)
+for a working example with station autocomplete and cancellable requests.

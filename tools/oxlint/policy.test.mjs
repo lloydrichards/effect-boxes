@@ -62,6 +62,16 @@ assert.ok(enforced({ "custom/rule": ["ui"] }, ui));
 assert.ok(!enforced({ "custom/rule": ["test"] }, ui));
 assert.ok(!enforced({ "custom/rule": "audit" }, ui));
 
+for (const [filename, expected] of [
+  ["apps/swiss-rail/src/Rail.ts", "app"],
+  ["apps/swiss-rail/test/Rail.test.ts", "test"],
+]) {
+  assert.equal(area(filename), expected);
+  const issue = { filename, code: "effecttsgo(prefer-effect-array)" };
+  assert.ok(enforced({ "effecttsgo/prefer-effect-array": "audit" }, issue));
+  assert.ok(enforced({ "effecttsgo/prefer-effect-array": ["ui"] }, issue));
+}
+
 const snippet = Buffer.from("界\n{\n  x: 1\n} as Item\n");
 assert.equal(
   evidence(snippet, { offset: 4, length: 10 }),
