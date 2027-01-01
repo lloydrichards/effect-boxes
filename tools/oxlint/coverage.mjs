@@ -25,7 +25,10 @@ function checkProjects(files) {
           },
         }
       );
-      projects.set(config, new Set(project.fileNames));
+      projects.set(
+        config,
+        new Set(project.fileNames.map((name) => resolve(name)))
+      );
     }
     if (!projects.get(config).has(path))
       throw new Error(`${config} does not include ${file}`);
@@ -33,8 +36,10 @@ function checkProjects(files) {
 }
 
 export function scanWithCoverage(files, probe) {
-  checkProjects(files);
-  if (!probe) return scan(files);
+  if (!probe) {
+    checkProjects(files);
+    return scan(files);
+  }
   const id = "lint-check-" + randomUUID();
   const temporary = new Set();
   const write = (file, text) => {
@@ -58,7 +63,9 @@ export function scanWithCoverage(files, probe) {
         : 'import { Effect } from "effect"; Effect.runPromise(Effect.void)\n';
       write(join(dir, id + suffix), body);
     }
-    const report = scan([...files, ...temporary]);
+    const inputs = [...files, ...temporary];
+    checkProjects(inputs);
+    const report = scan(inputs);
     const missed = new Set(temporary);
     missed.delete(alias);
     for (const item of report.diagnostics) {
