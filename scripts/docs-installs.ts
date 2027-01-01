@@ -75,8 +75,17 @@ export function syncInstalls(write: boolean): void {
         end >= 0 && updated.slice(end + 4, end + 5).trim() === "",
         `${file}: unclosed install=${key} block`
       );
+      // The unversioned README must not send readers to a staged placeholder.
+      const warning =
+        file === "packages/effect-boxes-ui/README.md" && ui.version === "0.0.0"
+          ? "# Wait for the first public UI release before installing.\n"
+          : "";
       updated =
-        parts[0] + marker + installs[key].join(" \\\n  ") + updated.slice(end);
+        parts[0] +
+        marker +
+        warning +
+        installs[key].join(" \\\n  ") +
+        updated.slice(end);
     }
     if (updated === source) continue;
     if (!write) throw new Error(`${file}: run bun run docs:sync-installs`);
