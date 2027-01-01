@@ -5,7 +5,7 @@
   "scripts": {
     "prebuild": "bun run --cwd ../../packages/effect-boxes docs:check && bun run scripts/generate-api-docs.ts && bun run docs:check && bun run build:swiss-rail",
     "predev": "bun run --cwd ../../packages/effect-boxes docs:check && bun run scripts/generate-api-docs.ts && bun run docs:check && bun run build:swiss-rail",
-    "build:swiss-rail": "bun build ../scratchpad/14-swiss-rail.ts --target=node --packages=external --define import.meta.main=true --outfile=public/examples/swiss-rail.mjs",
+    "build:swiss-rail": "bun run --cwd ../swiss-rail build && mkdir -p public/examples && cp ../swiss-rail/dist/swiss-rail.mjs public/examples/",
     "build": "react-router build",
     "clean": "rm -rf build node_modules .react-router",
     "dev": "react-router dev",
@@ -55,6 +55,7 @@
   },
   "devDependencies": {
     "@repo/config-typescript": "workspace:*",
+    "@repo/swiss-rail": "workspace:*",
     "@mdx-js/rollup": "^3.2.0",
     "@react-router/dev": "8.5.5",
     "@tailwindcss/vite": "^4.3.5",

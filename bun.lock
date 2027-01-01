@@ -58,6 +58,7 @@
         "@mdx-js/rollup": "^3.2.0",
         "@react-router/dev": "8.5.5",
         "@repo/config-typescript": "workspace:*",
+        "@repo/swiss-rail": "workspace:*",
         "@storybook/addon-mcp": "11.0.2",
         "@storybook/addon-vitest": "11.0.2",
         "@tailwindcss/vite": "^4.3.5",
@@ -88,10 +89,22 @@
       },
       "devDependencies": {
         "@effect/platform-bun": "4.2.3",
-        "@effect/platform-node": "4.2.3",
         "@repo/config-typescript": "workspace:*",
         "@types/bun": "^1.5.0",
-        "tsx": "^4.23.18",
+      },
+    },
+    "apps/swiss-rail": {
+      "name": "@repo/swiss-rail",
+      "version": "0.0.0",
+      "dependencies": {
+        "@effect-boxes/ui": "workspace:*",
+        "@effect/platform-node": "4.2.3",
+        "effect": "4.2.3",
+        "effect-boxes": "workspace:*",
+      },
+      "devDependencies": {
+        "@repo/config-typescript": "workspace:*",
+        "@types/bun": "^1.5.0",
         "vitest": "5.1.2",
       },
     },
@@ -630,6 +643,8 @@
     "@repo/config-typescript": ["@repo/config-typescript@workspace:packages/config-typescript"],
 
     "@repo/scratchpad": ["@repo/scratchpad@workspace:apps/scratchpad"],
+
+    "@repo/swiss-rail": ["@repo/swiss-rail@workspace:apps/swiss-rail"],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.6.0", "", { "os": "android", "cpu": "arm" }, "sha512-YMjMgmqf/nk+tzo2uKPmggduG4Ep9PU55Q9neFpo1b22ptLEl0+Ojww4pPh9uFaI7En7ylfX/RUh9WU6RBGq6w=="],
 

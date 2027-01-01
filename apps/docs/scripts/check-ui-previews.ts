@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 import { BoxesTest } from "@effect-boxes/ui/testing";
 import { Effect, Predicate, type Terminal } from "effect";
-import { runRail } from "../../scratchpad/swiss-rail/Rail";
-import { recorded } from "../../scratchpad/swiss-rail/Recorded";
+import { runRail } from "@repo/swiss-rail/Rail";
 
 // The host positions each row explicitly. Keep indentation and remove the
 // padding used to clear the remainder of the previous frame.
@@ -56,23 +55,18 @@ export const checkUiPreviews = async (
       yield* counter.press("enter");
       assert.equal(yield* counter.join, 3);
 
-      const rail = yield* BoxesTest.mount(runRail(recorded), {
+      const rail = yield* BoxesTest.mount(runRail(), {
         columns: 40,
         rows: 15,
       });
-      const waitFor = (text: string) =>
-        Effect.gen(function* () {
-          while (true) {
-            const lines = rows(yield* rail.nextFrame);
-            if (lines.some((line) => line.includes(text))) return lines;
-          }
-        });
-      yield* waitFor("18:32");
-      yield* rail.press("p");
-      yield* waitFor("Pinned");
-      yield* rail.press("right");
-      const lines = yield* waitFor("19:02");
-      assert.equal(lines.slice(0, 8).join("\n"), previews.comparison);
+      assert.equal(
+        rows(yield* rail.nextFrame)
+          .slice(0, 9)
+          .join("\n"),
+        previews.comparison
+      );
+      yield* rail.press("q");
+      yield* rail.join;
     }).pipe(Effect.scoped, Effect.timeout("5 seconds"))
   );
 };

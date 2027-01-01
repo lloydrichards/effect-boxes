@@ -145,123 +145,87 @@ For a row whose children carry different annotations, follow
 
 ## Compare journeys from Zürich HB to Grindelwald
 
-How much later will you arrive if you need seven minutes to change
-trains instead of six? Keep the faster trip on screen while you search.
+Swiss Rail opens with a route you can search immediately. Both stations
+are editable. The planner requests live results from the
+[Transport API](https://transport.opendata.ch/docs.html) and shows scheduled
+times in the Swiss time zone.
 
-export const comparison = ` Swiss Rail      29 Dec 2026 18:30 CET
- Min. transfer   ‹ 7 min ›     +90 min
-  A  Pinned    18:32 → 21:10    2h 38m
-   IC 1  ░ IC 61 ░R 61
- Bern 6m  ·  Interlaken Ost 6m
- ›B  Result 1  19:02 → 22:40    3h 38m
-          IC 81        66m    R 61
- Interlaken Ost 66m`;
+export const comparison = ` Rail  Choose a route
 
-<AnsiTerminal title="Recorded journeys · 40 columns" input={comparison} className="docs-frame" />
+ ─────────────────────────────────────
+   From  Zürich HB              Edit
+   │
+   To    Grindelwald            Edit
+ ─────────────────────────────────────
+
+ › Find departures`;
+
+<AnsiTerminal title="Choose a route · 40 columns" input={comparison} className="docs-frame" />
 
 Use the [terminal host and Node adapter](#install-the-terminal-host) from your project.
-
 Download <a className="font-medium underline underline-offset-4" href="/examples/swiss-rail.mjs" download="swiss-rail.mjs">swiss-rail.mjs</a>
-and save it next to `package.json`. Start with the offline recording.
+and save it next to `package.json`. Station searches and departures need an
+internet connection.
 
 ```sh
 node swiss-rail.mjs
 ```
 
-The planner opens at Zürich HB at 18:30 CET on 29 December 2026.
+### Choose a route
 
-### Pin a journey and change the minimum transfer time
+Press **Enter** to search Zürich HB to Grindelwald, or **S** to swap stations.
+To try another destination, move **Up** to **To**, press **Enter** and type
+`Laus`. Choose Lausanne with **↑** or **↓** and press **Enter** to confirm.
+Press **Enter** on **Find departures** to send the two station IDs.
 
-1. Press **P** to pin the 18:32 departure as A. It arrives at 21:10 after
-   six-minute changes in Bern and Interlaken Ost.
-2. Press **Right** to raise the minimum to seven minutes. The first result
-   leaves at 19:02 and arrives at 22:40. You leave 30 minutes later and
-   spend an extra hour on the journey.
+The picker keeps the previous station until you confirm a match.
+**Escape** discards the text. While you type, letters such as **S** and
+**Q** are part of the station name.
 
-The parent stores the pinned journey in `model.pin`. When you change the
-transfer minimum for the same departure time, the planner looks for that
-journey ID in the new results. If the journey drops out, the parent keeps
-the previous pin. That’s why A remains visible even though neither
-six-minute change meets the new minimum.
+### Compare departures
 
-### Find a coach with bicycle facilities
+Each row uses the same clock. Blue segments show rides and gold marks
+changes or walks. Look below each bar for the time available at each
+change. **↑** and **↓** select a departure. Press **Enter** to see the
+itinerary and platforms, then **Escape** to return to the same departure.
 
-1. Press **Up** to select A. Press **B** to inspect the train on platform 32.
-2. Check the highlighted coaches. Six of the 16 coaches have second-class
-   seats and bicycle facilities, four in sector D and two in B.
-   These markings describe equipment and do not guarantee space.
-3. Use **1** or **2** to change class. Press **B** to toggle the bike filter.
-   Move between sectors with **Up** and **Down**.
+**R** refreshes the board. If the request fails, the previous departures
+stay visible with a stale warning. **C** reopens the route form.
+**Escape** returns to the board without applying edits.
 
-### Check the platform on a narrow screen
+### Follow a station lookup through Effect UI
 
-1. Press **Escape** to return to A. Press **Enter** to open the itinerary.
-   The selection starts on the ride after the first transfer.
-2. Press **Down** to select Interlaken Ost. You arrive on platform 5 at
-   20:28 and leave from 2B at 20:34.
-3. Resize the terminal to 40 columns and 10 rows. Platform 2B stays visible.
-4. Press **Enter** to see intermediate stops on the final ride.
-   Press **Escape** to return to the itinerary. Use **Up** and **Down**
-   to select rides. The selection skips walking sections.
+The [planner component](https://github.com/lloydrichards/effect-boxes/blob/main/apps/swiss-rail/src/Rail.ts)
+starts a lookup after two characters. Its command waits 300 milliseconds.
+With `mode: "switch"`, the next query interrupts the previous timer or
+request. The [API adapter](https://github.com/lloydrichards/effect-boxes/blob/main/apps/swiss-rail/src/Live.ts)
+passes the Effect abort signal to `fetch`. The component checks the request
+revision before applying an already queued response.
 
-The parent passes the selected journey and terminal size to the detail
-pane. The pane keeps its own `legIndex` in the model. Resizing changes the
-width and height props. It preserves the selected leg without a new search.
+The board and itinerary read the same journey from the model. Resizing
+changes the available space for the [timeline](https://github.com/lloydrichards/effect-boxes/blob/main/apps/swiss-rail/src/Timeline.ts)
+without starting a new search.
 
-The menu above uses `NodeTerminal.layer`, which ends input on **Escape**,
-**Ctrl+C** or **Ctrl+D**. To let the focused pane handle **Escape**, the
-planner supplies a quit predicate that only accepts **Ctrl+C** and **Ctrl+D**.
+The [offline tests](https://github.com/lloydrichards/effect-boxes/blob/main/apps/swiss-rail/test/Rail.test.ts)
+use `Story.make` from `effect/ui/testing` to resolve a station lookup and
+check the chosen destination. [`BoxesTest.mount`](/api/boxestest) runs the
+planner in a headless terminal so the test can open a departure and read
+the boarding platform.
+
+### Keep Escape available to the planner
+
+The default Node terminal ends input on **Escape**. Give the planner its
+own quit predicate so the component can handle **Escape**.
 
 ```typescript check
 import { NodeTerminal } from "@effect/platform-node"
 
 const makeTerminal = NodeTerminal.make(
-	({ key }) => key.ctrl && (key.name === "c" || key.name === "d")
+  ({ key }) => key.ctrl && (key.name === "c" || key.name === "d")
 )
 ```
 
-Inside `Effect.scoped`, acquire the terminal with `yield* makeTerminal`.
-Use `Effect.provideService` to supply it to the host as `Terminal.Terminal`.
-If a parent needs to act on the key, the pane must emit an event.
-Ignoring a key does not forward it to the parent.
-
-**Escape** closes one detail at a time. **Q** quits and **Ctrl+C** cancels.
-Both restore the terminal.
-
-### Try current departures
-
-For a live search on the same route, run the demo with a network connection.
-You can search without an API key.
-
-```sh
-node swiss-rail.mjs --live
-```
-
-1. Use **Left** or **Right** to edit the minimum.
-2. Press **Enter** to search or **Escape** to discard the draft.
-3. To refresh the departure time, press **R**. After a failed request,
-   **R** retries the search. A successful refresh clears the pin if the
-   departure time changes. Some departures lack coach information.
-
-### Ignore a late response
-
-Suppose you start a search for seven-minute transfers, then change the
-minimum to eight before the response arrives. In live mode, editing the
-minimum interrupts the running search and advances `model.revision`.
-The search carries the revision it started with.
-
-Both `Results` and `Failed` check that revision before changing the model.
-If the seven-minute request already sent a message, the old revision tells
-the parent to ignore it. This prevents a stale result or error from replacing
-your current selection.
-
-See the [search handlers](https://github.com/lloydrichards/effect-boxes/blob/main/apps/scratchpad/swiss-rail/Rail.ts)
-and the [headless tests](https://github.com/lloydrichards/effect-boxes/blob/main/apps/scratchpad/swiss-rail/Rail.test.ts)
-for cancellation, retries and resizing.
-
-The demo uses data from [opentransportdata.swiss](https://opentransportdata.swiss/)
-via the [Transport API](https://transport.opendata.ch/docs.html).
-The recording includes searches and coach details captured between 18:23 and
-18:24 CET on 29 December 2026.
-The [planner source](https://github.com/lloydrichards/effect-boxes/tree/main/apps/scratchpad/swiss-rail)
-includes the recording and the code that handles live requests.
+Acquire the terminal inside `Effect.scoped` and supply it with
+`Effect.provideService` as `Terminal.Terminal`. **Q** outside the editor
+quits the planner. **Ctrl+C** cancels from any screen. Both restore the
+terminal.

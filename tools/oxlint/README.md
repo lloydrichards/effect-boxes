@@ -5,6 +5,10 @@ examples, including untracked TypeScript files. It rebuilds library declarations
 and generates React Router types so a clean checkout works. The root command
 runs outside Turbo because its result depends on Git history.
 
+Swiss Rail enforces all configured rules for both source and tests, including
+rules that only appear in the audit elsewhere. Run `bun run --cwd apps/swiss-rail lint`
+to check this workspace with Effect tsgo and TypeScript after `bun install`.
+
 | Command                        | Use it to                                                               |
 | ------------------------------ | ----------------------------------------------------------------------- |
 | `bun run lint:audit --details` | See the full Oxlint report, including advice and inherited findings.    |

@@ -79,6 +79,7 @@ This project is organized as a monorepo:
 | [`@effect-boxes/storybook`](./packages/effect-boxes-storybook) | Storybook framework for terminal previews and interaction tests |
 | [`apps/docs`](./apps/docs)                         | Documentation website           |
 | [`apps/scratchpad`](./apps/scratchpad)             | Development playground          |
+| [`apps/swiss-rail`](./apps/swiss-rail)             | Live journey planner built with Effect UI and effect-boxes |
 
 ## Contributing
 

@@ -11,12 +11,15 @@ export function area(path) {
     return "storybook";
   if (path.startsWith("apps/docs/") && !path.includes("/scripts/"))
     return "docs";
+  if (path.startsWith("apps/swiss-rail/")) return "app";
   if (path.startsWith("apps/scratchpad/") && !path.endsWith("/benchmark.ts"))
     return "app";
   return "tools";
 }
 
 export function enforced(coverage, issue) {
+  // Swiss Rail is a standalone example. Its source and tests use the full preset.
+  if (issue.filename.startsWith("apps/swiss-rail/")) return true;
   const scope = coverage[ruleName(issue)];
   return (
     scope === undefined ||

@@ -16,7 +16,6 @@ import { main as layoutDemo } from "./10-layout-demo";
 import { main as boidsDemo } from "./11-boids-flocking";
 import { main as froggerDemo } from "./12-frogger";
 import { main as wireServiceDemo } from "./13-wire-service";
-import { main as swissRailDemo } from "./14-swiss-rail";
 
 const demos = [
   {
@@ -90,12 +89,6 @@ const demos = [
     description:
       "Animate a split desk, three-column center spread, or streaming Markdown chat",
   },
-  {
-    title: "14. Swiss Rail",
-    value: "swiss-rail",
-    description:
-      "Compare Swiss train journeys and find bicycle coaches with Effect UI",
-  },
 ] as const;
 
 type DemoId = (typeof demos)[number]["value"];
@@ -124,8 +117,6 @@ const runDemo = (id: DemoId) => {
       return layoutDemo;
     case "frogger":
       return froggerDemo;
-    case "swiss-rail":
-      return swissRailDemo;
     case "wire-service":
       return wireServiceDemo;
     case "boids":
@@ -138,7 +129,7 @@ const root = Command.make(
   {
     run: Flag.Int("run").pipe(
       Flag.optional,
-      Flag.withDescription("Run a demo by number (1-14)")
+      Flag.withDescription(`Run a demo by number (1-${demos.length})`)
     ),
   },
   ({ run }) =>
