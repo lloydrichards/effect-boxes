@@ -1,6 +1,6 @@
 {
   "name": "@effect-boxes/ui",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Terminal host for Effect UI with composable Box layouts, keyboard navigation and headless testing",
   "license": "BSD-3-Clause",
   "type": "module",

@@ -1,5 +1,11 @@
 # effect-boxes
 
+## 0.18.3
+
+### Patch Changes
+
+- [#231](https://github.com/lloydrichards/effect-boxes/pull/231) [`7c4a35a`](https://github.com/lloydrichards/effect-boxes/commit/7c4a35a883c1cf0d6394ba93658f943152ccaa8e) Thanks [@lloydrichards](https://github.com/lloydrichards)! - Refresh compatible dependencies while preserving existing Effect, React, and Storybook peer support.
+
 ## 0.18.2
 
 ### Patch Changes
