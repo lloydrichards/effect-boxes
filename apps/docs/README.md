@@ -1,107 +1,37 @@
-# Welcome to React Router!
+# Effect Boxes documentation
 
-A modern, production-ready template for building full-stack React applications using React Router.
+Run these commands from the repository root. The site uses the local core,
+UI and Storybook packages. Build them on the first checkout.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
-
-## Features
-
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
-
-## Getting Started
-
-### Installation
-
-Install the dependencies:
-
-```bash
-npm install
+```sh
+bun install --frozen-lockfile
+bun run build
+bun run --cwd apps/docs dev
 ```
 
-### Development
+Open the URL printed by Vite. React Router prerenders the site into
+`apps/docs/build/client` for static hosting. To preview the last build,
+run `bun run --cwd apps/docs start`.
 
-Start the development server with HMR:
+## Edit a page
 
-```bash
-npm run dev
-```
+- Edit guides and tutorials in [app/content](app/content). Register new pages
+  in [app/nav.config.ts](app/nav.config.ts).
+- Edit API documentation in the package's JSDoc. Regenerate the MDX with
+  `bun run --cwd apps/docs scripts/generate-api-docs.ts`.
+- Run `bun run docs:sync-installs` after changing package versions to update
+  the marked install commands in guides, tutorials and package READMEs.
+- Run `bun run docs:check` to validate examples and compare runnable snippets
+  with their previews. Use `bun run --cwd apps/docs storybook` to inspect the
+  interactive stories.
 
-Your application will be available at `http://localhost:5173`.
+The [Swiss Rail demo](../scratchpad/14-swiss-rail.ts) is bundled for download
+before development and production builds. Run `bun run --cwd apps/docs build:swiss-rail`
+to refresh the download while the dev server is running.
 
-## Building for Production
+## Analytics
 
-Create a production build:
-
-```bash
-npm run build
-```
-
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-### Analytics (Umami)
-
-The docs app supports Umami analytics via a Vite environment variable.
-
-Set this in your deployment environment (for example, Vercel):
-
-```bash
-VITE_UMAMI_WEBSITE_ID=<your-umami-website-id>
-```
-
-When the variable is set, the app injects:
-
-```html
-<script
-  defer
-  src="https://umami.lloydrichards.dev/script.js"
-  data-website-id="..."
-/>
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+Set `VITE_UMAMI_WEBSITE_ID` in the deployment environment before building to
+enable Umami. The [root layout](app/root.tsx) loads
+`https://umami.lloydrichards.dev/script.js` with the configured website ID.
+Leave the variable unset to disable analytics.

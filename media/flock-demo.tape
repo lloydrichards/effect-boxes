@@ -1,5 +1,5 @@
 # VHS tape file for Effect Boxes demo
-# Run with: vhs media/demo.tape
+# Run with: vhs media/flock-demo.tape
 # Requires: brew install vhs (which installs ttyd and ffmpeg)
 
 Output media/flock-demo.gif
