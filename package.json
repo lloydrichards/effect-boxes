@@ -7,7 +7,7 @@
   ],
   "scripts": {
     "build": "turbo run build",
-    "lint": "bun tools/oxlint/check.mjs && stylelint \"{apps,packages}/**/*.css\" --ignore-path .gitignore",
+    "lint": "bun tools/oxlint/check.mjs && stylelint \"{apps,packages}/**/*.css\" --ignore-path .gitignore --globby-options '{\"dot\":true}'",
     "test": "turbo run test",
     "type-check": "turbo run type-check && tsc -p scripts/tsconfig.json",
     "docs:sync-installs": "bun scripts/docs-installs.ts --write",
