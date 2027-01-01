@@ -22,8 +22,14 @@ jobs:
         with:
           bun-version: "1.5.0"
       - run: bun install --frozen-lockfile
-      - run: bun run docs:check
+      # The docs prebuild must regenerate tracked API pages even on a warm cache.
       - run: bun run build
+        env:
+          TURBO_FORCE: "true"
+      - name: Check generated API pages
+        run: |
+          git diff --exit-code -- apps/docs/app/content/api
+          test -z "$(git ls-files --others --exclude-standard apps/docs/app/content/api)"
       - run: bun run lint:rules
       - run: bun run lint
         env:
@@ -36,10 +42,16 @@ jobs:
       - name: Verify npm examples with packed hosts
         run: bun run docs:verify-installs
       - name: Probe latest npm dependencies
+        if: startsWith(github.head_ref, 'chore/update-dependencies') || startsWith(github.head_ref, 'dependabot/') || startsWith(github.head_ref, 'renovate/')
         continue-on-error: true
         run: bun run docs:verify-installs --latest
       - run: bun run --cwd apps/docs test:mobile
-      - run: bun run --cwd apps/docs test-storybook
-      - run: bun run --cwd apps/docs build-storybook
-      - run: bun run --cwd apps/docs test-storybook:playback
+      - name: Test stories and the built playback toolbar
+        working-directory: apps/docs
+        env:
+          WORKSPACE_PREBUILT: "1"
+        run: |
+          bun run test-storybook
+          bun run build-storybook
+          bun run test-storybook:playback
       - run: bun run type-check

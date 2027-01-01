@@ -9,14 +9,41 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "build/**"]
     },
+    "@repo/scratchpad#build": {
+      "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "@effect-boxes/docs#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/scripts/docs-installs.ts",
+        "$TURBO_ROOT$/apps/scratchpad/14-swiss-rail.ts",
+        "$TURBO_ROOT$/apps/scratchpad/swiss-rail/**"
+      ],
+      "outputs": ["build/**", "public/examples/swiss-rail.mjs"]
+    },
     "test": {
+      "dependsOn": ["build"]
+    },
+    "effect-boxes#test": {
       "dependsOn": ["build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.changeset/config.json"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.changeset/config.json",
+        "$TURBO_ROOT$/apps/docs/scripts/*.ts",
+        "$TURBO_ROOT$/apps/docs/app/nav.config.ts",
+        "$TURBO_ROOT$/packages/effect-boxes-storybook/package.json",
+        "$TURBO_ROOT$/packages/effect-boxes-storybook/src/**",
+        "$TURBO_ROOT$/packages/effect-boxes-ui/package.json"
+      ]
     },
     "type-check": {
       "dependsOn": ["^build"]
     },
-    "docs:check": {},
+    "docs:check": {
+      "cache": false
+    },
     "dev": {
       "dependsOn": ["^build"],
       "cache": false,

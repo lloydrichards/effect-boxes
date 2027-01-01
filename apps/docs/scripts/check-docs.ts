@@ -360,34 +360,17 @@ try {
     previewModule(cmdDocument.module),
     findCode("guides/using-reactive.mdx", "NodeRuntime.runMain")
   );
-  // Run the exact tutorial files together so their relative imports resolve.
-  const tutorial = path.join(workDir, "tutorials/ticket-counter");
-  for (const name of ["counter.ts", "check.ts"]) {
-    const file = path.join(tutorial, name);
-    const example = pendingFiles.get(file);
-    assert.ok(
-      example && checked.includes(file),
-      `Missing checked example: ${name}`
-    );
-    await writeFile(file, example);
-  }
-  const ticket = await runFile(
-    process.execPath,
-    [
-      "--tsconfig-override",
-      "./scripts/tsconfig.check-docs.json",
-      path.join(tutorial, "check.ts"),
-    ],
-    { cwd: docsRoot, timeout: 15_000 }
-  );
-  assert.equal(ticket.stdout.trim(), "Confirmed for 2");
-
+  // Check the live preview here. The packed npm project runs check.ts.
+  const counter = path.join(workDir, "tutorials/ticket-counter/counter.ts");
+  const source = pendingFiles.get(counter);
+  assert.ok(source && checked.includes(counter), "Missing checked counter.ts");
+  await writeFile(counter, source);
   const uiPreview = (file: string, name: string) => {
     const page = documents.get(file);
     assert.ok(page, `Missing ${file}`);
     return runExample(previewModule(page.module), name);
   };
-  await checkUiPreviews(path.join(tutorial, "counter.ts"), {
+  await checkUiPreviews(counter, {
     wide: await uiPreview("tutorials/ticket-counter.mdx", "wide"),
     compact: await uiPreview("tutorials/ticket-counter.mdx", "compact"),
     comparison: await uiPreview("guides/using-effect-ui.mdx", "comparison"),

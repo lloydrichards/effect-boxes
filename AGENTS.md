@@ -286,7 +286,9 @@ tests to assert terminal frames. Return a Box, an Effect terminal program, or JS
 Define configurable terminal programs with `Effect.fnUntraced(function* (args) { ... })`
 and pass the function directly as `render`. Configure the program with `parameters.terminal`. Use `terminalFor` from
 `@effect-boxes/storybook/test` for browser input and screen assertions. CI also runs the terminal toolbar test against
-the static Storybook build.
+the static Storybook build. Set `WORKSPACE_PREBUILT=1` only after a full
+workspace build to reuse the compiled packages for Storybook. CI runs the
+advisory latest-version probe on dependency upgrade branches only.
 
 ### Testing Pure Functions
 
